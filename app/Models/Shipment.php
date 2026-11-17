@@ -1,0 +1,252 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Shipment extends Model
+{
+    use HasFactory, SoftDeletes;
+
+    protected $fillable = [
+        'shipment_number',
+        'customer_id',
+        'carrier_id',
+        'origin_id',
+        'destination_id',
+        'current_location_id',
+        'cargo_type',
+        'weight',
+        'volume',
+        'expected_departure',
+        'expected_arrival',
+        'actual_departure',
+        'actual_arrival',
+        'estimated_arrival',
+        'current_status',
+        'delay_status',
+        'delay_severity',
+        'delay_duration_minutes',
+        'delay_reason',
+        'current_latitude',
+        'current_longitude',
+        'notes',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'expected_departure' => 'datetime',
+            'expected_arrival' => 'datetime',
+            'actual_departure' => 'datetime',
+            'actual_arrival' => 'datetime',
+            'estimated_arrival' => 'datetime',
+            'weight' => 'decimal:2',
+            'volume' => 'decimal:2',
+            'delay_duration_minutes' => 'integer',
+            'current_latitude' => 'float',
+            'current_longitude' => 'float',
+        ];
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Relationships (Slide 11)
+    |--------------------------------------------------------------------------
+    */
+
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'customer_id');
+    }
+
+    public function carrier(): BelongsTo
+    {
+        return $this->belongsTo(Carrier::class, 'carrier_id');
+    }
+
+    public function origin(): BelongsTo
+    {
+        return $this->belongsTo(Location::class, 'origin_id');
+    }
+
+    public function destination(): BelongsTo
+    {
+        return $this->belongsTo(Location::class, 'destination_id');
+    }
+
+    public function currentLocation(): BelongsTo
+    {
+        return $this->belongsTo(Location::class, 'current_location_id');
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(ShipmentItem::class);
+    }
+
+    public function trackingEvents(): HasMany
+    {
+        return $this->hasMany(TrackingEvent::class)->orderBy('event_time', 'asc');
+    }
+
+    public function latestTrackingEvent(): HasOne
+    {
+        return $this->hasOne(TrackingEvent::class)->latestOfMany('event_time');
+    }
+
+    public function exceptions(): HasMany
+    {
+        return $this->hasMany(ShipmentException::class)->latest('detected_at');
+    }
+
+    public function openExceptions(): HasMany
+    {
+        return $this->hasMany(ShipmentException::class)->where('status', '!=', 'RESOLVED');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Scopes (Slide 5, 10, 13)
+    |--------------------------------------------------------------------------
+    */
+
+    public function scopeAccessibleBy(Builder $query, ?User $user): Builder
+    {
+        if (!$user) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        if ($user->isCustomer()) {
+            return $query->where('customer_id', $user->id);
+        }
+
+        return $query;
+    }
+
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        if (!empty($filters['search'])) {
+            $search = $filters['search'];
+            $query->where(function (Builder $q) use ($search) {
+                $q->where('shipment_number', 'like', "%{$search}%")
+                  ->orWhere('cargo_type', 'like', "%{$search}%");
+            });
+        }
+
+        if (!empty($filters['status'])) {
+            $query->where('current_status', $filters['status']);
+        }
+
+        if (!empty($filters['carrier_id'])) {
+            $query->where('carrier_id', $filters['carrier_id']);
+        }
+
+        if (!empty($filters['origin_id'])) {
+            $query->where('origin_id', $filters['origin_id']);
+        }
+
+        if (!empty($filters['destination_id'])) {
+            $query->where('destination_id', $filters['destination_id']);
+        }
+
+        if (!empty($filters['delay_status'])) {
+            $query->where('delay_status', $filters['delay_status']);
+        }
+
+        if (!empty($filters['from_date'])) {
+            $query->whereDate('expected_departure', '>=', $filters['from_date']);
+        }
+
+        if (!empty($filters['to_date'])) {
+            $query->whereDate('expected_arrival', '<=', $filters['to_date']);
+        }
+
+        return $query;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Business Rule Helpers (Slide 6, 8)
+    |--------------------------------------------------------------------------
+    */
+
+    public function isTerminal(): bool
+    {
+        $terminals = config('cargotrace.terminal_statuses', ['DELIVERED', 'CANCELLED']);
+        return in_array($this->current_status, $terminals, true);
+    }
+
+    public function canTransitionTo(string $targetStatus): bool
+    {
+        if ($this->current_status === $targetStatus) {
+            return true;
+        }
+
+        $transitions = config('cargotrace.allowed_transitions', []);
+        $allowed = $transitions[$this->current_status] ?? [];
+
+        return in_array($targetStatus, $allowed, true);
+    }
+
+    public function isDelayed(): bool
+    {
+        return $this->delay_status === 'DELAYED';
+    }
+
+    /**
+     * Build coordinate path for Leaflet map:
+     * Origin -> all tracking events with lat/lng -> Destination
+     */
+    public function getMapWaypoints(): array
+    {
+        $points = [];
+
+        if ($this->origin) {
+            $points[] = [
+                'type' => 'origin',
+                'name' => $this->origin->name,
+                'city' => $this->origin->city,
+                'country' => $this->origin->country,
+                'lat' => (float) $this->origin->latitude,
+                'lng' => (float) $this->origin->longitude,
+                'label' => 'Origin: ' . $this->origin->name,
+            ];
+        }
+
+        foreach ($this->trackingEvents as $event) {
+            if ($event->latitude && $event->longitude) {
+                $points[] = [
+                    'type' => $event->is_exception ? 'exception' : 'tracking',
+                    'name' => $event->location_name,
+                    'time' => $event->event_time->format('Y-m-d H:i'),
+                    'status' => $event->status,
+                    'description' => $event->description,
+                    'lat' => (float) $event->latitude,
+                    'lng' => (float) $event->longitude,
+                    'label' => $event->status . ' - ' . $event->location_name,
+                ];
+            }
+        }
+
+        if ($this->destination) {
+            $points[] = [
+                'type' => 'destination',
+                'name' => $this->destination->name,
+                'city' => $this->destination->city,
+                'country' => $this->destination->country,
+                'lat' => (float) $this->destination->latitude,
+                'lng' => (float) $this->destination->longitude,
+                'label' => 'Destination: ' . $this->destination->name,
+            ];
+        }
+
+        return $points;
+    }
+}
