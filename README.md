@@ -4,8 +4,9 @@
 [![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=for-the-badge&logo=php)](https://php.net)
 [![MySQL](https://img.shields.io/badge/MySQL-8.x%2FMariaDB-4479A1?style=for-the-badge&logo=mysql)](https://mysql.com)
 [![Leaflet](https://img.shields.io/badge/Leaflet-1.9.4-199900?style=for-the-badge&logo=leaflet)](https://leafletjs.com)
+[![Globe.gl](https://img.shields.io/badge/Globe.gl-WebGL%203D-0284c7?style=for-the-badge)](https://globe.gl)
 [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.x-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com)
-[![Tests](https://img.shields.io/badge/Tests-19%20Passed-brightgreen?style=for-the-badge)](tests)
+[![Tests](https://img.shields.io/badge/Tests-21%20Passed-brightgreen?style=for-the-badge)](tests)
 
 > **Web Programming 2 • Final Project (UAS)**  
 > *A software portfolio project demonstrating professional full-stack engineering, business rules enforcement, REST API architecture, and external telemetry integration—not just a basic CRUD website.*
@@ -23,12 +24,14 @@
 ### The CargoTrace Solution
 CargoTrace provides an end-to-end shipment visibility platform offering:
 1. **Shipment Lifecycle State Machine**: Enforces strict status transitions (`CREATED` &rarr; `BOOKED` &rarr; `PICKED_UP` &rarr; `IN_TRANSIT` &rarr; `DELIVERED`) with backend validation and terminal status locking.
-2. **Chronological Milestone Tracking**: Immutable checkpoint log with geographic coordinates rendered visually on interactive Leaflet.js maps.
-3. **Deterministic ETA & Delay Evaluation**: Automated mathematical variance calculation classifying delay severity (`LOW`, `MEDIUM`, `HIGH`) against configurable threshold hours.
-4. **Operational Exception Management**: Dedicated tracking and resolution workflows for `CUSTOMS_HOLD`, `WEATHER_DELAY`, `PORT_CONGESTION`, `DAMAGED`, `MISROUTED`, and `DOCUMENTATION_ISSUE`.
-5. **Multi-Role Access Control (RBAC)**: Distinct permissions for System Administrators, Logistics Operators, and Customers.
-6. **Full REST API with Token Auth**: Complete API contract powered by Laravel Sanctum with Postman collection included.
-7. **External Maritime Telemetry Integration**: Real-time meteorological telemetry consumption from Open-Meteo & OpenStreetMap with timeout and fallback protection.
+2. **Chronological Milestone Tracking**: Immutable checkpoint log with geographic coordinates rendered visually on interactive maps and 3D globe.
+3. **Realistic 3D Interactive Rotating Earth Globe**: WebGL-powered 3D Earth globe (Globe.gl + Three.js) allowing 360-degree rotation, zoom, auto-rotation, animated 3D parabolic sea/flight trajectory arcs, and pulsating telemetry beacons.
+4. **Deterministic ETA & Delay Evaluation**: Automated mathematical variance calculation classifying delay severity (`LOW`, `MEDIUM`, `HIGH`) against configurable threshold hours.
+5. **Operational Exception Management**: Dedicated tracking and resolution workflows for `CUSTOMS_HOLD`, `WEATHER_DELAY`, `PORT_CONGESTION`, `DAMAGED`, `MISROUTED`, and `DOCUMENTATION_ISSUE`.
+6. **Multi-Role Access Control (RBAC)**: Distinct permissions for System Administrators, Logistics Operators, and Customers.
+7. **Full REST API with Token Auth**: Complete API contract powered by Laravel Sanctum with Postman collection included.
+8. **External Maritime Telemetry Integration**: Real-time meteorological telemetry consumption from Open-Meteo & OpenStreetMap with timeout and fallback protection.
+9. **Bilingual Localization (English & Bahasa Indonesia)**: Instant language switcher with dedicated dictionary sets (`lang/en` & `lang/id`) and session persistence.
 
 ---
 
@@ -162,6 +165,10 @@ php artisan test
   ✓ user cannot login with invalid credentials
   ✓ unauthenticated user cannot access protected api
   ✓ customer can register via api
+
+   PASS  Tests\Feature\LocaleTest
+  ✓ can switch locale to indonesian
+  ✓ can switch locale to english
 
    PASS  Tests\Feature\ShipmentLifecycleTest
   ✓ operator can create shipment via api
