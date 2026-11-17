@@ -1,0 +1,170 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreShipmentRequest;
+use App\Http\Requests\UpdateShipmentRequest;
+use App\Models\Carrier;
+use App\Models\Location;
+use App\Models\Shipment;
+use App\Models\User;
+use App\Services\ShipmentService;
+use App\Services\WeatherGeocodingService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class ShipmentController extends Controller
+{
+    public function __construct(
+        protected ShipmentService $shipmentService,
+        protected WeatherGeocodingService $weatherService
+    ) {}
+
+    public function index(Request $request): View
+    {
+        $user = $request->user();
+
+        $query = Shipment::query()
+            ->accessibleBy($user)
+            ->with(['carrier', 'origin', 'destination', 'customer', 'currentLocation'])
+            ->filter($request->only([
+                'search', 'status', 'carrier_id', 'origin_id', 'destination_id',
+                'delay_status', 'from_date', 'to_date'
+            ]));
+
+        $sortBy = $request->get('sort_by', 'created_at');
+        $sortDir = $request->get('sort_dir', 'desc');
+        $allowedSorts = ['created_at', 'expected_departure', 'expected_arrival', 'current_status', 'shipment_number'];
+
+        if (in_array($sortBy, $allowedSorts, true)) {
+            $query->orderBy($sortBy, $sortDir === 'asc' ? 'asc' : 'desc');
+        } else {
+            $query->latest();
+        }
+
+        $shipments = $query->paginate(12)->withQueryString();
+
+        $carriers = Carrier::where('is_active', true)->orderBy('name')->get();
+        $locations = Location::orderBy('name')->get();
+
+        return view('shipments.index', compact('shipments', 'carriers', 'locations'));
+    }
+
+    public function create(Request $request): View
+    {
+        $this->authorize('create', Shipment::class);
+
+        $carriers = Carrier::where('is_active', true)->orderBy('name')->get();
+        $locations = Location::orderBy('name')->get();
+        $customers = User::where('role', 'customer')->orderBy('name')->get();
+
+        return view('shipments.create', compact('carriers', 'locations', 'customers'));
+    }
+
+    public function store(StoreShipmentRequest $request): RedirectResponse
+    {
+        $shipment = $this->shipmentService->createShipment(
+            $request->validated(),
+            $request->user(),
+            $request->input('items', [])
+        );
+
+        return redirect()->route('shipments.show', $shipment->id)
+            ->with('success', "Shipment {$shipment->shipment_number} created successfully.");
+    }
+
+    public function show(Request $request, string $id): View
+    {
+        $shipment = Shipment::with([
+            'customer', 'carrier', 'origin', 'destination', 'currentLocation',
+            'items', 'trackingEvents.location', 'trackingEvents.creator',
+            'exceptions.creator', 'exceptions.resolver'
+        ])->findOrFail($id);
+
+        $this->authorize('view', $shipment);
+
+        $mapWaypoints = $shipment->getMapWaypoints();
+
+        // Get weather for current location / hub (Slide 9)
+        $currentLat = $shipment->current_latitude ?? ($shipment->origin ? $shipment->origin->latitude : null);
+        $currentLng = $shipment->current_longitude ?? ($shipment->origin ? $shipment->origin->longitude : null);
+        $weatherData = null;
+        if ($currentLat && $currentLng) {
+            $weatherData = $this->weatherService->getWeather((float)$currentLat, (float)$currentLng);
+        }
+
+        $allowedTransitions = config("cargotrace.allowed_transitions.{$shipment->current_status}", []);
+        $locations = Location::orderBy('name')->get();
+
+        return view('shipments.show', compact('shipment', 'mapWaypoints', 'weatherData', 'allowedTransitions', 'locations'));
+    }
+
+    public function edit(string $id): View
+    {
+        $shipment = Shipment::with('items')->findOrFail($id);
+        $this->authorize('update', $shipment);
+
+        $carriers = Carrier::where('is_active', true)->orderBy('name')->get();
+        $locations = Location::orderBy('name')->get();
+        $customers = User::where('role', 'customer')->orderBy('name')->get();
+
+        return view('shipments.edit', compact('shipment', 'carriers', 'locations', 'customers'));
+    }
+
+    public function update(UpdateShipmentRequest $request, string $id): RedirectResponse
+    {
+        $shipment = Shipment::findOrFail($id);
+        $this->authorize('update', $shipment);
+
+        $this->shipmentService->updateShipment($shipment, $request->validated(), $request->user());
+
+        return redirect()->route('shipments.show', $shipment->id)
+            ->with('success', 'Shipment updated successfully.');
+    }
+
+    public function transitionStatus(Request $request, string $id): RedirectResponse
+    {
+        $shipment = Shipment::findOrFail($id);
+        $this->authorize('update', $shipment);
+
+        $validated = $request->validate([
+            'status' => ['required', 'string'],
+            'location_id' => ['nullable', 'exists:locations,id'],
+            'location_name' => ['nullable', 'string', 'max:191'],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'estimated_arrival' => ['nullable', 'date'],
+        ]);
+
+        if (!empty($validated['location_id']) && empty($validated['location_name'])) {
+            $loc = Location::find($validated['location_id']);
+            if ($loc) {
+                $validated['location_name'] = $loc->name;
+                $validated['latitude'] = $loc->latitude;
+                $validated['longitude'] = $loc->longitude;
+            }
+        }
+
+        $this->shipmentService->transitionStatus(
+            $shipment,
+            $validated['status'],
+            $validated,
+            $request->user()
+        );
+
+        return redirect()->route('shipments.show', $shipment->id)
+            ->with('success', "Shipment status transitioned to {$validated['status']}.");
+    }
+
+    public function destroy(Request $request, string $id): RedirectResponse
+    {
+        $shipment = Shipment::findOrFail($id);
+        $this->authorize('delete', $shipment);
+
+        $this->shipmentService->deleteShipment($shipment, $request->user());
+
+        return redirect()->route('shipments.index')
+            ->with('success', "Shipment {$shipment->shipment_number} deleted successfully.");
+    }
+}
