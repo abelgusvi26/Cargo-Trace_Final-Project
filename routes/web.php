@@ -20,6 +20,15 @@ Route::get('/', function () {
     return auth()->check() ? redirect()->route('dashboard') : redirect()->route('track.public');
 })->name('home');
 
+// Language switcher (EN / ID)
+Route::get('/locale/{lang}', function (string $lang) {
+    if (in_array($lang, ['en', 'id'], true)) {
+        session(['locale' => $lang]);
+        cookie()->queue(cookie('cargo_locale', $lang, 60 * 24 * 30));
+    }
+    return back();
+})->name('locale.switch');
+
 Route::get('/track', [TrackingController::class, 'publicTrack'])->name('track.public');
 
 // Authentication routes
