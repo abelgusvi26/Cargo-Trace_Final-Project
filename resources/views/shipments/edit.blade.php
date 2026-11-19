@@ -1,14 +1,14 @@
-@extends('layouts.app', ['title' => 'Edit Shipment ' . $shipment->shipment_number])
+@extends('layouts.app', ['title' => __('app.edit_shipment_title') . ' ' . $shipment->shipment_number])
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-6">
-    <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-800">
         <div>
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Edit Shipment Parameters</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Update schedules, carriers, routing, and estimated arrival.</p>
+            <h1 class="text-2xl font-black text-white tracking-tight">{{ __('app.edit_shipment_title') }}</h1>
+            <p class="text-xs text-slate-400 mt-0.5">Perbarui jadwal, operator armada, rute, dan estimasi waktu tiba untuk resi <span class="font-mono text-sky-400 font-bold">{{ $shipment->shipment_number }}</span></p>
         </div>
-        <a href="{{ route('shipments.show', $shipment->id) }}" class="text-xs font-semibold text-slate-600 hover:text-slate-900">
-            &larr; Back to Details
+        <a href="{{ route('shipments.show', $shipment->id) }}" class="text-xs font-bold text-sky-400 hover:text-sky-300 transition flex items-center gap-1">
+            &larr; {{ __('app.back_to_details') }}
         </a>
     </div>
 
@@ -16,15 +16,17 @@
         @csrf
         @method('PUT')
 
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-            <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider pb-2 border-b border-slate-100">
-                Logistics & Carrier Booking
+        <!-- 1. Pemesanan & Operator -->
+        <div class="glass-panel p-6 rounded-2xl border border-slate-800 shadow-xl space-y-4">
+            <h2 class="text-xs font-extrabold text-sky-400 uppercase tracking-wider pb-2 border-b border-slate-800 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                {{ __('app.sec_booking') }}
             </h2>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Carrier</label>
-                    <select name="carrier_id" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-sky-500">
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">{{ __('app.lbl_carrier') }}</label>
+                    <select name="carrier_id" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:ring-2 focus:ring-sky-500">
                         @foreach($carriers as $car)
                         <option value="{{ $car->id }}" {{ $shipment->carrier_id == $car->id ? 'selected' : '' }}>
                             {{ $car->name }} ({{ $car->code }})
@@ -34,67 +36,73 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Cargo Type</label>
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">{{ __('app.lbl_cargo_type') }}</label>
                     <input type="text" name="cargo_type" value="{{ old('cargo_type', $shipment->cargo_type) }}" required
-                        class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-sky-500">
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:ring-2 focus:ring-sky-500">
                 </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Weight (kg)</label>
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">{{ __('app.lbl_weight') }}</label>
                     <input type="number" step="0.01" name="weight" value="{{ old('weight', $shipment->weight) }}" required
-                        class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-sky-500">
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:ring-2 focus:ring-sky-500 font-mono">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Volume (m³)</label>
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Volume (m³)</label>
                     <input type="number" step="0.01" name="volume" value="{{ old('volume', $shipment->volume) }}"
-                        class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-sky-500">
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:ring-2 focus:ring-sky-500 font-mono">
                 </div>
             </div>
         </div>
 
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-            <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider pb-2 border-b border-slate-100">
-                Voyage Timetable & ETA
+        <!-- 2. Jadwal & Estimasi Kedatangan -->
+        <div class="glass-panel p-6 rounded-2xl border border-slate-800 shadow-xl space-y-4">
+            <h2 class="text-xs font-extrabold text-sky-400 uppercase tracking-wider pb-2 border-b border-slate-800 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                {{ __('app.sec_schedule') }}
             </h2>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Expected Departure</label>
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">{{ __('app.lbl_exp_dep') }}</label>
                     <input type="datetime-local" name="expected_departure"
-                        value="{{ old('expected_departure', $shipment->expected_departure ? $shipment->expected_departure->format('Y-m-d\TH:i') : '') }}"
-                        class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-sky-500">
+                        value="{{ old('expected_departure', $shipment->expected_departure->format('Y-m-d\TH:i')) }}" required
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:ring-2 focus:ring-sky-500">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Expected Arrival</label>
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">{{ __('app.lbl_exp_arr') }}</label>
                     <input type="datetime-local" name="expected_arrival"
-                        value="{{ old('expected_arrival', $shipment->expected_arrival ? $shipment->expected_arrival->format('Y-m-d\TH:i') : '') }}"
-                        class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-sky-500">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Estimated Arrival (ETA)</label>
-                    <input type="datetime-local" name="estimated_arrival"
-                        value="{{ old('estimated_arrival', $shipment->estimated_arrival ? $shipment->estimated_arrival->format('Y-m-d\TH:i') : '') }}"
-                        class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-sky-500">
+                        value="{{ old('expected_arrival', $shipment->expected_arrival->format('Y-m-d\TH:i')) }}" required
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:ring-2 focus:ring-sky-500">
                 </div>
             </div>
 
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Notes</label>
-                <textarea name="notes" rows="3" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-sky-500">{{ old('notes', $shipment->notes) }}</textarea>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">{{ __('app.estimated_arrival') }} (ETA)</label>
+                    <input type="datetime-local" name="estimated_arrival"
+                        value="{{ old('estimated_arrival', $shipment->estimated_arrival ? $shipment->estimated_arrival->format('Y-m-d\TH:i') : '') }}"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:ring-2 focus:ring-sky-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Alasan Keterlambatan (Opsional)</label>
+                    <input type="text" name="delay_reason" value="{{ old('delay_reason', $shipment->delay_reason) }}"
+                        placeholder="Contoh: Hambatan cuaca badai di Samudra Pasifik"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:ring-2 focus:ring-sky-500">
+                </div>
             </div>
         </div>
 
-        <div class="flex items-center justify-end gap-3 pt-2">
-            <a href="{{ route('shipments.show', $shipment->id) }}" class="px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold transition">
-                Cancel
+        <div class="flex items-center justify-end gap-3 pt-3">
+            <a href="{{ route('shipments.show', $shipment->id) }}" class="px-5 py-2.5 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 text-xs font-bold transition">
+                {{ __('app.btn_cancel') }}
             </a>
-            <button type="submit" class="px-6 py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs shadow-md transition">
-                Save Changes
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-cyan-600 hover:from-sky-500 hover:to-cyan-500 text-white font-extrabold text-xs shadow-lg shadow-sky-500/25 transition">
+                {{ __('app.btn_save_changes') }}
             </button>
         </div>
     </form>

@@ -38,7 +38,7 @@
                 </span>
             </div>
             <div class="text-2xl sm:text-3xl font-black text-white font-mono">{{ $metrics['total_shipments'] }}</div>
-            <div class="text-[10px] text-slate-500">Monitored units</div>
+            <div class="text-[10px] text-slate-500">Unit kargo terpantau</div>
         </div>
 
         <!-- In Transit -->
@@ -50,7 +50,7 @@
                 </span>
             </div>
             <div class="text-2xl sm:text-3xl font-black text-sky-300 font-mono">{{ $metrics['in_transit_count'] }}</div>
-            <div class="text-[10px] text-sky-400/70">En route on global paths</div>
+            <div class="text-[10px] text-sky-400/70">Dalam koridor rute global</div>
         </div>
 
         <!-- Delivered -->
@@ -62,7 +62,7 @@
                 </span>
             </div>
             <div class="text-2xl sm:text-3xl font-black text-emerald-300 font-mono">{{ $metrics['delivered_count'] }}</div>
-            <div class="text-[10px] text-emerald-400/70">Completed voyages</div>
+            <div class="text-[10px] text-emerald-400/70">Pengiriman berhasil tiba</div>
         </div>
 
         <!-- Delayed -->
@@ -74,7 +74,7 @@
                 </span>
             </div>
             <div class="text-2xl sm:text-3xl font-black text-amber-300 font-mono">{{ $metrics['delayed_count'] }}</div>
-            <div class="text-[10px] text-amber-400/70">Delay Rate: {{ $metrics['delay_rate'] }}%</div>
+            <div class="text-[10px] text-amber-400/70">Rasio Terlambat: {{ $metrics['delay_rate'] }}%</div>
         </div>
 
         <!-- Open Exceptions -->
@@ -86,7 +86,7 @@
                 </span>
             </div>
             <div class="text-2xl sm:text-3xl font-black text-rose-300 font-mono">{{ $metrics['open_exceptions'] }}</div>
-            <div class="text-[10px] text-rose-400/70">Requires operator review</div>
+            <div class="text-[10px] text-rose-400/70">Membutuhkan tindakan operator</div>
         </div>
 
         <!-- On-Time Rate KPI -->
@@ -108,7 +108,7 @@
         <div class="glass-panel p-6 rounded-2xl shadow-xl border border-slate-800">
             <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-800">
                 <h2 class="text-xs font-black text-white uppercase tracking-wider">{{ __('app.chart_status') }}</h2>
-                <span class="text-[10px] text-slate-400 font-mono">Real-time state telemetry</span>
+                <span class="text-[10px] text-slate-400 font-mono">Telemetri status kargo real-time</span>
             </div>
             <div class="h-64 flex items-center justify-center">
                 <canvas id="statusChart"></canvas>
@@ -119,7 +119,7 @@
         <div class="glass-panel p-6 rounded-2xl shadow-xl border border-slate-800">
             <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-800">
                 <h2 class="text-xs font-black text-white uppercase tracking-wider">{{ __('app.chart_carrier') }}</h2>
-                <span class="text-[10px] text-slate-400 font-mono">Active carrier allocation</span>
+                <span class="text-[10px] text-slate-400 font-mono">Alokasi volume armada</span>
             </div>
             <div class="h-64 flex items-center justify-center">
                 <canvas id="carrierChart"></canvas>
@@ -153,7 +153,7 @@
                                 <a href="{{ route('shipments.show', $s->id) }}" class="text-sky-400 hover:underline font-mono">
                                     {{ $s->shipment_number }}
                                 </a>
-                                <div class="text-[10px] text-slate-500">{{ $s->cargo_type }}</div>
+                                <div class="text-[10px] text-slate-400 font-normal">{{ $s->cargo_type }}</div>
                             </td>
                             <td class="px-4 py-3.5">
                                 <span class="font-bold text-white">{{ $s->carrier->name ?? '-' }}</span>
@@ -171,30 +171,30 @@
                                     @elseif($s->current_status === 'BOOKED') bg-blue-500/20 text-blue-300 border border-blue-500/40
                                     @elseif($s->current_status === 'CANCELLED') bg-rose-500/20 text-rose-300 border border-rose-500/40
                                     @else bg-slate-800 text-slate-300 @endif">
-                                    {{ str_replace('_', ' ', $s->current_status) }}
+                                    {{ __('app.status_' . strtolower($s->current_status)) ?? str_replace('_', ' ', $s->current_status) }}
                                 </span>
                             </td>
                             <td class="px-4 py-3.5 font-mono">
                                 @if($s->delay_status === 'DELAYED')
                                 <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-rose-400">
                                     <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
-                                    +{{ round($s->delay_duration_minutes / 60, 1) }}h ({{ $s->delay_severity }})
+                                    +{{ round($s->delay_duration_minutes / 60, 1) }} jam ({{ $s->delay_severity }})
                                 </span>
                                 @elseif($s->delay_status === 'EARLY')
-                                <span class="text-sky-400 text-[11px] font-bold">Ahead</span>
+                                <span class="text-sky-400 text-[11px] font-bold">{{ __('app.ahead_schedule') }}</span>
                                 @else
-                                <span class="text-emerald-400 text-[11px] font-bold">On Schedule</span>
+                                <span class="text-emerald-400 text-[11px] font-bold">{{ __('app.on_schedule') }}</span>
                                 @endif
                             </td>
                             <td class="px-5 py-3.5 text-right">
-                                <a href="{{ route('shipments.show', $s->id) }}" class="text-sky-400 hover:text-sky-300 font-bold text-xs">
+                                <a href="{{ route('shipments.show', $s->id) }}" class="inline-flex items-center gap-1 text-sky-400 hover:text-sky-300 font-bold text-xs transition">
                                     {{ __('app.btn_track') }} &rarr;
                                 </a>
                             </td>
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="5" class="px-5 py-6 text-center text-slate-500">No shipments found.</td>
+                            <td colspan="5" class="px-5 py-6 text-center text-slate-400">Belum ada pengiriman kargo terdaftar.</td>
                         </tr>
                         @endforelse
                     </tbody>

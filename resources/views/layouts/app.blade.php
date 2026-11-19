@@ -60,11 +60,16 @@
         }
         .globe-container {
             width: 100%;
-            height: 480px;
+            height: 520px;
             position: relative;
-            background: #020617;
+            background: radial-gradient(circle at center, #091a38 0%, #030816 75%, #01040a 100%);
             border-radius: 1rem;
             overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: auto;
+            margin-right: auto;
         }
         /* Custom scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }

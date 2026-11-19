@@ -25,27 +25,29 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
                 <!-- Search Keyword -->
                 <div class="lg:col-span-2">
-                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Search Identifier / Cargo</label>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Cari Resi / Jenis Kargo</label>
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="{{ __('app.search_cargo_placeholder') }}"
                         class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:ring-2 focus:ring-sky-500 focus:border-sky-500">
                 </div>
 
                 <!-- Status Filter -->
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Status</label>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">{{ __('app.col_status') }}</label>
                     <select name="status" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 focus:ring-2 focus:ring-sky-500">
-                        <option value="">All Statuses</option>
+                        <option value="">-- {{ __('app.filter_all_status') }} --</option>
                         @foreach(config('cargotrace.statuses', []) as $key => $lbl)
-                        <option value="{{ $key }}" {{ request('status') === $key ? 'selected' : '' }}>{{ $lbl }}</option>
+                        <option value="{{ $key }}" {{ request('status') === $key ? 'selected' : '' }}>
+                            {{ __('app.status_' . strtolower($key)) ?? $lbl }}
+                        </option>
                         @endforeach
                     </select>
                 </div>
 
                 <!-- Carrier Filter -->
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Carrier</label>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">{{ __('app.col_carrier') }}</label>
                     <select name="carrier_id" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 focus:ring-2 focus:ring-sky-500">
-                        <option value="">All Carriers</option>
+                        <option value="">-- {{ __('app.filter_all_carriers') }} --</option>
                         @foreach($carriers as $carrier)
                         <option value="{{ $carrier->id }}" {{ request('carrier_id') == $carrier->id ? 'selected' : '' }}>{{ $carrier->name }}</option>
                         @endforeach
@@ -54,9 +56,9 @@
 
                 <!-- Delay Status Filter -->
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Delay Risk</label>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">{{ __('app.col_delay_risk') }}</label>
                     <select name="delay_status" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 focus:ring-2 focus:ring-sky-500">
-                        <option value="">All Schedules</option>
+                        <option value="">-- Semua Jadwal --</option>
                         <option value="ON_TIME" {{ request('delay_status') === 'ON_TIME' ? 'selected' : '' }}>{{ __('app.on_schedule') }}</option>
                         <option value="DELAYED" {{ request('delay_status') === 'DELAYED' ? 'selected' : '' }}>{{ __('app.delayed') }}</option>
                         <option value="EARLY" {{ request('delay_status') === 'EARLY' ? 'selected' : '' }}>{{ __('app.ahead_schedule') }}</option>
@@ -65,9 +67,9 @@
 
                 <!-- Origin Hub -->
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Origin Port</label>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">{{ __('app.origin_hub') }}</label>
                     <select name="origin_id" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 focus:ring-2 focus:ring-sky-500">
-                        <option value="">All Origins</option>
+                        <option value="">-- {{ __('app.filter_all_origins') }} --</option>
                         @foreach($locations as $loc)
                         <option value="{{ $loc->id }}" {{ request('origin_id') == $loc->id ? 'selected' : '' }}>{{ $loc->city }} ({{ $loc->code }})</option>
                         @endforeach
@@ -77,16 +79,16 @@
 
             <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800 text-xs">
                 <div class="flex items-center gap-2">
-                    <span class="text-slate-400">Sort:</span>
+                    <span class="text-slate-400">Urutkan:</span>
                     <select name="sort_by" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200">
-                        <option value="created_at" {{ request('sort_by') === 'created_at' ? 'selected' : '' }}>Created Date</option>
-                        <option value="expected_departure" {{ request('sort_by') === 'expected_departure' ? 'selected' : '' }}>Departure Date</option>
-                        <option value="expected_arrival" {{ request('sort_by') === 'expected_arrival' ? 'selected' : '' }}>Arrival Date</option>
-                        <option value="shipment_number" {{ request('sort_by') === 'shipment_number' ? 'selected' : '' }}>Shipment Number</option>
+                        <option value="created_at" {{ request('sort_by') === 'created_at' ? 'selected' : '' }}>Tanggal Dibuat</option>
+                        <option value="expected_departure" {{ request('sort_by') === 'expected_departure' ? 'selected' : '' }}>Jadwal Berangkat</option>
+                        <option value="expected_arrival" {{ request('sort_by') === 'expected_arrival' ? 'selected' : '' }}>Jadwal Tiba</option>
+                        <option value="shipment_number" {{ request('sort_by') === 'shipment_number' ? 'selected' : '' }}>Nomor Resi</option>
                     </select>
                     <select name="sort_dir" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200">
-                        <option value="desc" {{ request('sort_dir', 'desc') === 'desc' ? 'selected' : '' }}>Descending</option>
-                        <option value="asc" {{ request('sort_dir') === 'asc' ? 'selected' : '' }}>Ascending</option>
+                        <option value="desc" {{ request('sort_dir', 'desc') === 'desc' ? 'selected' : '' }}>Terbaru / Menurun</option>
+                        <option value="asc" {{ request('sort_dir') === 'asc' ? 'selected' : '' }}>Terlama / Menaik</option>
                     </select>
                 </div>
 
@@ -181,7 +183,7 @@
                                 @elseif($shipment->current_status === 'BOOKED') bg-blue-500/20 text-blue-300 border border-blue-500/40
                                 @elseif($shipment->current_status === 'CANCELLED') bg-rose-500/20 text-rose-300 border border-rose-500/40
                                 @else bg-slate-800 text-slate-300 border border-slate-700 @endif">
-                                {{ str_replace('_', ' ', $shipment->current_status) }}
+                                {{ __('app.status_' . strtolower($shipment->current_status)) ?? str_replace('_', ' ', $shipment->current_status) }}
                             </span>
                         </td>
 
@@ -191,22 +193,22 @@
                             <div class="space-y-1">
                                 <span class="inline-flex items-center gap-1 text-[11px] font-bold text-rose-400">
                                     <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span>
-                                    DELAY (+{{ round($shipment->delay_duration_minutes / 60, 1) }}h)
+                                    TERLAMBAT (+{{ round($shipment->delay_duration_minutes / 60, 1) }} jam)
                                 </span>
                                 <div class="text-[9px] px-1.5 py-0.5 rounded font-black uppercase inline-block
                                     {{ $shipment->delay_severity === 'HIGH' ? 'bg-rose-500/30 text-rose-300 border border-rose-500/40' : ($shipment->delay_severity === 'MEDIUM' ? 'bg-amber-500/30 text-amber-300 border border-amber-500/40' : 'bg-yellow-500/30 text-yellow-300 border border-yellow-500/40') }}">
-                                    {{ $shipment->delay_severity ?? 'LOW' }} SEVERITY
+                                    {{ __('app.severity_' . strtolower($shipment->delay_severity ?? 'low')) ?? ($shipment->delay_severity . ' SEVERITY') }}
                                 </div>
                             </div>
                             @elseif($shipment->delay_status === 'EARLY')
                             <span class="inline-flex items-center gap-1 text-[11px] font-bold text-sky-400">
                                 <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
-                                Ahead
+                                {{ __('app.ahead_schedule') }}
                             </span>
                             @else
                             <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400">
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                On Schedule
+                                {{ __('app.on_schedule') }}
                             </span>
                             @endif
                         </td>
@@ -228,7 +230,7 @@
                         <td colspan="8" class="px-5 py-12 text-center text-slate-500">
                             <div class="max-w-xs mx-auto space-y-2">
                                 <svg class="w-10 h-10 mx-auto text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                <p class="text-xs font-semibold text-slate-400">No shipments found.</p>
+                                <p class="text-xs font-semibold text-slate-400">Tidak ada pengiriman yang sesuai kriteria.</p>
                                 <a href="{{ route('shipments.index') }}" class="text-xs text-sky-400 hover:underline">{{ __('app.btn_reset') }}</a>
                             </div>
                         </td>

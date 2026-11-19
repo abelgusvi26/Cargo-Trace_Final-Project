@@ -26,6 +26,9 @@ class SetLocale
             $locale = $request->cookie('cargo_locale');
             App::setLocale($locale);
             Session::put('locale', $locale);
+        } else {
+            App::setLocale('id');
+            Session::put('locale', 'id');
         }
 
         return $next($request);

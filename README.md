@@ -6,7 +6,7 @@
 [![Leaflet](https://img.shields.io/badge/Leaflet-1.9.4-199900?style=for-the-badge&logo=leaflet)](https://leafletjs.com)
 [![Globe.gl](https://img.shields.io/badge/Globe.gl-WebGL%203D-0284c7?style=for-the-badge)](https://globe.gl)
 [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.x-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com)
-[![Tests](https://img.shields.io/badge/Tests-21%20Passed-brightgreen?style=for-the-badge)](tests)
+[![Tests](https://img.shields.io/badge/Tests-26%20Passed-brightgreen?style=for-the-badge)](tests)
 
 > **Web Programming 2 • Final Project (UAS)**  
 > *A software portfolio project demonstrating professional full-stack engineering, business rules enforcement, REST API architecture, and external telemetry integration—not just a basic CRUD website.*
@@ -183,8 +183,15 @@ php artisan test
   ✓ future timestamp tracking event is rejected (422 Unprocessable)
   ✓ logging and resolving shipment exception
 
-  Tests:    19 passed (63 assertions)
-  Duration: 1.15s
+   PASS  Tests\Feature\WebRoutesTest
+  ✓ default locale is indonesian
+  ✓ guest can access login and public track
+  ✓ operator can view shipment details and centered globe
+  ✓ operator can record checkpoint via web
+  ✓ operator can log and resolve exception via web
+
+  Tests:    26 passed (83 assertions)
+  Duration: 4.34s
 ```
 
 ---

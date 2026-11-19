@@ -21,7 +21,7 @@
                 <div class="pl-3.5 text-sky-400">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                 </div>
-                <input type="text" name="number" value="{{ $number }}" required placeholder="Enter tracking code (e.g. CT-202611-A8912)"
+                <input type="text" name="number" value="{{ $number }}" required placeholder="Masukkan nomor resi (contoh: CT-202611-A8912)"
                     class="w-full px-3 py-2.5 text-sm font-bold text-white placeholder-slate-500 bg-transparent focus:outline-none uppercase font-mono">
                 <button type="submit" class="px-6 py-2.5 bg-gradient-to-r from-sky-600 to-cyan-600 hover:from-sky-500 hover:to-cyan-500 text-white font-black text-xs rounded-xl shadow-lg transition">
                     {{ __('app.public_search_btn') }}
@@ -33,13 +33,13 @@
         <div class="pt-2 text-xs text-slate-400 flex flex-wrap items-center justify-center gap-2">
             <span>{{ __('app.demo_samples') }}</span>
             <a href="{{ route('track.public', ['number' => 'CT-202611-A8912']) }}" class="font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-sky-400 hover:border-sky-500 hover:bg-slate-800 transition">
-                CT-202611-A8912 (Group A)
+                CT-202611-A8912 (Grup A)
             </a>
             <a href="{{ route('track.public', ['number' => 'CT-202611-B4421']) }}" class="font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-sky-400 hover:border-sky-500 hover:bg-slate-800 transition">
-                CT-202611-B4421 (Group B)
+                CT-202611-B4421 (Grup B)
             </a>
             <a href="{{ route('track.public', ['number' => 'CT-202611-C7733']) }}" class="font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-emerald-400 hover:border-emerald-500 hover:bg-slate-800 transition">
-                CT-202611-C7733 (Group C)
+                CT-202611-C7733 (Grup C)
             </a>
         </div>
     </div>
@@ -59,9 +59,9 @@
         <div class="glass-panel p-6 rounded-2xl border border-slate-800 shadow-2xl space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-800">
                 <div>
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Consignment Number</span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Nomor Pengiriman Resmi</span>
                     <h2 class="text-2xl sm:text-3xl font-black text-white font-mono">{{ $shipment->shipment_number }}</h2>
-                    <p class="text-xs text-slate-400">Carrier: <strong class="text-slate-200">{{ $shipment->carrier->name ?? 'Carrier' }}</strong> ({{ $shipment->carrier->code ?? '' }})</p>
+                    <p class="text-xs text-slate-400">Operator: <strong class="text-slate-200">{{ $shipment->carrier->name ?? 'Carrier' }}</strong> ({{ $shipment->carrier->code ?? '' }})</p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
@@ -71,13 +71,13 @@
                         @elseif($shipment->current_status === 'PICKED_UP') bg-indigo-500/20 text-indigo-300 border border-indigo-500/40
                         @elseif($shipment->current_status === 'BOOKED') bg-blue-500/20 text-blue-300 border border-blue-500/40
                         @else bg-slate-800 text-slate-300 border border-slate-700 @endif">
-                        {{ str_replace('_', ' ', $shipment->current_status) }}
+                        {{ __('app.status_' . strtolower($shipment->current_status)) ?? str_replace('_', ' ', $shipment->current_status) }}
                     </span>
 
                     @if($shipment->delay_status === 'DELAYED')
                     <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 flex items-center gap-1.5">
                         <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
-                        DELAYED (+{{ round($shipment->delay_duration_minutes / 60, 1) }}h)
+                        TERLAMBAT (+{{ round($shipment->delay_duration_minutes / 60, 1) }} jam)
                     </span>
                     @else
                     <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
@@ -90,15 +90,15 @@
             <!-- Route Details -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                 <div class="bg-slate-900/60 p-3.5 rounded-xl border border-slate-800">
-                    <div class="text-[10px] text-slate-500 uppercase font-bold">Origin Hub</div>
+                    <div class="text-[10px] text-slate-400 uppercase font-bold">{{ __('app.origin_hub') }}</div>
                     <div class="font-extrabold text-white text-sm mt-0.5">{{ $shipment->origin->name ?? '-' }}</div>
                     <div class="text-slate-400 text-[11px]">{{ $shipment->origin->city }}, {{ $shipment->origin->country }}</div>
-                    <div class="text-[10px] font-mono text-slate-500 mt-1">Dep: {{ $shipment->expected_departure->format('d M Y') }}</div>
+                    <div class="text-[10px] font-mono text-slate-400 mt-1">Berangkat: {{ $shipment->expected_departure->format('d M Y') }}</div>
                 </div>
 
                 <div class="bg-slate-900/60 p-3.5 rounded-xl border border-slate-800">
-                    <div class="text-[10px] text-slate-500 uppercase font-bold">Current Active Position</div>
-                    <div class="font-extrabold text-sky-400 text-sm mt-0.5">{{ $shipment->currentLocation->name ?? 'In Transit Checkpoint' }}</div>
+                    <div class="text-[10px] text-slate-400 uppercase font-bold">{{ __('app.current_position') }}</div>
+                    <div class="font-extrabold text-sky-400 text-sm mt-0.5">{{ $shipment->currentLocation->name ?? 'Titik Checkpoint Transit' }}</div>
                     @if($shipment->current_latitude && $shipment->current_longitude)
                     <div class="text-[10px] font-mono text-slate-400 mt-0.5">
                         {{ round($shipment->current_latitude, 4) }}&deg;, {{ round($shipment->current_longitude, 4) }}&deg;
@@ -107,7 +107,7 @@
                 </div>
 
                 <div class="bg-slate-900/60 p-3.5 rounded-xl border border-slate-800">
-                    <div class="text-[10px] text-slate-500 uppercase font-bold">Destination Hub</div>
+                    <div class="text-[10px] text-slate-400 uppercase font-bold">{{ __('app.destination_hub') }}</div>
                     <div class="font-extrabold text-white text-sm mt-0.5">{{ $shipment->destination->name ?? '-' }}</div>
                     <div class="text-slate-400 text-[11px]">{{ $shipment->destination->city }}, {{ $shipment->destination->country }}</div>
                     <div class="text-[10px] font-mono font-bold {{ $shipment->delay_status === 'DELAYED' ? 'text-rose-400' : 'text-slate-400' }} mt-1">
