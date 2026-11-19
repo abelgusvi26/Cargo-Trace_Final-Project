@@ -31,6 +31,13 @@
 
                 <div>
                     <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">{{ __('app.lbl_customer') }} <span class="text-rose-400">*</span></label>
+                    @if(auth()->user()->isCustomer())
+                    <div class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white flex items-center justify-between">
+                        <span class="font-bold text-sky-400">{{ auth()->user()->name }}</span>
+                        <span class="text-[11px] text-slate-400">({{ auth()->user()->company ?? auth()->user()->email }})</span>
+                    </div>
+                    <input type="hidden" name="customer_id" value="{{ auth()->user()->id }}">
+                    @else
                     <select name="customer_id" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:ring-2 focus:ring-sky-500">
                         <option value="">-- Pilih Akun Customer --</option>
                         @foreach($customers as $c)
@@ -39,6 +46,7 @@
                         </option>
                         @endforeach
                     </select>
+                    @endif
                 </div>
 
                 <div>

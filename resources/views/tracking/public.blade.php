@@ -216,8 +216,63 @@
             btn2D.className = 'px-2.5 py-1 rounded-lg bg-sky-600 text-white text-[11px] font-bold shadow-sm';
             btn3D.className = 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white text-[11px] font-bold';
             title.innerText = @json(__('app.map_toggle_2d'));
-            if (pubLeafletMap) setTimeout(() => pubLeafletMap.invalidateSize(), 200);
+            setTimeout(function() {
+                initPubLeaflet();
+            }, 100);
         }
+    }
+
+    function initPubLeaflet() {
+        const mapContainer = document.getElementById('publicMap');
+        if (!mapContainer || typeof L === 'undefined' || pubWaypoints.length === 0) return;
+
+        if (pubLeafletMap) {
+            pubLeafletMap.invalidateSize();
+            if (pubWaypoints.length > 1) {
+                const bounds = L.latLngBounds(pubWaypoints.map(p => [p.lat, p.lng]));
+                pubLeafletMap.fitBounds(bounds, { padding: [40, 40] });
+            }
+            return;
+        }
+
+        pubLeafletMap = L.map('publicMap', { attributionControl: false }).setView([pubWaypoints[0].lat, pubWaypoints[0].lng], 4);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 19,
+        }).addTo(pubLeafletMap);
+
+        const latLngs = [];
+        pubWaypoints.forEach(pt => {
+            const latLng = [pt.lat, pt.lng];
+            latLngs.push(latLng);
+
+            let color = pt.type === 'origin' ? '#10b981' : (pt.type === 'destination' ? '#9333ea' : '#0284c7');
+            const marker = L.circleMarker(latLng, {
+                radius: 7,
+                fillColor: color,
+                color: '#ffffff',
+                weight: 2,
+                fillOpacity: 0.95
+            }).addTo(pubLeafletMap);
+
+            marker.bindPopup(`<strong>${pt.name}</strong><br/>${pt.status || ''}`);
+        });
+
+        if (latLngs.length > 1) {
+            const polyline = L.polyline(latLngs, {
+                color: '#0284c7',
+                weight: 3.5,
+                opacity: 0.85,
+                dashArray: '5, 5'
+            }).addTo(pubLeafletMap);
+
+            pubLeafletMap.fitBounds(polyline.getBounds(), { padding: [40, 40] });
+        }
+
+        setTimeout(function() {
+            if (pubLeafletMap) pubLeafletMap.invalidateSize();
+        }, 200);
+    }
     }
 
     document.addEventListener("DOMContentLoaded", function () {
@@ -278,42 +333,6 @@
             pubGlobeInstance.pointOfView({ lat: centerPt.lat, lng: centerPt.lng, altitude: 2.2 }, 1500);
             pubGlobeInstance.controls().autoRotate = true;
             pubGlobeInstance.controls().autoRotateSpeed = 0.55;
-        }
-
-        // 2. Leaflet
-        const mapContainer = document.getElementById('publicMap');
-        if (mapContainer && typeof L !== 'undefined' && pubWaypoints.length > 0) {
-            pubLeafletMap = L.map('publicMap').setView([pubWaypoints[0].lat, pubWaypoints[0].lng], 4);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '&copy; OpenStreetMap contributors',
-                maxZoom: 18,
-            }).addTo(pubLeafletMap);
-
-            const latLngs = [];
-            pubWaypoints.forEach(pt => {
-                const latLng = [pt.lat, pt.lng];
-                latLngs.push(latLng);
-
-                let color = pt.type === 'origin' ? '#10b981' : (pt.type === 'destination' ? '#9333ea' : '#0284c7');
-                const marker = L.circleMarker(latLng, {
-                    radius: 6,
-                    fillColor: color,
-                    color: '#ffffff',
-                    weight: 2,
-                    fillOpacity: 0.95
-                }).addTo(pubLeafletMap);
-
-                marker.bindPopup(`<strong>${pt.name}</strong><br/>${pt.status || ''}`);
-            });
-
-            const polyline = L.polyline(latLngs, {
-                color: '#0284c7',
-                weight: 3,
-                opacity: 0.85,
-                dashArray: '5, 5'
-            }).addTo(pubLeafletMap);
-
-            pubLeafletMap.fitBounds(polyline.getBounds(), { padding: [40, 40] });
         }
     });
 </script>

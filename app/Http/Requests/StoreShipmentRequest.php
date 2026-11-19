@@ -8,7 +8,16 @@ class StoreShipmentRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user() && $this->user()->canManageShipments();
+        return $this->user() !== null;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if ($this->user() && $this->user()->isCustomer()) {
+            $this->merge([
+                'customer_id' => $this->user()->id,
+            ]);
+        }
     }
 
     public function rules(): array

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Web\ApiDocsController;
 use App\Http\Controllers\Web\AuditLogController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CarrierController;
@@ -30,6 +31,10 @@ Route::get('/locale/{lang}', function (string $lang) {
 })->name('locale.switch');
 
 Route::get('/track', [TrackingController::class, 'publicTrack'])->name('track.public');
+
+// Interactive REST API Explorer & Documentation
+Route::get('/api-docs', [ApiDocsController::class, 'index'])->name('api.docs');
+Route::get('/api-docs/postman', [ApiDocsController::class, 'downloadPostman'])->name('api.docs.postman');
 
 // Authentication routes
 Route::middleware('guest')->group(function () {

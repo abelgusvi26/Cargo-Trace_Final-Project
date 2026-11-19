@@ -14,6 +14,7 @@ class WebRoutesTest extends TestCase
     use RefreshDatabase;
 
     protected User $operator;
+    protected User $customer;
     protected Carrier $carrier;
     protected Location $origin;
     protected Location $destination;
@@ -24,6 +25,11 @@ class WebRoutesTest extends TestCase
         parent::setUp();
 
         $this->operator = User::factory()->create(['role' => 'operator']);
+        $this->customer = User::factory()->create([
+            'role' => 'customer',
+            'name' => 'PT Megah Nusantara',
+            'company' => 'Megah Corp',
+        ]);
 
         $this->carrier = Carrier::create([
             'name' => 'Maersk Line',
@@ -53,7 +59,7 @@ class WebRoutesTest extends TestCase
 
         $this->shipment = Shipment::create([
             'shipment_number' => 'CT-202611-TEST1',
-            'customer_id' => $this->operator->id,
+            'customer_id' => $this->customer->id,
             'carrier_id' => $this->carrier->id,
             'origin_id' => $this->origin->id,
             'destination_id' => $this->destination->id,
@@ -88,7 +94,54 @@ class WebRoutesTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('globe3DContainer');
         $response->assertSee('globeViz');
+        $response->assertSee('initLeafletMap');
         $response->assertSee($this->shipment->shipment_number);
+    }
+
+    public function test_customer_can_see_order_shipment_button_and_access_create_form(): void
+    {
+        // 1. Dashboard shows order button
+        $dashRes = $this->actingAs($this->customer)->get('/dashboard');
+        $dashRes->assertStatus(200);
+        $dashRes->assertSee('Pesan Pengiriman Baru');
+
+        // 2. Customer can open /shipments/create form
+        $createRes = $this->actingAs($this->customer)->get('/shipments/create');
+        $createRes->assertStatus(200);
+        $createRes->assertSee($this->customer->name);
+    }
+
+    public function test_customer_can_place_new_shipment_order_successfully(): void
+    {
+        $postData = [
+            'carrier_id' => $this->carrier->id,
+            'origin_id' => $this->origin->id,
+            'destination_id' => $this->destination->id,
+            'cargo_type' => 'Consumer Electronics',
+            'weight' => 1200.50,
+            'expected_departure' => now()->addDays(1)->format('Y-m-d\TH:i'),
+            'expected_arrival' => now()->addDays(6)->format('Y-m-d\TH:i'),
+            'items' => [
+                [
+                    'item_name' => 'LED Display Panels',
+                    'hs_code' => '8528.52',
+                    'quantity' => 100,
+                ],
+            ],
+        ];
+
+        $response = $this->actingAs($this->customer)->post('/shipments', $postData);
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
+
+        $createdShipment = Shipment::where('customer_id', $this->customer->id)
+            ->where('cargo_type', 'Consumer Electronics')
+            ->first();
+
+        $this->assertNotNull($createdShipment);
+        $this->assertEquals($this->customer->id, $createdShipment->customer_id);
+        $this->assertEquals('CREATED', $createdShipment->current_status);
+        $this->assertEquals(1, $createdShipment->items()->count());
     }
 
     public function test_operator_can_record_checkpoint_via_web(): void
@@ -126,5 +179,16 @@ class WebRoutesTest extends TestCase
         ]);
         $resolveRes->assertRedirect();
         $this->assertEquals('RESOLVED', $exception->fresh()->status);
+    }
+
+    public function test_api_documentation_and_postman_download_accessible(): void
+    {
+        $docRes = $this->get('/api-docs');
+        $docRes->assertStatus(200);
+        $docRes->assertSee('REST API');
+        $docRes->assertSee('/api/track');
+
+        $downloadRes = $this->get('/api-docs/postman');
+        $downloadRes->assertStatus(200);
     }
 }

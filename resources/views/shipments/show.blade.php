@@ -647,11 +647,82 @@
             titleLabel.innerText = @json(__('app.map_toggle_2d'));
             subtitleLabel.innerText = 'Navigasi peta taktis OpenStreetMap & Leaflet.js';
 
-            // Invalidate leaflet size if needed
-            if (leafletMapInstance) {
-                setTimeout(() => { leafletMapInstance.invalidateSize(); }, 200);
-            }
+            // Initialize or invalidate Leaflet map size once visible
+            setTimeout(function() {
+                initLeafletMap();
+            }, 100);
         }
+    }
+
+    function initLeafletMap() {
+        const mapElem = document.getElementById('shipmentMap');
+        if (!mapElem || typeof L === 'undefined') return;
+
+        if (leafletMapInstance) {
+            leafletMapInstance.invalidateSize();
+            if (waypoints.length > 1) {
+                const bounds = L.latLngBounds(waypoints.map(p => [p.lat, p.lng]));
+                leafletMapInstance.fitBounds(bounds, { padding: [50, 50] });
+            }
+            return;
+        }
+
+        leafletMapInstance = L.map('shipmentMap', {
+            scrollWheelZoom: true,
+            attributionControl: false
+        }).setView([1.3521, 103.8198], 3);
+
+        // OpenStreetMap tile layer (Reliable, fast, global coverage)
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(leafletMapInstance);
+
+        const latlngs = [];
+        waypoints.forEach((pt) => {
+            latlngs.push([pt.lat, pt.lng]);
+
+            let iconColor = '#0284c7'; // Checkpoint sky
+            if (pt.type === 'origin') iconColor = '#10b981'; // Emerald
+            if (pt.type === 'destination') iconColor = '#c084fc'; // Purple
+            if (pt.type === 'exception') iconColor = '#ef4444'; // Rose
+
+            const customMarker = L.divIcon({
+                className: 'custom-map-pin',
+                html: `<div style="background-color: ${iconColor}; width: 14px; height: 14px; border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 0 10px ${iconColor};"></div>`,
+                iconSize: [14, 14],
+                iconAnchor: [7, 7]
+            });
+
+            L.marker([pt.lat, pt.lng], { icon: customMarker })
+                .addTo(leafletMapInstance)
+                .bindPopup(`
+                    <div style="font-size: 11px; font-family: inherit; min-width: 130px; color: #0f172a;">
+                        <strong style="color: #0284c7;">${pt.name}</strong><br>
+                        <span style="color: #64748b;">${pt.label || pt.type.toUpperCase()}</span><br>
+                        <span style="font-family: monospace; font-size: 10px; color: #475569;">${pt.lat.toFixed(3)}&deg;, ${pt.lng.toFixed(3)}&deg;</span>
+                    </div>
+                `);
+        });
+
+        // Draw polyline connecting checkpoints
+        if (latlngs.length > 1) {
+            const polyline = L.polyline(latlngs, {
+                color: '#0284c7',
+                weight: 3.5,
+                opacity: 0.85,
+                dashArray: '6, 8',
+                smoothFactor: 1
+            }).addTo(leafletMapInstance);
+
+            leafletMapInstance.fitBounds(polyline.getBounds(), { padding: [50, 50] });
+        } else if (latlngs.length === 1) {
+            leafletMapInstance.setView(latlngs[0], 5);
+        }
+
+        setTimeout(function() {
+            if (leafletMapInstance) leafletMapInstance.invalidateSize();
+        }, 200);
     }
 
     function toggleAutoRotate() {
@@ -759,65 +830,6 @@
                 const avgLat = waypoints.reduce((acc, p) => acc + p.lat, 0) / waypoints.length;
                 const avgLng = waypoints.reduce((acc, p) => acc + p.lng, 0) / waypoints.length;
                 globeInstance.pointOfView({ lat: avgLat, lng: avgLng, altitude: 2.2 }, 1000);
-            }
-        }
-
-        // ----------------------------------------------------
-        // 2. Initialize 2D Tactical Leaflet Map
-        // ----------------------------------------------------
-        const mapElem = document.getElementById('shipmentMap');
-        if (mapElem && typeof L !== 'undefined') {
-            leafletMapInstance = L.map('shipmentMap', {
-                scrollWheelZoom: true,
-                attributionControl: false
-            }).setView([1.3521, 103.8198], 3);
-
-            // Dark tactical CartoDB tile layer
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-                maxZoom: 18,
-                subdomains: 'abcd'
-            }).addTo(leafletMapInstance);
-
-            const latlngs = [];
-            waypoints.forEach((pt, index) => {
-                latlngs.push([pt.lat, pt.lng]);
-
-                let iconColor = '#0284c7'; // Checkpoint sky
-                if (pt.type === 'origin') iconColor = '#10b981'; // Emerald
-                if (pt.type === 'destination') iconColor = '#c084fc'; // Purple
-                if (pt.type === 'exception') iconColor = '#ef4444'; // Rose
-
-                const customMarker = L.divIcon({
-                    className: 'custom-map-pin',
-                    html: `<div style="background-color: ${iconColor}; width: 14px; height: 14px; border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 0 10px ${iconColor};"></div>`,
-                    iconSize: [14, 14],
-                    iconAnchor: [7, 7]
-                });
-
-                L.marker([pt.lat, pt.lng], { icon: customMarker })
-                    .addTo(leafletMapInstance)
-                    .bindPopup(`
-                        <div style="font-size: 11px; font-family: inherit; min-width: 130px;">
-                            <strong style="color: #0284c7;">${pt.name}</strong><br>
-                            <span style="color: #64748b;">${pt.label || pt.type.toUpperCase()}</span><br>
-                            <span style="font-family: monospace; font-size: 10px;">${pt.lat.toFixed(3)}&deg;, ${pt.lng.toFixed(3)}&deg;</span>
-                        </div>
-                    `);
-            });
-
-            // Draw polyline connecting checkpoints
-            if (latlngs.length > 1) {
-                const polyline = L.polyline(latlngs, {
-                    color: '#0284c7',
-                    weight: 3.5,
-                    opacity: 0.85,
-                    dashArray: '6, 8',
-                    smoothFactor: 1
-                }).addTo(leafletMapInstance);
-
-                leafletMapInstance.fitBounds(polyline.getBounds(), { padding: [50, 50] });
-            } else if (latlngs.length === 1) {
-                leafletMapInstance.setView(latlngs[0], 5);
             }
         }
     });

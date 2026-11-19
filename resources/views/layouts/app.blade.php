@@ -123,11 +123,23 @@
                     <a href="{{ route('track.public') }}" class="px-3.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-300 hover:bg-slate-800/60 hover:text-white transition">
                         {{ __('app.nav_public_track') }}
                     </a>
+                    <a href="{{ route('api.docs') }}" class="px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider {{ request()->routeIs('api.docs') ? 'bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30' : 'text-sky-400 hover:bg-sky-500/10 hover:text-sky-300' }} transition flex items-center gap-1">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                        <span>REST API</span>
+                    </a>
                 </nav>
                 @endauth
 
-                <!-- Right Controls: Language Switcher + User State -->
+                <!-- Right Controls: Quick Action + Language Switcher + User State -->
                 <div class="flex items-center gap-3">
+                    @auth
+                    <!-- Quick Order / Create Shipment Button -->
+                    <a href="{{ route('shipments.create') }}" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-600 to-cyan-600 hover:from-sky-500 hover:to-cyan-500 text-white font-extrabold text-xs shadow-md shadow-sky-500/20 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                        <span>{{ auth()->user()->isCustomer() ? 'Pesan Kargo' : 'Buat Pengiriman' }}</span>
+                    </a>
+                    @endauth
+
                     <!-- Language Switcher Pill (ID / EN) -->
                     <div class="flex items-center bg-slate-900 border border-slate-700/80 rounded-xl p-0.5 shadow-sm text-xs font-bold">
                         <a href="{{ route('locale.switch', 'id') }}"
@@ -175,6 +187,10 @@
                     </div>
                     @else
                     <div class="flex items-center gap-2">
+                        <a href="{{ route('api.docs') }}" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-sky-400 hover:text-sky-300 px-3 py-1.5 rounded-xl border border-sky-500/30 hover:bg-sky-500/10 transition">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                            <span>Dokumentasi API</span>
+                        </a>
                         <a href="{{ route('login') }}" class="text-xs font-bold text-slate-300 hover:text-white px-3 py-1.5 rounded-xl transition">{{ __('app.nav_login') }}</a>
                         <a href="{{ route('register') }}" class="text-xs font-bold text-white bg-gradient-to-r from-sky-600 to-cyan-600 hover:from-sky-500 hover:to-cyan-500 px-3.5 py-1.5 rounded-xl shadow-md transition">{{ __('app.nav_register') }}</a>
                     </div>
@@ -226,11 +242,18 @@
                 <span><strong>CargoTrace</strong> • Global 3D Visibility & Tracking Telemetry Platform</span>
             </div>
             <div class="flex items-center gap-4 text-[11px] text-slate-400">
+                <a href="{{ route('api.docs') }}" class="text-sky-400 hover:text-sky-300 font-bold transition flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                    <span>REST API Explorer</span>
+                </a>
+                <span>•</span>
+                <a href="{{ route('api.docs.postman') }}" class="text-amber-400 hover:text-amber-300 font-bold transition">
+                    Postman Collection (.json)
+                </a>
+                <span>•</span>
                 <span>Threshold: <strong class="text-sky-400">{{ config('cargotrace.delay_threshold_hours') }}h</strong></span>
                 <span>•</span>
                 <span>Engine: <strong class="text-cyan-400">Globe.gl (WebGL) + Leaflet</strong></span>
-                <span>•</span>
-                <span>Weather: <strong class="text-emerald-400">{{ config('cargotrace.weather_provider') }}</strong></span>
             </div>
         </div>
     </footer>

@@ -11,12 +11,10 @@
             </h1>
             <p class="text-xs text-slate-400 mt-1">{{ __('app.shipments_subtitle') }}</p>
         </div>
-        @if(auth()->user()->canManageShipments())
         <a href="{{ route('shipments.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-cyan-600 hover:from-sky-500 hover:to-cyan-500 text-white font-extrabold text-xs shadow-lg shadow-sky-500/20 transition self-start sm:self-auto">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-            <span>{{ __('app.btn_create_shipment') }}</span>
+            <span>{{ auth()->user()->isCustomer() ? 'Pesan Pengiriman Baru' : __('app.btn_create_shipment') }}</span>
         </a>
-        @endif
     </div>
 
     <!-- Search & Filter Panel (Slide 10) -->

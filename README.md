@@ -6,7 +6,7 @@
 [![Leaflet](https://img.shields.io/badge/Leaflet-1.9.4-199900?style=for-the-badge&logo=leaflet)](https://leafletjs.com)
 [![Globe.gl](https://img.shields.io/badge/Globe.gl-WebGL%203D-0284c7?style=for-the-badge)](https://globe.gl)
 [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.x-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com)
-[![Tests](https://img.shields.io/badge/Tests-26%20Passed-brightgreen?style=for-the-badge)](tests)
+[![Tests](https://img.shields.io/badge/Tests-29%20Passed-brightgreen?style=for-the-badge)](tests)
 
 > **Web Programming 2 • Final Project (UAS)**  
 > *A software portfolio project demonstrating professional full-stack engineering, business rules enforcement, REST API architecture, and external telemetry integration—not just a basic CRUD website.*
@@ -187,18 +187,23 @@ php artisan test
   ✓ default locale is indonesian
   ✓ guest can access login and public track
   ✓ operator can view shipment details and centered globe
+  ✓ customer can see order shipment button and access create form
+  ✓ customer can place new shipment order successfully
   ✓ operator can record checkpoint via web
   ✓ operator can log and resolve exception via web
+  ✓ api documentation and postman download accessible
 
-  Tests:    26 passed (83 assertions)
-  Duration: 4.34s
+  Tests:    29 passed (98 assertions)
+  Duration: 4.83s
 ```
 
 ---
 
-## 7. REST API Documentation & Postman
+## 7. REST API Documentation & Interactive Explorer
 
-A complete Postman Collection is located at the root directory: **[`postman_collection.json`](postman_collection.json)**. Import this file into Postman to test all endpoints.
+CargoTrace provides an interactive web-based **API Explorer** accessible directly at [`/api-docs`](http://127.0.0.1:8000/api-docs) with live browser testing, timing metrics, and JSON response rendering.
+
+A complete Postman Collection is located at the root directory: **[`postman_collection.json`](postman_collection.json)** or downloadable from the web UI at [`/api-docs/postman`](http://127.0.0.1:8000/api-docs/postman).
 
 ### Core Endpoints Overview
 | Group | Method | Endpoint | Description | Auth Required |
@@ -236,7 +241,7 @@ A complete Postman Collection is located at the root directory: **[`postman_coll
 ### Future Work
 - Integration with live commercial AIS telemetry providers (e.g. MarineTraffic or VesselFinder API).
 - Automated SMS / WhatsApp webhook dispatching via Twilio.
-- Multilingual i18n localization support (Bahasa Indonesia & English).
+- Automated PDF Waybill generation and digital customs manifest export.
 
 ---
 

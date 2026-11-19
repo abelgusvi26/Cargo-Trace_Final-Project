@@ -30,10 +30,11 @@ class ShipmentPolicy
 
     /**
      * Determine whether the user can create shipments.
+     * Both logistics operators and customers (ordering consignments) can create shipments.
      */
     public function create(User $user): bool
     {
-        return $user->canManageShipments();
+        return true;
     }
 
     /**

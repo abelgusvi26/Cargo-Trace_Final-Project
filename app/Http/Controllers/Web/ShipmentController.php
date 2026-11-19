@@ -72,7 +72,7 @@ class ShipmentController extends Controller
         );
 
         return redirect()->route('shipments.show', $shipment->id)
-            ->with('success', "Shipment {$shipment->shipment_number} created successfully.");
+            ->with('success', "Pengiriman {$shipment->shipment_number} berhasil didaftarkan dan masuk ke sistem pelacakan.");
     }
 
     public function show(Request $request, string $id): View
