@@ -19,7 +19,9 @@ class LocationController extends Controller
     public function index(): View
     {
         $locations = Location::withCount(['originShipments', 'destinationShipments'])->orderBy('country')->orderBy('city')->paginate(15);
-        return view('locations.index', compact('locations'));
+        $allLocations = Location::withCount(['originShipments', 'destinationShipments'])->orderBy('name')->get();
+
+        return view('locations.index', compact('locations', 'allLocations'));
     }
 
     public function store(StoreLocationRequest $request): RedirectResponse

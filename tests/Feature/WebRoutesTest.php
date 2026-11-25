@@ -181,6 +181,21 @@ class WebRoutesTest extends TestCase
         $this->assertEquals('RESOLVED', $exception->fresh()->status);
     }
 
+    public function test_admin_and_operator_can_view_locations_with_global_hub_map(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $response = $this->actingAs($admin)->get('/locations');
+        $response->assertStatus(200);
+        $response->assertSee('locGlobe3DContainer');
+        $response->assertSee('allLocationsMap');
+        $response->assertSee($this->origin->name);
+
+        $detailRes = $this->actingAs($admin)->get("/locations/{$this->origin->id}");
+        $detailRes->assertStatus(200);
+        $detailRes->assertSee('singleLocationMap');
+        $detailRes->assertSee($this->origin->name);
+    }
+
     public function test_api_documentation_and_postman_download_accessible(): void
     {
         $docRes = $this->get('/api-docs');
