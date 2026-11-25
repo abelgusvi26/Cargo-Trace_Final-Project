@@ -140,23 +140,27 @@
         <div id="leaflet2DContainer" class="hidden w-full relative">
             <!-- 2D Layer Switcher Bar -->
             <div class="px-5 py-2.5 bg-slate-950/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
                     <span class="text-slate-400 font-bold text-[11px]">Tampilan Peta:</span>
-                    <button type="button" onclick="setLeafletLayer('satellite')" id="btnLayerSat" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-bold transition text-[11px]">
-                        🛰️ Satelit Realistis (Bumi Nyata)
+                    <button type="button" onclick="setLeafletLayer('satellite')" id="btnLayerSat" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-bold transition text-[11px] shadow-sm">
+                        🛰️ Satelit Asli + Label Negara & Kota
                     </button>
                     <button type="button" onclick="setLeafletLayer('osm')" id="btnLayerOsm" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold transition text-[11px]">
-                        🗺️ Detail Provinsi, Kota & Desa
+                        🗺️ Detail Wilayah, Kecamatan & Desa (OSM)
+                    </button>
+                    <button type="button" onclick="setLeafletLayer('voyager')" id="btnLayerVoy" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold transition text-[11px]">
+                        🌍 Atlas Kartografi Dunia (CartoDB)
                     </button>
                     <button type="button" onclick="setLeafletLayer('streets')" id="btnLayerStr" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold transition text-[11px]">
-                        🏙️ Peta Jalan Global
+                        🏙️ Peta Jalan & Pelabuhan (Esri)
                     </button>
                     <button type="button" onclick="setLeafletLayer('topo')" id="btnLayerTop" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold transition text-[11px]">
                         🏔️ Relief Topografi 3D
                     </button>
                 </div>
-                <div class="text-[11px] text-slate-400 font-mono">
-                    Zoom detail hingga level kecamatan & pemukiman
+                <div class="text-[11px] text-emerald-400 font-mono font-bold flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    Label nama kota, provinsi & negara aktif
                 </div>
             </div>
             <div id="shipmentMap" class="w-full h-[520px] z-10"></div>
@@ -727,7 +731,7 @@
         }
     }
 
-    // Switch Leaflet 2D Base Tile Layers (Satelit Asli vs OpenStreetMap Detail vs Streets vs Topo)
+    // Switch Leaflet 2D Base Tile Layers (Satelit Hybrid Asli vs OSM Detail vs Voyager Atlas vs Streets vs Topo)
     function setLeafletLayer(layerKey) {
         if (!leafletMapInstance || !leafletTileLayers[layerKey]) return;
 
@@ -741,9 +745,16 @@
         activeTileKey = layerKey;
 
         // Update button highlight
-        const btnKeys = ['satellite', 'osm', 'streets', 'topo'];
-        btnKeys.forEach(k => {
-            const btn = document.getElementById('btnLayer' + k.charAt(0).toUpperCase() + k.slice(1, 3));
+        const btnMap = {
+            satellite: 'btnLayerSat',
+            osm: 'btnLayerOsm',
+            voyager: 'btnLayerVoy',
+            streets: 'btnLayerStr',
+            topo: 'btnLayerTop'
+        };
+
+        Object.keys(btnMap).forEach(k => {
+            const btn = document.getElementById(btnMap[k]);
             if (btn) {
                 if (k === layerKey) {
                     btn.className = 'px-2.5 py-1 rounded-lg bg-sky-600 text-white font-bold transition text-[11px] shadow-sm';
@@ -755,8 +766,10 @@
     }
 
     // ----------------------------------------------------
-    // 2. Initialize Leaflet 2D Tactical Map with Realistic Tiles & Animated Vehicle
+    // 2. Initialize Leaflet 2D Tactical Map with Realistic Hybrid Tiles & Animated Convoy
     // ----------------------------------------------------
+    let followerVehicleMarker = null;
+
     function initLeafletMap() {
         const mapElem = document.getElementById('shipmentMap');
         if (!mapElem || typeof L === 'undefined') return;
@@ -774,31 +787,47 @@
             attributionControl: false
         }).setView([1.3521, 103.8198], 3);
 
-        // 4 High-Definition Layer Providers
+        // 5 High-Definition Layer Providers (Lengkap dengan Nama Negara, Provinsi, Kota & Desa)
         leafletTileLayers = {
-            // 1. Citra Satelit Bumi Asli Beresolusi Tinggi (Esri World Imagery)
-            satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-                maxZoom: 19,
-                attribution: '&copy; Esri World Imagery'
-            }),
+            // 1. Satelit Hybrid Asli (Citra Satelit Bumi + Label Batas Negara, Provinsi, Kota & Samudra Lengkap)
+            satellite: L.layerGroup([
+                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                    maxZoom: 19,
+                    attribution: '&copy; Esri World Imagery'
+                }),
+                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+                    maxZoom: 19,
+                    opacity: 0.95
+                }),
+                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {
+                    maxZoom: 19,
+                    opacity: 0.8
+                })
+            ]),
             // 2. Peta Wilayah Detail hingga Provinsi, Kota, Kecamatan & Desa (OpenStreetMap)
             osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
                 attribution: '&copy; OpenStreetMap contributors'
             }),
-            // 3. Peta Jalan & Kartografi Global (Esri Streets)
+            // 3. Atlas Kartografi Dunia Berwarna (CartoDB Voyager)
+            voyager: L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                subdomains: 'abcd',
+                maxZoom: 19,
+                attribution: '&copy; CartoDB &copy; OpenStreetMap'
+            }),
+            // 4. Peta Jalan & Pelabuhan Global (Esri Streets)
             streets: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
                 maxZoom: 19,
                 attribution: '&copy; Esri Streets'
             }),
-            // 4. Relief Topografi 3D Permukaan Bumi (OpenTopoMap)
+            // 5. Relief Topografi 3D Permukaan Bumi (OpenTopoMap)
             topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
                 maxZoom: 17,
                 attribution: '&copy; OpenTopoMap'
             })
         };
 
-        // Default: Satelit Realistis (Esri World Imagery)
+        // Default: Satelit Hybrid (Satelit Bumi Asli + Label Nama Negara, Provinsi & Kota)
         leafletTileLayers[activeTileKey].addTo(leafletMapInstance);
 
         // Plot Waypoint Markers
@@ -842,62 +871,177 @@
             leafletMapInstance.setView(routeCoords[0], 5);
         }
 
-        // Initialize Animated Moving Vehicle on Leaflet (Kapal 🚢 atau Pesawat ✈️)
-        setupLeafletMovingVehicle();
+        // Initialize Animated Moving Vehicles on Leaflet (Kapal 🚢 atau Pesawat ✈️ Secara Berturut-turut)
+        setupLeafletMovingVehicles();
 
         setTimeout(function() {
             if (leafletMapInstance) leafletMapInstance.invalidateSize();
         }, 200);
     }
 
-    // Create & Animate Moving Vehicle (Kapal Laut / Pesawat Udara) along route
-    function setupLeafletMovingVehicle() {
+    // Realistic Vehicle HTML Builders
+    function createShipVehicleHtml(carrierTitle, isHold, isLead) {
+        return `
+            <div style="position: relative; width: 72px; height: 72px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                <!-- Telemetry HUD Label -->
+                <div style="position: absolute; top: -16px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: rgba(15, 23, 42, 0.9); border: 1px solid ${isHold ? '#f59e0b' : '#38bdf8'}; color: #fff; padding: 1px 6px; border-radius: 6px; font-size: 9px; font-weight: 800; font-family: monospace; box-shadow: 0 2px 6px rgba(0,0,0,0.5); pointer-events: none;">
+                    ${isHold ? '⚠️ TERTUNDA' : (isLead ? '🚢 ' + carrierTitle : '🚢 KONVOI 2')}
+                </div>
+
+                <!-- Water Wake / Anchored Pulse -->
+                ${!isHold ? `
+                <div class="water-wake-spray" style="position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 22px; height: 28px; pointer-events: none; opacity: 0.85;">
+                    <svg viewBox="0 0 40 50" width="22" height="28">
+                        <defs>
+                            <linearGradient id="wakeG" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+                                <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.7"/>
+                                <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M 20 4 L 6 36 L 2 46 M 20 4 L 34 36 L 38 46" stroke="url(#wakeG)" stroke-width="3" stroke-linecap="round" fill="none"/>
+                        <circle cx="20" cy="30" r="3" fill="#ffffff" opacity="0.6"/>
+                    </svg>
+                </div>
+                ` : `
+                <div style="position: absolute; width: 44px; height: 44px; border-radius: 50%; background: #f59e0b; opacity: 0.35; animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;"></div>
+                `}
+
+                <!-- Real Container Ship Vessel -->
+                <div class="vehicle-body-rotator" style="position: relative; width: 26px; height: 54px; transform: rotate(0deg); filter: drop-shadow(0 3px 8px rgba(0,0,0,0.7));">
+                    <svg viewBox="0 0 60 120" width="26" height="54">
+                        <!-- Dark Navy Hull -->
+                        <path d="M 30 2 C 16 16, 12 38, 12 95 C 12 110, 18 116, 30 116 C 42 116, 48 110, 48 95 C 48 38, 44 16, 30 2 Z" fill="#0f172a" stroke="${isHold ? '#f59e0b' : '#38bdf8'}" stroke-width="2.5"/>
+                        <!-- Forecastle Bow -->
+                        <path d="M 30 6 C 22 20, 18 30, 18 34 L 42 34 C 42 30, 38 20, 30 6 Z" fill="#1e293b"/>
+                        <!-- Cargo Containers (TEU Stacks) -->
+                        <rect x="18" y="37" width="10" height="11" rx="1" fill="#ef4444"/>
+                        <rect x="32" y="37" width="10" height="11" rx="1" fill="#0284c7"/>
+                        <rect x="18" y="51" width="10" height="11" rx="1" fill="#f59e0b"/>
+                        <rect x="32" y="51" width="10" height="11" rx="1" fill="#10b981"/>
+                        <rect x="18" y="65" width="10" height="11" rx="1" fill="#06b6d4"/>
+                        <rect x="32" y="65" width="10" height="11" rx="1" fill="#ef4444"/>
+                        <rect x="18" y="79" width="10" height="11" rx="1" fill="#f59e0b"/>
+                        <rect x="32" y="79" width="10" height="11" rx="1" fill="#38bdf8"/>
+                        <!-- White Superstructure & Bridge Tower -->
+                        <rect x="20" y="94" width="20" height="13" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+                        <line x1="22" y1="98" x2="38" y2="98" stroke="#0284c7" stroke-width="2"/>
+                        <circle cx="30" cy="103" r="2" fill="#ef4444"/>
+                    </svg>
+                </div>
+            </div>
+        `;
+    }
+
+    function createPlaneVehicleHtml(carrierTitle, isHold, isLead) {
+        return `
+            <div style="position: relative; width: 72px; height: 72px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                <!-- Telemetry HUD Label -->
+                <div style="position: absolute; top: -16px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: rgba(15, 23, 42, 0.9); border: 1px solid ${isHold ? '#f59e0b' : '#38bdf8'}; color: #fff; padding: 1px 6px; border-radius: 6px; font-size: 9px; font-weight: 800; font-family: monospace; box-shadow: 0 2px 6px rgba(0,0,0,0.5); pointer-events: none;">
+                    ${isHold ? '⚠️ TERTUNDA' : (isLead ? '✈️ ' + carrierTitle : '✈️ FLIGHT 2')}
+                </div>
+
+                <!-- 3D Altitude Drop Shadow -->
+                <div style="position: absolute; transform: translate(7px, 10px) rotate(0deg); opacity: 0.35; filter: blur(3px); pointer-events: none;">
+                    <svg viewBox="0 0 100 100" width="38" height="38">
+                        <path d="M 50 10 L 53 38 L 88 56 L 88 64 L 53 54 L 52 82 L 64 91 L 64 96 L 50 93 L 36 96 L 36 91 L 48 82 L 47 54 L 12 64 L 12 56 L 47 38 Z" fill="#000000"/>
+                    </svg>
+                </div>
+
+                <!-- Jet Vapor Contrails -->
+                ${!isHold ? `
+                <div class="jet-contrails" style="position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); width: 44px; height: 28px; pointer-events: none; opacity: 0.85;">
+                    <svg viewBox="0 0 60 40" width="44" height="28">
+                        <defs>
+                            <linearGradient id="contG" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+                                <stop offset="40%" stop-color="#38bdf8" stop-opacity="0.75"/>
+                                <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+                            </linearGradient>
+                        </defs>
+                        <line x1="22" y1="2" x2="16" y2="38" stroke="url(#contG)" stroke-width="2.5" stroke-linecap="round"/>
+                        <line x1="38" y1="2" x2="44" y2="38" stroke="url(#contG)" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                ` : `
+                <div style="position: absolute; width: 44px; height: 44px; border-radius: 50%; background: #f59e0b; opacity: 0.35; animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;"></div>
+                `}
+
+                <!-- Real Airplane Freighter Body -->
+                <div class="vehicle-body-rotator" style="position: relative; width: 44px; height: 44px; transform: rotate(0deg); filter: drop-shadow(0 0 10px rgba(56,189,248,0.4));">
+                    <svg viewBox="0 0 100 100" width="44" height="44">
+                        <!-- Fuselage -->
+                        <path d="M 50 8 C 53 8, 55 18, 55 45 L 54 84 C 54 89, 52 92, 50 94 C 48 92, 46 89, 46 84 L 45 45 C 45 18, 47 8, 50 8 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+                        <!-- Cockpit -->
+                        <path d="M 47 18 L 53 18 L 54 22 L 46 22 Z" fill="#0284c7"/>
+                        <!-- Swept Wings -->
+                        <path d="M 53 38 L 92 58 C 94 59, 94 62, 92 63 L 88 64 L 54 52 Z" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1"/>
+                        <path d="M 47 38 L 8 58 C 6 59, 6 62, 8 63 L 12 64 L 46 52 Z" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1"/>
+                        <!-- Jet Turbofan Engines -->
+                        <rect x="64" y="47" width="7" height="14" rx="3" fill="#334155" stroke="#38bdf8" stroke-width="1"/>
+                        <rect x="29" y="47" width="7" height="14" rx="3" fill="#334155" stroke="#38bdf8" stroke-width="1"/>
+                        <circle cx="67.5" cy="61" r="2.5" fill="#38bdf8"/>
+                        <circle cx="32.5" cy="61" r="2.5" fill="#38bdf8"/>
+                        <!-- Stabilizers -->
+                        <path d="M 52 82 L 72 92 L 70 95 L 51 88 Z" fill="#cbd5e1"/>
+                        <path d="M 48 82 L 28 92 L 30 95 L 49 88 Z" fill="#cbd5e1"/>
+                        <!-- Strobe Lights -->
+                        <circle cx="8" cy="61" r="2" fill="#ef4444"/>
+                        <circle cx="92" cy="61" r="2" fill="#10b981"/>
+                        <circle cx="50" cy="92" r="1.5" fill="#ffffff"/>
+                    </svg>
+                </div>
+            </div>
+        `;
+    }
+
+    // Create & Animate Moving Vehicles (Secara Berturut-turut di Jalur Rute)
+    function setupLeafletMovingVehicles() {
         if (!leafletMapInstance || routeCoords.length < 2) return;
 
         const isAir = (transportMode === 'AIR');
-        const vehicleSymbol = isAir ? '✈️' : '🚢';
-        const vehicleTheme = isAir ? '#0284c7' : '#0891b2';
-        const vehicleGlow = isAir ? '#38bdf8' : '#22d3ee';
+        const carrierShort = vehicleCarrierName.split(' ')[0] || 'Cargo';
 
-        const vehicleDiv = L.divIcon({
-            className: 'animated-vehicle-marker',
-            html: `
-                <div id="leafletVehicleWrapper" style="position: relative; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
-                    <div id="vehiclePulseWave" style="position: absolute; width: 40px; height: 40px; border-radius: 50%; background: ${vehicleGlow}; opacity: 0.35; animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;"></div>
-                    <div id="vehicleIconBody" style="position: relative; width: 30px; height: 30px; border-radius: 50%; background: ${vehicleTheme}; border: 2.5px solid #ffffff; box-shadow: 0 0 14px ${vehicleGlow}; display: flex; align-items: center; justify-content: center; font-size: 16px; transform: rotate(0deg); transition: transform 0.2s ease;">
-                        ${vehicleSymbol}
-                    </div>
-                </div>
-            `,
-            iconSize: [40, 40],
-            iconAnchor: [20, 20]
+        // 1. Lead Vehicle (Armada Utama Pengiriman Ini)
+        const leadIcon = L.divIcon({
+            className: 'lead-vehicle-marker',
+            html: isAir ? createPlaneVehicleHtml(carrierShort, isWeatherHold, true) : createShipVehicleHtml(carrierShort, isWeatherHold, true),
+            iconSize: [72, 72],
+            iconAnchor: [36, 36]
         });
 
-        if (movingVehicleMarker) {
-            movingVehicleMarker.remove();
-        }
-
-        movingVehicleMarker = L.marker(routeCoords[0], { icon: vehicleDiv, zIndexOffset: 2000 }).addTo(leafletMapInstance);
+        if (movingVehicleMarker) movingVehicleMarker.remove();
+        movingVehicleMarker = L.marker(routeCoords[0], { icon: leadIcon, zIndexOffset: 2500 }).addTo(leafletMapInstance);
 
         movingVehicleMarker.bindPopup(`
-            <div style="font-size: 11px; font-family: inherit; color: #0f172a; min-width: 160px;">
-                <strong style="color: ${vehicleTheme};">${isAir ? '✈️ Pesawat Kargo' : '🚢 Kapal Peti Kemas'}</strong><br/>
+            <div style="font-size: 11px; font-family: inherit; color: #0f172a; min-width: 170px;">
+                <strong style="color: ${isAir ? '#0284c7' : '#0891b2'};">${isAir ? '✈️ Pesawat Kargo Utama' : '🚢 Kapal Peti Kemas Utama'}</strong><br/>
                 <span style="font-weight: 700;">${vehicleCarrierName}</span><br/>
                 <span id="popupVehicleStatus" style="color: ${isWeatherHold ? '#b45309' : '#047857'}; font-weight: 800;">
-                    ${isWeatherHold ? '⚠️ DITUNDA (Pending Cuaca)' : '🟢 MELAJU AKTIF (En Route)'}
+                    ${isWeatherHold ? '⚠️ DITUNDA (Pending Cuaca)' : '🟢 AKTIF BERLAYAR / TERBANG'}
                 </span>
             </div>
         `);
 
-        // Start Smooth Animation Loop
-        animateMovingVehicle();
+        // 2. Follower Vehicle (Armada Konvoi Menyusul Berturut-turut)
+        const followerIcon = L.divIcon({
+            className: 'follower-vehicle-marker',
+            html: isAir ? createPlaneVehicleHtml('KONVOI 2', isWeatherHold, false) : createShipVehicleHtml('KONVOI 2', isWeatherHold, false),
+            iconSize: [72, 72],
+            iconAnchor: [36, 36]
+        });
+
+        if (followerVehicleMarker) followerVehicleMarker.remove();
+        followerVehicleMarker = L.marker(routeCoords[0], { icon: followerIcon, zIndexOffset: 2400 }).addTo(leafletMapInstance);
+
+        // Start Continuous Animation Loop
+        animateMovingVehicles();
     }
 
     // Helper: Compute Interpolated LatLng along multi-segment polyline at progress [0.0 ... 1.0]
     function getInterpolatedPosition(coords, t) {
         if (coords.length < 2) return { lat: coords[0][0], lng: coords[0][1], bearing: 0 };
 
-        // Calculate segment lengths
         let totalDist = 0;
         const segmentDists = [];
         for (let i = 0; i < coords.length - 1; i++) {
@@ -935,37 +1079,48 @@
         return { lat: coords[coords.length - 1][0], lng: coords[coords.length - 1][1], bearing: 0 };
     }
 
-    function animateMovingVehicle() {
+    // Animation loop: Both vehicles advance along the route sequentially
+    function animateMovingVehicles() {
         if (routeCoords.length >= 2) {
-            // If weather is safe (CLEAR_TO_PROCEED), advance progress smoothly
             if (!isWeatherHold) {
                 vehicleAnimProgress += 0.0012; // Cruising speed
                 if (vehicleAnimProgress > 1.0) {
-                    vehicleAnimProgress = 0.0; // Loop route
+                    vehicleAnimProgress = 0.0;
                 }
             }
 
-            const currentPos = getInterpolatedPosition(routeCoords, vehicleAnimProgress);
-
+            // Lead Unit Position & Bearing
+            const leadPos = getInterpolatedPosition(routeCoords, vehicleAnimProgress);
             if (movingVehicleMarker) {
-                movingVehicleMarker.setLatLng([currentPos.lat, currentPos.lng]);
+                movingVehicleMarker.setLatLng([leadPos.lat, leadPos.lng]);
+                const el = movingVehicleMarker.getElement();
+                if (el) {
+                    const rotator = el.querySelector('.vehicle-body-rotator');
+                    if (rotator) rotator.style.transform = `rotate(${leadPos.bearing}deg)`;
+                }
+            }
 
-                // Rotate vehicle icon along direction of travel
-                const iconBody = document.getElementById('vehicleIconBody');
-                if (iconBody) {
-                    iconBody.style.transform = `rotate(${currentPos.bearing - 45}deg)`;
+            // Follower Unit Position & Bearing (Following behind in sequence: ~30% behind)
+            const followerProgress = (vehicleAnimProgress - 0.30 + 1.0) % 1.0;
+            const followerPos = getInterpolatedPosition(routeCoords, followerProgress);
+            if (followerVehicleMarker) {
+                followerVehicleMarker.setLatLng([followerPos.lat, followerPos.lng]);
+                const fel = followerVehicleMarker.getElement();
+                if (fel) {
+                    const frotator = fel.querySelector('.vehicle-body-rotator');
+                    if (frotator) frotator.style.transform = `rotate(${followerPos.bearing}deg)`;
                 }
             }
 
             // Also update 3D Globe vehicle beacon coordinates
             if (globeInstance) {
-                globeVehicleData[0].lat = currentPos.lat;
-                globeVehicleData[0].lng = currentPos.lng;
+                globeVehicleData[0].lat = leadPos.lat;
+                globeVehicleData[0].lng = leadPos.lng;
                 globeInstance.htmlElementsData([...globeVehicleData]);
             }
         }
 
-        vehicleAnimFrame = requestAnimationFrame(animateMovingVehicle);
+        vehicleAnimFrame = requestAnimationFrame(animateMovingVehicles);
     }
 
     function toggleAutoRotate() {
@@ -1018,15 +1173,8 @@
             headerPill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-extrabold uppercase tracking-wider shadow-sm bg-amber-500/20 text-amber-300 border border-amber-500/40';
             headerText.innerText = '⏸️ PERJALANAN DITUNDA (PENDING CUACA)';
 
-            // Update Leaflet Vehicle Visual to Anchor/Hold
-            const pulseWave = document.getElementById('vehiclePulseWave');
-            const iconBody = document.getElementById('vehicleIconBody');
-            if (pulseWave) pulseWave.style.background = '#f59e0b';
-            if (iconBody) {
-                iconBody.style.background = '#b45309';
-                iconBody.style.borderColor = '#fbbf24';
-                iconBody.innerText = isAir ? '🛑' : '⚓';
-            }
+            // Re-render Leaflet vehicles with Weather Hold styling
+            setupLeafletMovingVehicles();
 
         } else if (type === 'clear') {
             // Good Weather Scenario: Clear skies / Calm wind
@@ -1046,25 +1194,17 @@
             headerPill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-extrabold uppercase tracking-wider shadow-sm bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
             headerText.innerText = isAir ? '✈️ PESAWAT SEDANG TERBANG (EN ROUTE)' : '🚢 KAPAL SEDANG BERLAYAR (UNDERWAY)';
 
-            // Update Leaflet Vehicle Visual to Proceed
-            const pulseWave = document.getElementById('vehiclePulseWave');
-            const iconBody = document.getElementById('vehicleIconBody');
-            if (pulseWave) pulseWave.style.background = isAir ? '#38bdf8' : '#22d3ee';
-            if (iconBody) {
-                iconBody.style.background = isAir ? '#0284c7' : '#0891b2';
-                iconBody.style.borderColor = '#ffffff';
-                iconBody.innerText = isAir ? '✈️' : '🚢';
-            }
+            // Re-render Leaflet vehicles with Clear to Proceed styling
+            setupLeafletMovingVehicles();
 
         } else if (type === 'live') {
-            // Restore live server data
             location.reload();
         }
     }
 
     document.addEventListener("DOMContentLoaded", function () {
         // ----------------------------------------------------
-        // 1. Initialize Realistic 3D Interactive Earth Globe (Globe.gl)
+        // 1. Initialize Realistic 3D Interactive Earth Globe (Globe.gl) with Country & City Labels
         // ----------------------------------------------------
         const globeElem = document.getElementById('globeViz');
         if (globeElem && typeof Globe !== 'undefined') {
@@ -1073,15 +1213,54 @@
             const pointsData = waypoints.map(pt => ({
                 lat: pt.lat,
                 lng: pt.lng,
-                size: pt.type === 'origin' || pt.type === 'destination' ? 0.75 : 0.5,
+                size: pt.type === 'origin' || pt.type === 'destination' ? 0.85 : 0.6,
                 color: pt.type === 'origin' ? '#10b981' : (pt.type === 'destination' ? '#c084fc' : (pt.type === 'exception' ? '#ef4444' : '#38bdf8')),
                 name: pt.name,
                 label: pt.label || pt.name
             }));
 
+            // Comprehensive World Places: Countries, Major Global Cities & Trade Hubs
+            const worldPlaces = [
+                { name: "INDONESIA", city: "Jakarta", lat: -6.2088, lng: 106.8456, size: 1.25, color: '#38bdf8' },
+                { name: "Indonesia", city: "Surabaya", lat: -7.2575, lng: 112.7521, size: 0.9, color: '#67e8f9' },
+                { name: "Indonesia", city: "Medan", lat: 3.5952, lng: 98.6722, size: 0.85, color: '#94a3b8' },
+                { name: "Indonesia", city: "Makassar", lat: -5.1477, lng: 119.4327, size: 0.85, color: '#94a3b8' },
+                { name: "SINGAPORE", city: "Singapore Port", lat: 1.3521, lng: 103.8198, size: 1.25, color: '#38bdf8' },
+                { name: "MALAYSIA", city: "Kuala Lumpur", lat: 3.1390, lng: 101.6869, size: 0.95, color: '#94a3b8' },
+                { name: "NETHERLANDS", city: "Rotterdam", lat: 51.9244, lng: 4.4777, size: 1.25, color: '#38bdf8' },
+                { name: "Netherlands", city: "Amsterdam", lat: 52.3676, lng: 4.9041, size: 0.95, color: '#67e8f9' },
+                { name: "AUSTRALIA", city: "Sydney", lat: -33.8688, lng: 151.2093, size: 1.2, color: '#38bdf8' },
+                { name: "Australia", city: "Melbourne", lat: -37.8136, lng: 144.9631, size: 0.9, color: '#94a3b8' },
+                { name: "UAE", city: "Dubai Hub", lat: 25.2048, lng: 55.2708, size: 1.2, color: '#38bdf8' },
+                { name: "CHINA", city: "Shanghai Port", lat: 31.2304, lng: 121.4737, size: 1.2, color: '#38bdf8' },
+                { name: "China", city: "Beijing", lat: 39.9042, lng: 116.4074, size: 0.9, color: '#94a3b8' },
+                { name: "JAPAN", city: "Tokyo", lat: 35.6762, lng: 139.6503, size: 1.15, color: '#38bdf8' },
+                { name: "USA", city: "Los Angeles", lat: 34.0522, lng: -118.2437, size: 1.2, color: '#38bdf8' },
+                { name: "USA", city: "New York", lat: 40.7128, lng: -74.0060, size: 1.2, color: '#38bdf8' },
+                { name: "UK", city: "London", lat: 51.5074, lng: -0.1278, size: 1.2, color: '#38bdf8' },
+                { name: "GERMANY", city: "Hamburg Port", lat: 53.5511, lng: 9.9937, size: 1.0, color: '#94a3b8' },
+                { name: "EGYPT", city: "Suez Canal", lat: 30.5852, lng: 32.2654, size: 1.1, color: '#fbbf24' },
+                { name: "SOUTH KOREA", city: "Incheon", lat: 37.4563, lng: 126.7052, size: 1.0, color: '#94a3b8' },
+                { name: "INDIA", city: "Mumbai Port", lat: 19.0760, lng: 72.8777, size: 1.05, color: '#94a3b8' },
+                { name: "FRANCE", city: "Paris", lat: 48.8566, lng: 2.3522, size: 1.0, color: '#94a3b8' },
+                { name: "PHILIPPINES", city: "Manila", lat: 14.5995, lng: 120.9842, size: 0.95, color: '#94a3b8' },
+                { name: "THAILAND", city: "Bangkok", lat: 13.7563, lng: 100.5018, size: 0.95, color: '#94a3b8' },
+                { name: "HONG KONG", city: "Hong Kong", lat: 22.3193, lng: 114.1694, size: 1.1, color: '#38bdf8' }
+            ];
+
+            // Add Waypoints to world places so they have prominent labels
+            waypoints.forEach(wp => {
+                worldPlaces.push({
+                    name: wp.name,
+                    city: wp.label || 'Waypoint',
+                    lat: wp.lat,
+                    lng: wp.lng,
+                    size: 1.3,
+                    color: wp.type === 'origin' ? '#34d399' : (wp.type === 'destination' ? '#d8b4fe' : '#fbbf24')
+                });
+            });
+
             // 3D Parabolic Trajectory Arcs
-            // Air mode: elevated high cruising altitude (0.32)
-            // Sea mode: hugging oceanic water surface (0.07)
             const arcAltitudeVal = isAir ? 0.32 : 0.07;
             const arcColorVal = isAir ? ['#38bdf8', '#c084fc'] : ['#06b6d4', '#10b981'];
 
@@ -1107,7 +1286,7 @@
             }];
 
             globeInstance = Globe()(globeElem)
-                .globeImageUrl('//unpkg.com/three-globe/example/img/earth-night.jpg')
+                .globeImageUrl('//unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
                 .bumpImageUrl('//unpkg.com/three-globe/example/img/earth-topology.png')
                 .backgroundImageUrl('//unpkg.com/three-globe/example/img/night-sky.png')
                 .showAtmosphere(true)
@@ -1118,15 +1297,24 @@
                 .pointAltitude(0.04)
                 .pointRadius('size')
                 .pointLabel(d => `
-                    <div style="background: rgba(15, 23, 42, 0.92); color: #fff; padding: 6px 12px; border-radius: 8px; font-family: inherit; font-size: 11px; border: 1px solid rgba(56, 189, 248, 0.4); box-shadow: 0 4px 12px rgba(0,0,0,0.6);">
+                    <div style="background: rgba(15, 23, 42, 0.94); color: #fff; padding: 6px 12px; border-radius: 8px; font-family: inherit; font-size: 11px; border: 1px solid rgba(56, 189, 248, 0.4); box-shadow: 0 4px 12px rgba(0,0,0,0.6);">
                         <strong style="color: #38bdf8;">${d.name}</strong><br/>
                         <span style="color: #94a3b8; font-size: 10px;">${d.label}</span>
                     </div>
                 `)
+                // World Country and City Labels rendered on Globe
+                .labelsData(worldPlaces)
+                .labelText(d => `${d.name}\n${d.city}`)
+                .labelSize('size')
+                .labelDotRadius(0.3)
+                .labelColor('color')
+                .labelResolution(2)
+                .labelAltitude(0.012)
+                // 3D Parabolic Trajectory Arcs
                 .arcsData(arcsData)
                 .arcColor('color')
                 .arcAltitude(arcAltitudeVal)
-                .arcStroke(1.5)
+                .arcStroke(1.8)
                 .arcDashLength(0.5)
                 .arcDashGap(0.25)
                 .arcDashAnimateTime(isAir ? 1800 : 2800)
@@ -1140,7 +1328,7 @@
                     const el = document.createElement('div');
                     el.innerHTML = `
                         <div style="position: relative; display: flex; align-items: center; justify-content: center; pointer-events: auto; cursor: pointer;">
-                            <span style="position: absolute; width: 32px; height: 32px; border-radius: 50%; background: ${isAir ? '#38bdf8' : '#22d3ee'}; opacity: 0.4; animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;"></span>
+                            <span style="position: absolute; width: 34px; height: 34px; border-radius: 50%; background: ${isAir ? '#38bdf8' : '#22d3ee'}; opacity: 0.4; animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;"></span>
                             <span style="position: relative; padding: 3px 8px; border-radius: 9999px; font-size: 11px; font-weight: 800; background: ${isAir ? '#0284c7' : '#0891b2'}; color: #ffffff; border: 1.5px solid #ffffff; box-shadow: 0 0 10px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 4px;">
                                 <span>${isAir ? '✈️' : '🚢'}</span>
                                 <span style="font-size: 9px; text-transform: uppercase;">${d.name}</span>

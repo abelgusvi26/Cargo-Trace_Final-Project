@@ -311,10 +311,20 @@
         pubLeafletMap = L.map('publicMap', { attributionControl: false }).setView([pubWaypoints[0].lat, pubWaypoints[0].lng], 4);
 
         pubTileLayers = {
-            satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-                maxZoom: 19,
-                attribution: '&copy; Esri World Imagery'
-            }),
+            satellite: L.layerGroup([
+                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                    maxZoom: 19,
+                    attribution: '&copy; Esri World Imagery'
+                }),
+                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+                    maxZoom: 19,
+                    opacity: 0.95
+                }),
+                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {
+                    maxZoom: 19,
+                    opacity: 0.8
+                })
+            ]),
             osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
                 attribution: '&copy; OpenStreetMap contributors'
@@ -450,8 +460,29 @@
                 repeatPeriod: 1200
             }];
 
+            const pubWorldPlaces = [
+                { name: "INDONESIA", city: "Jakarta", lat: -6.2088, lng: 106.8456, size: 1.2, color: '#38bdf8' },
+                { name: "SINGAPORE", city: "Singapore Port", lat: 1.3521, lng: 103.8198, size: 1.2, color: '#38bdf8' },
+                { name: "NETHERLANDS", city: "Rotterdam", lat: 51.9244, lng: 4.4777, size: 1.2, color: '#38bdf8' },
+                { name: "AUSTRALIA", city: "Sydney", lat: -33.8688, lng: 151.2093, size: 1.2, color: '#38bdf8' },
+                { name: "UAE", city: "Dubai Hub", lat: 25.2048, lng: 55.2708, size: 1.2, color: '#38bdf8' },
+                { name: "CHINA", city: "Shanghai", lat: 31.2304, lng: 121.4737, size: 1.2, color: '#38bdf8' },
+                { name: "USA", city: "Los Angeles", lat: 34.0522, lng: -118.2437, size: 1.2, color: '#38bdf8' },
+                { name: "UK", city: "London", lat: 51.5074, lng: -0.1278, size: 1.2, color: '#38bdf8' }
+            ];
+            pubWaypoints.forEach(wp => {
+                pubWorldPlaces.push({
+                    name: wp.name,
+                    city: wp.label || 'Waypoint',
+                    lat: wp.lat,
+                    lng: wp.lng,
+                    size: 1.3,
+                    color: wp.type === 'origin' ? '#34d399' : (wp.type === 'destination' ? '#d8b4fe' : '#fbbf24')
+                });
+            });
+
             pubGlobeInstance = Globe()(globeElem)
-                .globeImageUrl('//unpkg.com/three-globe/example/img/earth-night.jpg')
+                .globeImageUrl('//unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
                 .bumpImageUrl('//unpkg.com/three-globe/example/img/earth-topology.png')
                 .backgroundImageUrl('//unpkg.com/three-globe/example/img/night-sky.png')
                 .showAtmosphere(true)
@@ -461,6 +492,13 @@
                 .pointColor('color')
                 .pointRadius('size')
                 .pointLabel('label')
+                .labelsData(pubWorldPlaces)
+                .labelText(d => `${d.name}\n${d.city}`)
+                .labelSize('size')
+                .labelDotRadius(0.3)
+                .labelColor('color')
+                .labelResolution(2)
+                .labelAltitude(0.012)
                 .arcsData(arcsData)
                 .arcColor('color')
                 .arcAltitude(isAir ? 0.32 : 0.08)
