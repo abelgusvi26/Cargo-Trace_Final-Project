@@ -13,11 +13,27 @@ class Carrier extends Model
     protected $fillable = [
         'name',
         'code',
+        'transport_mode',
         'contact_email',
         'contact_phone',
         'website',
         'is_active',
     ];
+
+    public function isAir(): bool
+    {
+        return ($this->transport_mode ?? 'SEA') === 'AIR';
+    }
+
+    public function isSea(): bool
+    {
+        return ($this->transport_mode ?? 'SEA') === 'SEA';
+    }
+
+    public function getModeBadgeAttribute(): string
+    {
+        return $this->isAir() ? 'Jalur Udara ✈️' : 'Jalur Laut 🚢';
+    }
 
     protected function casts(): array
     {

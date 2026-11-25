@@ -140,6 +140,47 @@ class WeatherGeocodingService
     }
 
     /**
+     * Evaluate travel safety based on weather conditions and transport mode.
+     * Determines whether the shipment should proceed or be put on weather hold (pending).
+     *
+     * @param array $weatherData
+     * @param string $mode 'SEA' or 'AIR'
+     * @return array
+     */
+    public function evaluateTravelSafety(array $weatherData, string $mode = 'SEA'): array
+    {
+        $wind = (float) ($weatherData['windspeed_kmh'] ?? 15.0);
+        $temp = (float) ($weatherData['temperature_c'] ?? 28.0);
+        $condition = (string) ($weatherData['condition'] ?? 'Clear sky');
+        $lowerCond = strtolower($condition);
+
+        $isBadWeather = false;
+        $reason = '';
+
+        if (str_contains($lowerCond, 'thunderstorm') || str_contains($lowerCond, 'squall') || str_contains($lowerCond, 'storm')) {
+            $isBadWeather = true;
+            $reason = 'Peringatan badai petir dan turbulensi atmosfer / gelombang tinggi maritim.';
+        } elseif ($mode === 'AIR' && (str_contains($lowerCond, 'fog') || $wind > 50.0)) {
+            $isBadWeather = true;
+            $reason = "Jarak pandang rendah (kabut) atau kecepatan angin lintas ({$wind} km/jam) melampaui batas toleransi penerbangan.";
+        } elseif ($mode === 'SEA' && $wind > 45.0) {
+            $isBadWeather = true;
+            $reason = "Kecepatan angin laut lepas ({$wind} km/jam) berpotensi memicu gelombang tinggi dan mengganggu stabilitas kapal kargo.";
+        }
+
+        return [
+            'can_proceed' => !$isBadWeather,
+            'status' => $isBadWeather ? 'WEATHER_HOLD' : 'CLEAR_TO_PROCEED',
+            'status_label' => $isBadWeather ? 'DITUNDA SEMENTARA (PENDING CUACA)' : 'DILANJUTKAN (CUACA AMAN)',
+            'reason' => $reason ?: 'Kondisi cuaca bersahabat dan mendukung navigasi perjalanan.',
+            'windspeed_kmh' => $wind,
+            'temperature_c' => $temp,
+            'condition' => $condition,
+            'transport_mode' => $mode,
+        ];
+    }
+
+    /**
      * Convert WMO weather codes to human-readable strings.
      */
     protected function interpretWmoWeatherCode(int $code): string

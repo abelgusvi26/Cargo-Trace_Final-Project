@@ -59,12 +59,24 @@
         <div class="glass-panel p-6 rounded-2xl border border-slate-800 shadow-2xl space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-800">
                 <div>
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Nomor Pengiriman Resmi</span>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-black uppercase {{ $shipment->isAir() ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' }}">
+                            <span>{{ $shipment->getTransportIcon() }}</span>
+                            <span>{{ $shipment->getTransportModeLabel() }}</span>
+                        </span>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">• Resi Publik</span>
+                    </div>
                     <h2 class="text-2xl sm:text-3xl font-black text-white font-mono">{{ $shipment->shipment_number }}</h2>
                     <p class="text-xs text-slate-400">Operator: <strong class="text-slate-200">{{ $shipment->carrier->name ?? 'Carrier' }}</strong> ({{ $shipment->carrier->code ?? '' }})</p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
+                    <!-- Status Perjalanan Cuaca -->
+                    <span class="px-3 py-1 rounded-full text-xs font-extrabold flex items-center gap-1.5 shadow-sm {{ $shipment->isWeatherHold() ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' }}">
+                        <span>{{ $shipment->isWeatherHold() ? '⚠️' : '🟢' }}</span>
+                        <span>{{ $shipment->isWeatherHold() ? 'DITUNDA (PENDING CUACA)' : 'DILANJUTKAN (CUACA AMAN)' }}</span>
+                    </span>
+
                     <span class="px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider
                         @if($shipment->current_status === 'DELIVERED') bg-emerald-500/20 text-emerald-300 border border-emerald-500/40
                         @elseif($shipment->current_status === 'IN_TRANSIT') bg-sky-500/20 text-sky-300 border border-sky-500/40
@@ -123,6 +135,9 @@
                 <div class="flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
                     <span class="text-xs font-bold uppercase tracking-wider text-white" id="pubMapTitle">{{ __('app.globe_title') }}</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded font-black {{ $shipment->isAir() ? 'bg-sky-500/20 text-sky-300' : 'bg-cyan-500/20 text-cyan-300' }}">
+                        {{ $shipment->isAir() ? '✈️ Jalur Udara' : '🚢 Jalur Laut' }}
+                    </span>
                 </div>
                 <div class="flex items-center gap-2">
                     <button type="button" onclick="pubSwitchMap('3d')" id="pubBtn3D" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-[11px] font-bold shadow-sm">
@@ -135,29 +150,57 @@
             </div>
 
             <!-- 3D Globe -->
-            <div id="pubGlobeContainer" class="globe-container">
+            <div id="pubGlobeContainer" class="globe-container relative">
                 <div id="pubGlobeViz" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
                 <div class="absolute bottom-3 left-3 bg-slate-950/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-800 text-[10px] text-slate-400 pointer-events-none">
-                    {{ __('app.globe_rotate_hint') }}
+                    {{ __('app.globe_rotate_hint') }} • Animasi objek bergerak {{ $shipment->isAir() ? 'pesawat kargo' : 'kapal peti kemas' }}
                 </div>
             </div>
 
             <!-- 2D Leaflet Map -->
-            <div id="pubLeafletContainer" class="hidden w-full h-[480px]">
-                <div id="publicMap" class="w-full h-full z-10"></div>
+            <div id="pubLeafletContainer" class="hidden w-full relative">
+                <!-- 2D Layer Switcher Bar -->
+                <div class="px-4 py-2 bg-slate-950/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2">
+                        <span class="text-slate-400 font-bold text-[11px]">Tampilan Peta:</span>
+                        <button type="button" onclick="setPubLeafletLayer('satellite')" id="btnPubSat" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-bold transition text-[11px]">
+                            🛰️ Satelit Asli
+                        </button>
+                        <button type="button" onclick="setPubLeafletLayer('osm')" id="btnPubOsm" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold transition text-[11px]">
+                            🗺️ Wilayah & Desa Detail
+                        </button>
+                        <button type="button" onclick="setPubLeafletLayer('streets')" id="btnPubStr" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold transition text-[11px]">
+                            🏙️ Jalan Global
+                        </button>
+                    </div>
+                </div>
+                <div id="publicMap" class="w-full h-[480px] z-10"></div>
             </div>
         </div>
 
-        <!-- Weather Widget -->
+        <!-- Weather Telemetry & Travel Safety Card -->
         @if($weatherData)
-        <div class="p-4 rounded-2xl glass-panel border border-sky-500/30 flex items-center justify-between text-xs shadow-xl">
-            <div>
-                <span class="text-[10px] uppercase font-bold text-sky-400">{{ __('app.weather_telemetry') }}</span>
-                <div class="text-base font-extrabold text-white">{{ $shipment->currentLocation->name ?? $shipment->origin->name }}</div>
-                <div class="text-sky-300 text-[11px]">{{ $weatherData['condition'] }} • Wind: {{ $weatherData['windspeed_kmh'] }} km/h</div>
+        <div class="p-5 rounded-2xl glass-panel border border-sky-500/30 bg-gradient-to-br from-slate-900 to-slate-950 text-xs shadow-xl space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                <div>
+                    <span class="text-[10px] uppercase font-bold text-sky-400">{{ __('app.weather_telemetry') }} • Satelit Open-Meteo</span>
+                    <div class="text-base font-extrabold text-white">{{ $shipment->currentLocation->name ?? $shipment->origin->name }}</div>
+                    <div class="text-sky-300 text-[11px]">{{ $weatherData['condition'] }} • Angin: {{ $weatherData['windspeed_kmh'] }} km/jam</div>
+                </div>
+                <div class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-sky-300 to-cyan-300">
+                    {{ $weatherData['temperature_c'] }} &deg;C
+                </div>
             </div>
-            <div class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-sky-300 to-cyan-300">
-                {{ $weatherData['temperature_c'] }} &deg;C
+
+            <!-- Dynamic Decision Banner -->
+            <div class="p-3.5 rounded-xl border {{ $shipment->isWeatherHold() ? 'bg-amber-950/40 border-amber-500/40 text-amber-200' : 'bg-emerald-950/40 border-emerald-500/40 text-emerald-200' }}">
+                <div class="flex items-center gap-2 font-bold text-xs uppercase">
+                    <span>{{ $shipment->isWeatherHold() ? '⚠️' : '🟢' }}</span>
+                    <span>{{ $shipment->isWeatherHold() ? 'PERJALANAN DITUNDA SEMENTARA (PENDING CUACA)' : 'KONDISI AMAN — PERJALANAN DILANJUTKAN' }}</span>
+                </div>
+                <p class="text-[11px] mt-1 text-slate-300 leading-relaxed">
+                    {{ $shipment->weather_note ?? ($shipment->isWeatherHold() ? 'Peringatan cuaca buruk: perjalanan di-pending sementara demi keselamatan kargo.' : 'Kondisi cuaca mendukung perjalanan sesuai rute terjadwal.') }}
+                </p>
             </div>
         </div>
         @endif
@@ -194,8 +237,19 @@
 @if($shipment)
 <script>
     const pubWaypoints = @json($shipment->getMapWaypoints());
+    const pubTransportMode = '{{ $shipment->transport_mode ?? 'SEA' }}';
+    const pubCarrierName = @json($shipment->carrier->name ?? 'Armada');
+    const pubIsWeatherHold = {{ $shipment->isWeatherHold() ? 'true' : 'false' }};
+
     let pubGlobeInstance = null;
     let pubLeafletMap = null;
+    let pubTileLayers = {};
+    let pubActiveTile = 'satellite';
+
+    let pubMovingMarker = null;
+    let pubAnimProgress = 0.0;
+    let pubRouteCoords = pubWaypoints.map(p => [p.lat, p.lng]);
+    let pubGlobeVehicle = [{ lat: pubWaypoints[0]?.lat || 0, lng: pubWaypoints[0]?.lng || 0, name: pubCarrierName }];
 
     function pubSwitchMap(mode) {
         const globeC = document.getElementById('pubGlobeContainer');
@@ -222,32 +276,61 @@
         }
     }
 
+    function setPubLeafletLayer(layerKey) {
+        if (!pubLeafletMap || !pubTileLayers[layerKey]) return;
+        if (pubTileLayers[pubActiveTile]) {
+            pubLeafletMap.removeLayer(pubTileLayers[pubActiveTile]);
+        }
+        pubTileLayers[layerKey].addTo(pubLeafletMap);
+        pubActiveTile = layerKey;
+
+        ['Sat', 'Osm', 'Str'].forEach(k => {
+            const btn = document.getElementById('btnPub' + k);
+            if (btn) {
+                if (k.toLowerCase() === layerKey.slice(0, 3)) {
+                    btn.className = 'px-2.5 py-1 rounded-lg bg-sky-600 text-white font-bold transition text-[11px] shadow-sm';
+                } else {
+                    btn.className = 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold transition text-[11px]';
+                }
+            }
+        });
+    }
+
     function initPubLeaflet() {
         const mapContainer = document.getElementById('publicMap');
         if (!mapContainer || typeof L === 'undefined' || pubWaypoints.length === 0) return;
 
         if (pubLeafletMap) {
             pubLeafletMap.invalidateSize();
-            if (pubWaypoints.length > 1) {
-                const bounds = L.latLngBounds(pubWaypoints.map(p => [p.lat, p.lng]));
-                pubLeafletMap.fitBounds(bounds, { padding: [40, 40] });
+            if (pubRouteCoords.length > 1) {
+                pubLeafletMap.fitBounds(L.latLngBounds(pubRouteCoords), { padding: [40, 40] });
             }
             return;
         }
 
         pubLeafletMap = L.map('publicMap', { attributionControl: false }).setView([pubWaypoints[0].lat, pubWaypoints[0].lng], 4);
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; OpenStreetMap contributors',
-            maxZoom: 19,
-        }).addTo(pubLeafletMap);
 
-        const latLngs = [];
+        pubTileLayers = {
+            satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                maxZoom: 19,
+                attribution: '&copy; Esri World Imagery'
+            }),
+            osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors'
+            }),
+            streets: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+                maxZoom: 19,
+                attribution: '&copy; Esri Streets'
+            })
+        };
+
+        // Default Satelit
+        pubTileLayers[pubActiveTile].addTo(pubLeafletMap);
+
         pubWaypoints.forEach(pt => {
-            const latLng = [pt.lat, pt.lng];
-            latLngs.push(latLng);
-
             let color = pt.type === 'origin' ? '#10b981' : (pt.type === 'destination' ? '#9333ea' : '#0284c7');
-            const marker = L.circleMarker(latLng, {
+            const marker = L.circleMarker([pt.lat, pt.lng], {
                 radius: 7,
                 fillColor: color,
                 color: '#ffffff',
@@ -255,30 +338,89 @@
                 fillOpacity: 0.95
             }).addTo(pubLeafletMap);
 
-            marker.bindPopup(`<strong>${pt.name}</strong><br/>${pt.status || ''}`);
+            marker.bindPopup(`<strong>${pt.name}</strong><br/>${pt.status || pt.type.toUpperCase()}`);
         });
 
-        if (latLngs.length > 1) {
-            const polyline = L.polyline(latLngs, {
-                color: '#0284c7',
+        if (pubRouteCoords.length > 1) {
+            const polyline = L.polyline(pubRouteCoords, {
+                color: pubTransportMode === 'AIR' ? '#38bdf8' : '#06b6d4',
                 weight: 3.5,
                 opacity: 0.85,
-                dashArray: '5, 5'
+                dashArray: pubTransportMode === 'AIR' ? '8, 8' : '5, 5'
             }).addTo(pubLeafletMap);
 
             pubLeafletMap.fitBounds(polyline.getBounds(), { padding: [40, 40] });
+
+            // Moving Vehicle
+            setupPubMovingVehicle();
         }
 
         setTimeout(function() {
             if (pubLeafletMap) pubLeafletMap.invalidateSize();
         }, 200);
     }
+
+    function setupPubMovingVehicle() {
+        if (!pubLeafletMap || pubRouteCoords.length < 2) return;
+
+        const isAir = (pubTransportMode === 'AIR');
+        const symbol = isAir ? '✈️' : '🚢';
+        const color = isAir ? '#0284c7' : '#0891b2';
+        const glow = isAir ? '#38bdf8' : '#22d3ee';
+
+        const vehicleIcon = L.divIcon({
+            className: 'pub-vehicle-icon',
+            html: `
+                <div style="position: relative; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;">
+                    <div style="position: absolute; width: 36px; height: 36px; border-radius: 50%; background: ${glow}; opacity: 0.35; animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;"></div>
+                    <div id="pubIconBody" style="position: relative; width: 28px; height: 28px; border-radius: 50%; background: ${color}; border: 2px solid #ffffff; box-shadow: 0 0 10px ${glow}; display: flex; align-items: center; justify-content: center; font-size: 14px; transform: rotate(0deg);">
+                        ${symbol}
+                    </div>
+                </div>
+            `,
+            iconSize: [36, 36],
+            iconAnchor: [18, 18]
+        });
+
+        pubMovingMarker = L.marker(pubRouteCoords[0], { icon: vehicleIcon, zIndexOffset: 2000 }).addTo(pubLeafletMap);
+
+        function animPub() {
+            if (!pubIsWeatherHold) {
+                pubAnimProgress += 0.0012;
+                if (pubAnimProgress > 1.0) pubAnimProgress = 0.0;
+            }
+
+            // Simple linear interpolation
+            const totalSegs = pubRouteCoords.length - 1;
+            const segIdx = Math.min(Math.floor(pubAnimProgress * totalSegs), totalSegs - 1);
+            const segT = (pubAnimProgress * totalSegs) - segIdx;
+
+            const p1 = pubRouteCoords[segIdx];
+            const p2 = pubRouteCoords[segIdx + 1];
+            const curLat = p1[0] + (p2[0] - p1[0]) * segT;
+            const curLng = p1[1] + (p2[1] - p1[1]) * segT;
+
+            if (pubMovingMarker) {
+                pubMovingMarker.setLatLng([curLat, curLng]);
+            }
+
+            if (pubGlobeInstance) {
+                pubGlobeVehicle[0].lat = curLat;
+                pubGlobeVehicle[0].lng = curLng;
+                pubGlobeInstance.htmlElementsData([...pubGlobeVehicle]);
+            }
+
+            requestAnimationFrame(animPub);
+        }
+        animPub();
     }
 
     document.addEventListener("DOMContentLoaded", function () {
         // 1. Globe.GL
         const globeElem = document.getElementById('pubGlobeViz');
         if (globeElem && typeof Globe !== 'undefined' && pubWaypoints.length > 0) {
+            const isAir = (pubTransportMode === 'AIR');
+
             const pointsData = pubWaypoints.map(pt => ({
                 lat: pt.lat,
                 lng: pt.lng,
@@ -295,7 +437,7 @@
                     startLng: pubWaypoints[i].lng,
                     endLat: pubWaypoints[i + 1].lat,
                     endLng: pubWaypoints[i + 1].lng,
-                    color: ['#0284c7', '#38bdf8']
+                    color: isAir ? ['#38bdf8', '#c084fc'] : ['#06b6d4', '#10b981']
                 });
             }
 
@@ -313,21 +455,34 @@
                 .bumpImageUrl('//unpkg.com/three-globe/example/img/earth-topology.png')
                 .backgroundImageUrl('//unpkg.com/three-globe/example/img/night-sky.png')
                 .showAtmosphere(true)
-                .atmosphereColor('#0ea5e9')
-                .atmosphereAltitude(0.22)
+                .atmosphereColor(isAir ? '#38bdf8' : '#06b6d4')
+                .atmosphereAltitude(0.24)
                 .pointsData(pointsData)
                 .pointColor('color')
                 .pointRadius('size')
                 .pointLabel('label')
                 .arcsData(arcsData)
                 .arcColor('color')
-                .arcAltitude(0.25)
-                .arcStroke(1.2)
-                .arcDashLength(0.4)
-                .arcDashGap(0.15)
-                .arcDashAnimateTime(2500)
+                .arcAltitude(isAir ? 0.32 : 0.08)
+                .arcStroke(1.5)
+                .arcDashLength(0.5)
+                .arcDashGap(0.2)
+                .arcDashAnimateTime(isAir ? 1800 : 2800)
                 .ringsData(ringsData)
-                .ringColor(() => '#06b6d4');
+                .ringColor(() => isAir ? '#38bdf8' : '#06b6d4')
+                .htmlElementsData(pubGlobeVehicle)
+                .htmlElement(d => {
+                    const el = document.createElement('div');
+                    el.innerHTML = `
+                        <div style="position: relative; display: flex; align-items: center; justify-content: center;">
+                            <span style="position: absolute; width: 28px; height: 28px; border-radius: 50%; background: ${isAir ? '#38bdf8' : '#22d3ee'}; opacity: 0.4; animation: ping 1.5s cubic-bezier(0,0,0.2,1) infinite;"></span>
+                            <span style="position: relative; padding: 2px 7px; border-radius: 9999px; font-size: 10px; font-weight: 800; background: ${isAir ? '#0284c7' : '#0891b2'}; color: #fff; border: 1px solid #fff; box-shadow: 0 0 8px rgba(0,0,0,0.5);">
+                                ${isAir ? '✈️' : '🚢'} ${d.name}
+                            </span>
+                        </div>
+                    `;
+                    return el;
+                });
 
             const centerPt = pubWaypoints[Math.floor(pubWaypoints.length / 2)];
             pubGlobeInstance.pointOfView({ lat: centerPt.lat, lng: centerPt.lng, altitude: 2.2 }, 1500);

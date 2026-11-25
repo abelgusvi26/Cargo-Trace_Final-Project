@@ -22,7 +22,35 @@
                 {{ __('app.sec_booking') }}
             </h2>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Pilihan Mode Jalur Pengiriman (Laut vs Udara Saja) -->
+            <div>
+                <label class="block text-xs font-bold text-slate-300 uppercase mb-2">Pilih Jalur Pengiriman <span class="text-rose-400">*</span></label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="transport_mode" value="SEA" class="peer sr-only" {{ old('transport_mode', 'SEA') === 'SEA' ? 'checked' : '' }}>
+                        <div class="p-3.5 rounded-xl border border-slate-700 bg-slate-900/90 peer-checked:border-cyan-400 peer-checked:bg-cyan-950/40 peer-checked:ring-2 peer-checked:ring-cyan-400/40 transition flex items-center gap-3">
+                            <span class="text-3xl">🚢</span>
+                            <div>
+                                <div class="text-xs font-black text-white">JALUR LAUT (Sea Freight)</div>
+                                <div class="text-[11px] text-slate-400">Kapal kargo peti kemas & pelabuhan laut internasional</div>
+                            </div>
+                        </div>
+                    </label>
+
+                    <label class="cursor-pointer">
+                        <input type="radio" name="transport_mode" value="AIR" class="peer sr-only" {{ old('transport_mode') === 'AIR' ? 'checked' : '' }}>
+                        <div class="p-3.5 rounded-xl border border-slate-700 bg-slate-900/90 peer-checked:border-sky-400 peer-checked:bg-sky-950/40 peer-checked:ring-2 peer-checked:ring-sky-400/40 transition flex items-center gap-3">
+                            <span class="text-3xl">✈️</span>
+                            <div>
+                                <div class="text-xs font-black text-white">JALUR UDARA (Air Freight)</div>
+                                <div class="text-[11px] text-slate-400">Pesawat kargo ekspres & bandara internasional</div>
+                            </div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
                 <div>
                     <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">{{ __('app.lbl_custom_number') }}</label>
                     <input type="text" name="shipment_number" value="{{ old('shipment_number') }}" placeholder="Otomatis dibuat jika kosong"
@@ -52,10 +80,10 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">{{ __('app.lbl_carrier') }} <span class="text-rose-400">*</span></label>
                     <select name="carrier_id" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:ring-2 focus:ring-sky-500">
-                        <option value="">-- Pilih Operator Armada --</option>
+                        <option value="">-- Pilih Operator Maskapai / Pelayaran --</option>
                         @foreach($carriers as $car)
                         <option value="{{ $car->id }}" {{ old('carrier_id') == $car->id ? 'selected' : '' }}>
-                            {{ $car->name }} ({{ $car->code }})
+                            {{ ($car->transport_mode ?? '') === 'AIR' ? '✈️ [Udara]' : '🚢 [Laut]' }} {{ $car->name }} ({{ $car->code }})
                         </option>
                         @endforeach
                     </select>
@@ -74,10 +102,10 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">{{ __('app.lbl_origin') }} <span class="text-rose-400">*</span></label>
                     <select name="origin_id" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:ring-2 focus:ring-sky-500">
-                        <option value="">-- Pilih Pelabuhan / Hub Asal --</option>
+                        <option value="">-- Pilih Titik Keberangkatan (Pelabuhan / Bandara) --</option>
                         @foreach($locations as $loc)
                         <option value="{{ $loc->id }}" {{ old('origin_id') == $loc->id ? 'selected' : '' }}>
-                            {{ $loc->name }} ({{ $loc->city }}, {{ $loc->country }})
+                            {{ $loc->type === 'airport' ? '✈️ [Bandara]' : '🚢 [Pelabuhan]' }} {{ $loc->name }} ({{ $loc->city }}, {{ $loc->country }})
                         </option>
                         @endforeach
                     </select>
@@ -86,10 +114,10 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">{{ __('app.lbl_destination') }} <span class="text-rose-400">*</span></label>
                     <select name="destination_id" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:ring-2 focus:ring-sky-500">
-                        <option value="">-- Pilih Pelabuhan / Hub Tujuan --</option>
+                        <option value="">-- Pilih Titik Kedatangan (Pelabuhan / Bandara) --</option>
                         @foreach($locations as $loc)
                         <option value="{{ $loc->id }}" {{ old('destination_id') == $loc->id ? 'selected' : '' }}>
-                            {{ $loc->name }} ({{ $loc->city }}, {{ $loc->country }})
+                            {{ $loc->type === 'airport' ? '✈️ [Bandara]' : '🚢 [Pelabuhan]' }} {{ $loc->name }} ({{ $loc->city }}, {{ $loc->country }})
                         </option>
                         @endforeach
                     </select>

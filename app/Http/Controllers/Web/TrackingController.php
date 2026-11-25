@@ -58,6 +58,7 @@ class TrackingController extends Controller
         $number = trim($request->get('number', ''));
         $shipment = null;
         $weatherData = null;
+        $weatherSafety = null;
 
         if (!empty($number)) {
             $shipment = Shipment::with([
@@ -71,9 +72,13 @@ class TrackingController extends Controller
                 if ($lat && $lng) {
                     $weatherData = $this->weatherService->getWeather((float)$lat, (float)$lng);
                 }
+                $weatherSafety = $this->weatherService->evaluateTravelSafety(
+                    $weatherData ?? ['condition' => 'Clear', 'windspeed_kmh' => 12, 'temperature_c' => 28],
+                    $shipment->transport_mode ?? 'SEA'
+                );
             }
         }
 
-        return view('tracking.public', compact('shipment', 'number', 'weatherData'));
+        return view('tracking.public', compact('shipment', 'number', 'weatherData', 'weatherSafety'));
     }
 }

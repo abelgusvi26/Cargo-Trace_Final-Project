@@ -28,6 +28,7 @@ class StoreShipmentRequest extends FormRequest
             'carrier_id' => ['required', 'exists:carriers,id'],
             'origin_id' => ['required', 'exists:locations,id'],
             'destination_id' => ['required', 'exists:locations,id', 'different:origin_id'],
+            'transport_mode' => ['nullable', 'in:SEA,AIR'],
             'cargo_type' => ['required', 'string', 'max:100'],
             'weight' => ['required', 'numeric', 'min:0.1'],
             'volume' => ['nullable', 'numeric', 'min:0'],

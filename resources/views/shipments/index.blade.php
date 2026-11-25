@@ -28,6 +28,16 @@
                         class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:ring-2 focus:ring-sky-500 focus:border-sky-500">
                 </div>
 
+                <!-- Transport Mode Filter -->
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Jalur Pengiriman</label>
+                    <select name="transport_mode" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 focus:ring-2 focus:ring-sky-500">
+                        <option value="">-- Semua Jalur (Laut & Udara) --</option>
+                        <option value="SEA" {{ request('transport_mode') === 'SEA' ? 'selected' : '' }}>🚢 Jalur Laut (Sea Freight)</option>
+                        <option value="AIR" {{ request('transport_mode') === 'AIR' ? 'selected' : '' }}>✈️ Jalur Udara (Air Freight)</option>
+                    </select>
+                </div>
+
                 <!-- Status Filter -->
                 <div>
                     <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">{{ __('app.col_status') }}</label>
@@ -123,10 +133,21 @@
                     <tr class="hover:bg-slate-900/50 transition">
                         <!-- Shipment Number -->
                         <td class="px-5 py-4 font-bold">
-                            <a href="{{ route('shipments.show', $shipment->id) }}" class="text-sky-400 hover:text-sky-300 text-sm font-mono">
-                                {{ $shipment->shipment_number }}
-                            </a>
-                            <div class="text-[10px] text-slate-500 font-normal mt-0.5">
+                            <div class="flex items-center gap-2">
+                                <a href="{{ route('shipments.show', $shipment->id) }}" class="text-sky-400 hover:text-sky-300 text-sm font-mono font-bold">
+                                    {{ $shipment->shipment_number }}
+                                </a>
+                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-black {{ $shipment->isAir() ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' }}">
+                                    <span>{{ $shipment->getTransportIcon() }}</span>
+                                    <span>{{ $shipment->isAir() ? 'UDARA' : 'LAUT' }}</span>
+                                </span>
+                                @if($shipment->isWeatherHold())
+                                <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40" title="{{ $shipment->weather_note }}">
+                                    <span>⚠️</span> Pending
+                                </span>
+                                @endif
+                            </div>
+                            <div class="text-[10px] text-slate-400 font-normal mt-0.5">
                                 {{ $shipment->cargo_type }} • {{ number_format($shipment->weight) }} kg
                             </div>
                         </td>

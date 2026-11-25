@@ -67,11 +67,12 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 2. Global Carriers (Slide 11)
-        $maersk = Carrier::firstOrCreate(
+        // 2. Global Carriers (Sea & Air)
+        $maersk = Carrier::updateOrCreate(
             ['code' => 'MAEU'],
             [
                 'name' => 'Maersk Line',
+                'transport_mode' => 'SEA',
                 'contact_email' => 'support@maersk.com',
                 'contact_phone' => '+45 33 63 33 63',
                 'website' => 'https://www.maersk.com',
@@ -79,10 +80,11 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $msc = Carrier::firstOrCreate(
+        $msc = Carrier::updateOrCreate(
             ['code' => 'MSCU'],
             [
                 'name' => 'MSC Mediterranean Shipping',
+                'transport_mode' => 'SEA',
                 'contact_email' => 'info@msc.com',
                 'contact_phone' => '+41 22 703 8888',
                 'website' => 'https://www.msc.com',
@@ -90,10 +92,11 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $cma = Carrier::firstOrCreate(
+        $cma = Carrier::updateOrCreate(
             ['code' => 'CMACGM'],
             [
                 'name' => 'CMA CGM Logistics',
+                'transport_mode' => 'SEA',
                 'contact_email' => 'operations@cma-cgm.com',
                 'contact_phone' => '+33 4 88 91 90 00',
                 'website' => 'https://www.cma-cgm.com',
@@ -101,19 +104,44 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $dhl = Carrier::firstOrCreate(
-            ['code' => 'DHLGF'],
+        $garudaCargo = Carrier::updateOrCreate(
+            ['code' => 'GIA-CARGO'],
             [
-                'name' => 'DHL Global Forwarding',
-                'contact_email' => 'cargo@dhl.com',
-                'contact_phone' => '+49 228 18 20',
-                'website' => 'https://www.dhl.com',
+                'name' => 'Garuda Indonesia Cargo',
+                'transport_mode' => 'AIR',
+                'contact_email' => 'cargo@garuda-indonesia.com',
+                'contact_phone' => '+62 21 2351 9999',
+                'website' => 'https://cargo.garuda-indonesia.com',
                 'is_active' => true,
             ]
         );
 
-        // 3. Strategic Locations / Ports / Airports (Slide 9 & 11)
-        $jakarta = Location::firstOrCreate(
+        $emiratesSky = Carrier::updateOrCreate(
+            ['code' => 'UAE-SKY'],
+            [
+                'name' => 'Emirates SkyCargo',
+                'transport_mode' => 'AIR',
+                'contact_email' => 'skycargo@emirates.com',
+                'contact_phone' => '+971 600 555555',
+                'website' => 'https://www.skycargo.com',
+                'is_active' => true,
+            ]
+        );
+
+        $singaporeCargo = Carrier::updateOrCreate(
+            ['code' => 'SQC'],
+            [
+                'name' => 'Singapore Airlines Cargo',
+                'transport_mode' => 'AIR',
+                'contact_email' => 'cargo@singaporeair.com.sg',
+                'contact_phone' => '+65 6542 5588',
+                'website' => 'https://www.siacargo.com',
+                'is_active' => true,
+            ]
+        );
+
+        // 3. Strategic Locations: Ports (Laut) & International Airports (Udara)
+        $jakartaPort = Location::updateOrCreate(
             ['code' => 'IDTPP'],
             [
                 'name' => 'Port of Tanjung Priok',
@@ -126,7 +154,20 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $singapore = Location::firstOrCreate(
+        $surabayaPort = Location::updateOrCreate(
+            ['code' => 'IDSUB-PRT'],
+            [
+                'name' => 'Port of Tanjung Perak',
+                'type' => 'port',
+                'city' => 'Surabaya',
+                'country' => 'Indonesia',
+                'latitude' => -7.1983,
+                'longitude' => 112.7328,
+                'timezone' => 'Asia/Jakarta',
+            ]
+        );
+
+        $singaporePort = Location::updateOrCreate(
             ['code' => 'SGSIN'],
             [
                 'name' => 'Port of Singapore',
@@ -139,7 +180,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $rotterdam = Location::firstOrCreate(
+        $rotterdamPort = Location::updateOrCreate(
             ['code' => 'NLRTM'],
             [
                 'name' => 'Port of Rotterdam',
@@ -152,7 +193,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $shanghai = Location::firstOrCreate(
+        $shanghaiPort = Location::updateOrCreate(
             ['code' => 'CNSHA'],
             [
                 'name' => 'Port of Shanghai',
@@ -165,34 +206,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $losAngeles = Location::firstOrCreate(
-            ['code' => 'USLAX'],
-            [
-                'name' => 'Port of Los Angeles',
-                'type' => 'port',
-                'city' => 'Los Angeles',
-                'country' => 'United States',
-                'latitude' => 33.7432,
-                'longitude' => -118.2673,
-                'timezone' => 'America/Los_Angeles',
-            ]
-        );
-
-        $sydney = Location::firstOrCreate(
-            ['code' => 'AUBOT'],
-            [
-                'name' => 'Port Botany (Sydney)',
-                'type' => 'port',
-                'city' => 'Sydney',
-                'country' => 'Australia',
-                'latitude' => -33.9786,
-                'longitude' => 151.2215,
-                'timezone' => 'Australia/Sydney',
-            ]
-        );
-
-        // Intermediate waypoints for realistic route map polyline
-        $suezCanal = Location::firstOrCreate(
+        $suezCanal = Location::updateOrCreate(
             ['code' => 'EGSUZ'],
             [
                 'name' => 'Suez Canal Transit Corridor',
@@ -205,30 +219,112 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 4. Seed Scenarios (Slide 23 & 6-8)
+        $sydneyPort = Location::updateOrCreate(
+            ['code' => 'AUBOT'],
+            [
+                'name' => 'Port Botany (Sydney)',
+                'type' => 'port',
+                'city' => 'Sydney',
+                'country' => 'Australia',
+                'latitude' => -33.9786,
+                'longitude' => 151.2215,
+                'timezone' => 'Australia/Sydney',
+            ]
+        );
 
-        // Scenario 1: Group A (Southeast Asia -> Europe: Jakarta -> Rotterdam)
-        // With Customs Hold exception and delay threshold evaluation
-        $shipment1 = Shipment::firstOrCreate(
+        // Airports (Air Cargo Hubs)
+        $jakartaAirport = Location::updateOrCreate(
+            ['code' => 'IDCGK'],
+            [
+                'name' => 'Soekarno-Hatta Int Airport',
+                'type' => 'airport',
+                'city' => 'Tangerang / Jakarta',
+                'country' => 'Indonesia',
+                'latitude' => -6.1256,
+                'longitude' => 106.6559,
+                'timezone' => 'Asia/Jakarta',
+            ]
+        );
+
+        $singaporeAirport = Location::updateOrCreate(
+            ['code' => 'SGSIN-AIR'],
+            [
+                'name' => 'Singapore Changi Airport',
+                'type' => 'airport',
+                'city' => 'Singapore',
+                'country' => 'Singapore',
+                'latitude' => 1.3644,
+                'longitude' => 103.9915,
+                'timezone' => 'Asia/Singapore',
+            ]
+        );
+
+        $dubaiAirport = Location::updateOrCreate(
+            ['code' => 'AEDXB'],
+            [
+                'name' => 'Dubai Int Airport Cargo Mega Terminal',
+                'type' => 'airport',
+                'city' => 'Dubai',
+                'country' => 'United Arab Emirates',
+                'latitude' => 25.2532,
+                'longitude' => 55.3657,
+                'timezone' => 'Asia/Dubai',
+            ]
+        );
+
+        $amsterdamAirport = Location::updateOrCreate(
+            ['code' => 'NLAMS'],
+            [
+                'name' => 'Amsterdam Airport Schiphol',
+                'type' => 'airport',
+                'city' => 'Amsterdam',
+                'country' => 'Netherlands',
+                'latitude' => 52.3105,
+                'longitude' => 4.7683,
+                'timezone' => 'Europe/Amsterdam',
+            ]
+        );
+
+        $incheonAirport = Location::updateOrCreate(
+            ['code' => 'KRICN'],
+            [
+                'name' => 'Incheon Int Airport Air Cargo Center',
+                'type' => 'airport',
+                'city' => 'Incheon / Seoul',
+                'country' => 'South Korea',
+                'latitude' => 37.4602,
+                'longitude' => 126.4407,
+                'timezone' => 'Asia/Seoul',
+            ]
+        );
+
+        // 4. Seed Scenarios (Laut & Udara)
+
+        // Scenario 1: JALUR LAUT (Sea Freight 🚢) - Jakarta Port -> Rotterdam Port via Suez
+        // Status: IN_TRANSIT with WEATHER_HOLD (Peringatan Cuaca Buruk -> Ditunda Sementara)
+        $shipment1 = Shipment::updateOrCreate(
             ['shipment_number' => 'CT-202611-A8912'],
             [
                 'customer_id' => $customer1->id,
                 'carrier_id' => $maersk->id,
-                'origin_id' => $jakarta->id,
-                'destination_id' => $rotterdam->id,
+                'origin_id' => $jakartaPort->id,
+                'destination_id' => $rotterdamPort->id,
                 'current_location_id' => $suezCanal->id,
                 'cargo_type' => 'Industrial Electronics & Sensor Kits',
+                'transport_mode' => 'SEA',
                 'weight' => 14250.00,
                 'volume' => 48.50,
                 'expected_departure' => Carbon::now()->subDays(10),
                 'expected_arrival' => Carbon::now()->addDays(4),
                 'actual_departure' => Carbon::now()->subDays(10)->addHours(2),
-                'estimated_arrival' => Carbon::now()->addDays(5)->addHours(8), // Exceeds expected by 32 hours -> HIGH delay
+                'estimated_arrival' => Carbon::now()->addDays(5)->addHours(8),
                 'current_status' => 'IN_TRANSIT',
                 'delay_status' => 'DELAYED',
                 'delay_severity' => 'HIGH',
-                'delay_duration_minutes' => 1920, // 32 hours
+                'delay_duration_minutes' => 1920,
                 'delay_reason' => 'Estimated arrival exceeds expected arrival by 32.0 hours (Delay severity: HIGH, threshold: 12h).',
+                'weather_safety_status' => 'WEATHER_HOLD',
+                'weather_note' => 'Peringatan badai laut di Terusan Suez & Laut Merah (angin kencang 54 km/jam). Kapal berlabuh sementara di koridor Port Said demi keselamatan.',
                 'current_latitude' => 31.2653,
                 'current_longitude' => 32.3019,
                 'notes' => 'Priority semiconductor and automation freight.',
@@ -250,11 +346,11 @@ class DatabaseSeeder extends Seeder
             [
                 'status' => 'CREATED',
                 'event_time' => Carbon::now()->subDays(11),
-                'location_name' => $jakarta->name,
-                'location_id' => $jakarta->id,
-                'latitude' => $jakarta->latitude,
-                'longitude' => $jakarta->longitude,
-                'description' => 'Shipment booking confirmed and consignment prepared.',
+                'location_name' => $jakartaPort->name,
+                'location_id' => $jakartaPort->id,
+                'latitude' => $jakartaPort->latitude,
+                'longitude' => $jakartaPort->longitude,
+                'description' => 'Shipment booking confirmed and container prepared.',
                 'created_by' => $operator->id,
             ]
         );
@@ -263,10 +359,10 @@ class DatabaseSeeder extends Seeder
             [
                 'status' => 'BOOKED',
                 'event_time' => Carbon::now()->subDays(10)->subHours(12),
-                'location_name' => $jakarta->name,
-                'location_id' => $jakarta->id,
-                'latitude' => $jakarta->latitude,
-                'longitude' => $jakarta->longitude,
+                'location_name' => $jakartaPort->name,
+                'location_id' => $jakartaPort->id,
+                'latitude' => $jakartaPort->latitude,
+                'longitude' => $jakartaPort->longitude,
                 'description' => 'Vessel space allocated on Maersk Mc-Kinney Moller.',
                 'created_by' => $operator->id,
             ]
@@ -276,10 +372,10 @@ class DatabaseSeeder extends Seeder
             [
                 'status' => 'PICKED_UP',
                 'event_time' => Carbon::now()->subDays(10),
-                'location_name' => $jakarta->name,
-                'location_id' => $jakarta->id,
-                'latitude' => $jakarta->latitude,
-                'longitude' => $jakarta->longitude,
+                'location_name' => $jakartaPort->name,
+                'location_id' => $jakartaPort->id,
+                'latitude' => $jakartaPort->latitude,
+                'longitude' => $jakartaPort->longitude,
                 'description' => 'Container loaded at terminal gate.',
                 'created_by' => $operator->id,
             ]
@@ -305,7 +401,7 @@ class DatabaseSeeder extends Seeder
                 'location_id' => $suezCanal->id,
                 'latitude' => $suezCanal->latitude,
                 'longitude' => $suezCanal->longitude,
-                'description' => 'Vessel queued at south entrance of Suez Canal.',
+                'description' => 'Vessel queued at south entrance of Suez Canal (Weather Hold applied).',
                 'created_by' => $operator->id,
             ]
         );
@@ -322,49 +418,56 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Scenario 2: Group B (Asia -> North America: Shanghai -> Los Angeles)
-        // With Weather Delay exception (typhoon in East China Sea)
-        $shipment2 = Shipment::firstOrCreate(
+        // Scenario 2: JALUR UDARA (Air Freight ✈️) - Soekarno-Hatta (CGK) -> Amsterdam Schiphol (AMS) via Dubai
+        // Status: IN_TRANSIT with CLEAR_TO_PROCEED (Cuaca Aman -> Perjalanan Dilanjutkan)
+        $shipment2 = Shipment::updateOrCreate(
             ['shipment_number' => 'CT-202611-B4421'],
             [
                 'customer_id' => $customer2->id,
-                'carrier_id' => $msc->id,
-                'origin_id' => $shanghai->id,
-                'destination_id' => $losAngeles->id,
-                'current_location_id' => $shanghai->id,
-                'cargo_type' => 'Solar Panels & Inverters',
-                'weight' => 22000.00,
-                'volume' => 64.00,
-                'expected_departure' => Carbon::now()->subDays(3),
-                'expected_arrival' => Carbon::now()->addDays(9),
+                'carrier_id' => $emiratesSky->id,
+                'origin_id' => $jakartaAirport->id,
+                'destination_id' => $amsterdamAirport->id,
+                'current_location_id' => $dubaiAirport->id,
+                'cargo_type' => 'Pharmaceutical Vaccines & Precision Avionics',
+                'transport_mode' => 'AIR',
+                'weight' => 4500.00,
+                'volume' => 18.20,
+                'expected_departure' => Carbon::now()->subDays(2),
+                'expected_arrival' => Carbon::now()->addDays(2),
                 'actual_departure' => Carbon::now()->subDays(2),
-                'estimated_arrival' => Carbon::now()->addDays(10), // 24h delay -> MEDIUM
+                'estimated_arrival' => Carbon::now()->addDays(2),
                 'current_status' => 'IN_TRANSIT',
-                'delay_status' => 'DELAYED',
-                'delay_severity' => 'MEDIUM',
-                'delay_duration_minutes' => 1440, // 24 hours
-                'delay_reason' => 'Estimated arrival exceeds expected arrival by 24.0 hours (Delay severity: MEDIUM, threshold: 12h).',
-                'current_latitude' => 31.8500,
-                'current_longitude' => 125.4000,
-                'notes' => 'Fragile photovoltaic cells, avoid moisture exposure.',
+                'delay_status' => 'ON_TIME',
+                'delay_severity' => null,
+                'delay_duration_minutes' => 0,
+                'delay_reason' => 'Air cargo on-track according to schedule.',
+                'weather_safety_status' => 'CLEAR_TO_PROCEED',
+                'weather_note' => 'Kondisi cuaca penerbangan aman & cerah (kecepatan angin 15 km/jam, jarak pandang optimal > 10 km). Pesawat kargo melaju aktif.',
+                'current_latitude' => 25.2532,
+                'current_longitude' => 55.3657,
+                'notes' => 'Temperature-controlled ULD containers (+2C to +8C). Deliver to Schiphol Pharma Zone.',
             ]
         );
 
         ShipmentItem::firstOrCreate(
-            ['shipment_id' => $shipment2->id, 'item_name' => 'High-Efficiency Monocrystalline Panels'],
-            ['quantity' => 800, 'weight' => 18000.00, 'volume' => 52.0, 'dimensions' => '200x100x4 cm']
+            ['shipment_id' => $shipment2->id, 'item_name' => 'Cold-Chain Vaccine Vials'],
+            ['quantity' => 1500, 'weight' => 2500.00, 'volume' => 10.0, 'dimensions' => '120x80x100 cm']
+        );
+        ShipmentItem::firstOrCreate(
+            ['shipment_id' => $shipment2->id, 'item_name' => 'Avionics Navigation Sensors'],
+            ['quantity' => 40, 'weight' => 2000.00, 'volume' => 8.2, 'dimensions' => '60x60x60 cm']
         );
 
         TrackingEvent::firstOrCreate(
             ['shipment_id' => $shipment2->id, 'event_type' => 'CREATED'],
             [
                 'status' => 'CREATED',
-                'event_time' => Carbon::now()->subDays(5),
-                'location_name' => $shanghai->name,
-                'location_id' => $shanghai->id,
-                'latitude' => $shanghai->latitude,
-                'longitude' => $shanghai->longitude,
-                'description' => 'Shipment booked at Yangshan Deepwater Terminal.',
+                'event_time' => Carbon::now()->subDays(3),
+                'location_name' => $jakartaAirport->name,
+                'location_id' => $jakartaAirport->id,
+                'latitude' => $jakartaAirport->latitude,
+                'longitude' => $jakartaAirport->longitude,
+                'description' => 'Airway Bill issued and temperature validation completed.',
                 'created_by' => $operator->id,
             ]
         );
@@ -372,12 +475,12 @@ class DatabaseSeeder extends Seeder
             ['shipment_id' => $shipment2->id, 'event_type' => 'PICKED_UP'],
             [
                 'status' => 'PICKED_UP',
-                'event_time' => Carbon::now()->subDays(3),
-                'location_name' => $shanghai->name,
-                'location_id' => $shanghai->id,
-                'latitude' => $shanghai->latitude,
-                'longitude' => $shanghai->longitude,
-                'description' => 'Container sealed and loaded aboard MSC Aries.',
+                'event_time' => Carbon::now()->subDays(2),
+                'location_name' => $jakartaAirport->name,
+                'location_id' => $jakartaAirport->id,
+                'latitude' => $jakartaAirport->latitude,
+                'longitude' => $jakartaAirport->longitude,
+                'description' => 'ULD containers loaded onto Emirates SkyCargo Boeing 777-200F (Flight EK9234).',
                 'created_by' => $operator->id,
             ]
         );
@@ -385,37 +488,27 @@ class DatabaseSeeder extends Seeder
             ['shipment_id' => $shipment2->id, 'event_type' => 'IN_TRANSIT'],
             [
                 'status' => 'IN_TRANSIT',
-                'event_time' => Carbon::now()->subDays(2),
-                'location_name' => 'East China Sea Checkpoint',
-                'latitude' => 31.8500,
-                'longitude' => 125.4000,
-                'description' => 'Vessel slowed down due to regional storm and high swell warning.',
+                'event_time' => Carbon::now()->subHours(12),
+                'location_name' => $dubaiAirport->name,
+                'location_id' => $dubaiAirport->id,
+                'latitude' => $dubaiAirport->latitude,
+                'longitude' => $dubaiAirport->longitude,
+                'description' => 'Transit cargo processing and refueling at Dubai Mega Terminal. Cleared to proceed to Schiphol.',
                 'created_by' => $operator->id,
             ]
         );
 
-        ShipmentException::firstOrCreate(
-            ['shipment_id' => $shipment2->id, 'exception_type' => 'WEATHER_DELAY'],
-            [
-                'severity' => 'MEDIUM',
-                'status' => 'INVESTIGATING',
-                'description' => 'Tropical depression in Northwest Pacific forced vessel to adjust nautical route 180 nm south, adding ~24h to transit time.',
-                'detected_at' => Carbon::now()->subDays(1),
-                'created_by' => $operator->id,
-            ]
-        );
-
-        // Scenario 3: Group C (Southeast Asia -> Australia: Singapore -> Sydney)
-        // With resolved DOCUMENTATION_ISSUE exception
-        $shipment3 = Shipment::firstOrCreate(
+        // Scenario 3: JALUR LAUT (Sea Freight 🚢) - Singapore -> Sydney
+        $shipment3 = Shipment::updateOrCreate(
             ['shipment_number' => 'CT-202611-C7733'],
             [
                 'customer_id' => $customer1->id,
                 'carrier_id' => $cma->id,
-                'origin_id' => $singapore->id,
-                'destination_id' => $sydney->id,
-                'current_location_id' => $sydney->id,
+                'origin_id' => $singaporePort->id,
+                'destination_id' => $sydneyPort->id,
+                'current_location_id' => $sydneyPort->id,
                 'cargo_type' => 'Medical Diagnostic Equipment',
+                'transport_mode' => 'SEA',
                 'weight' => 5800.00,
                 'volume' => 18.20,
                 'expected_departure' => Carbon::now()->subDays(12),
@@ -428,31 +521,49 @@ class DatabaseSeeder extends Seeder
                 'delay_severity' => null,
                 'delay_duration_minutes' => 0,
                 'delay_reason' => 'Shipment delivered within expected schedule.',
-                'current_latitude' => $sydney->latitude,
-                'current_longitude' => $sydney->longitude,
+                'weather_safety_status' => 'CLEAR_TO_PROCEED',
+                'weather_note' => 'Kondisi laut tenang (angin 12 km/jam). Kargo telah tiba dengan selamat di pelabuhan tujuan.',
+                'current_latitude' => $sydneyPort->latitude,
+                'current_longitude' => $sydneyPort->longitude,
                 'notes' => 'Temperature-controlled container. Deliver to Sydney General Hospital.',
             ]
         );
 
-        ShipmentItem::firstOrCreate(
-            ['shipment_id' => $shipment3->id, 'item_name' => 'MRI Calibration Sensors'],
-            ['quantity' => 14, 'weight' => 2800.00, 'volume' => 9.0, 'dimensions' => '150x80x120 cm']
-        );
-        ShipmentItem::firstOrCreate(
-            ['shipment_id' => $shipment3->id, 'item_name' => 'Laboratory Centrifuges'],
-            ['quantity' => 30, 'weight' => 3000.00, 'volume' => 9.2, 'dimensions' => '80x80x80 cm']
+        // Scenario 4: JALUR UDARA (Air Freight ✈️) - Jakarta Airport -> Incheon Airport
+        $shipment4 = Shipment::updateOrCreate(
+            ['shipment_number' => 'CT-202611-D1099'],
+            [
+                'customer_id' => $customer2->id,
+                'carrier_id' => $garudaCargo->id,
+                'origin_id' => $jakartaAirport->id,
+                'destination_id' => $incheonAirport->id,
+                'current_location_id' => $jakartaAirport->id,
+                'cargo_type' => 'Consumer Electronics & Display Units',
+                'transport_mode' => 'AIR',
+                'weight' => 2800.00,
+                'volume' => 12.00,
+                'expected_departure' => Carbon::now()->addDays(1),
+                'expected_arrival' => Carbon::now()->addDays(2),
+                'current_status' => 'BOOKED',
+                'delay_status' => 'ON_TIME',
+                'weather_safety_status' => 'CLEAR_TO_PROCEED',
+                'weather_note' => 'Prakiraan cuaca rute udara Pasifik Barat aman. Pesawat kargo siap lepas landas sesuai jadwal.',
+                'current_latitude' => $jakartaAirport->latitude,
+                'current_longitude' => $jakartaAirport->longitude,
+                'notes' => 'Direct cargo flight GA-878.',
+            ]
         );
 
-        // Tracking for completed Shipment 3
+        // Checkpoints for Shipment 3 (Laut 🚢 - Singapore to Sydney)
         TrackingEvent::firstOrCreate(
             ['shipment_id' => $shipment3->id, 'event_type' => 'CREATED'],
             [
                 'status' => 'CREATED',
                 'event_time' => Carbon::now()->subDays(14),
-                'location_name' => $singapore->name,
-                'location_id' => $singapore->id,
-                'latitude' => $singapore->latitude,
-                'longitude' => $singapore->longitude,
+                'location_name' => $singaporePort->name,
+                'location_id' => $singaporePort->id,
+                'latitude' => $singaporePort->latitude,
+                'longitude' => $singaporePort->longitude,
                 'description' => 'Consignment cleared Singapore export checks.',
                 'created_by' => $operator->id,
             ]
@@ -462,10 +573,10 @@ class DatabaseSeeder extends Seeder
             [
                 'status' => 'PICKED_UP',
                 'event_time' => Carbon::now()->subDays(12),
-                'location_name' => $singapore->name,
-                'location_id' => $singapore->id,
-                'latitude' => $singapore->latitude,
-                'longitude' => $singapore->longitude,
+                'location_name' => $singaporePort->name,
+                'location_id' => $singaporePort->id,
+                'latitude' => $singaporePort->latitude,
+                'longitude' => $singaporePort->longitude,
                 'description' => 'Loaded onto CMA CGM Coral Sea.',
                 'created_by' => $operator->id,
             ]
@@ -487,11 +598,11 @@ class DatabaseSeeder extends Seeder
             [
                 'status' => 'DELIVERED',
                 'event_time' => Carbon::now()->subDays(1)->subHours(3),
-                'location_name' => $sydney->name,
-                'location_id' => $sydney->id,
-                'latitude' => $sydney->latitude,
-                'longitude' => $sydney->longitude,
-                'description' => 'Container discharged and handed over to consignee agent.',
+                'location_name' => $sydneyPort->name,
+                'location_id' => $sydneyPort->id,
+                'latitude' => $sydneyPort->latitude,
+                'longitude' => $sydneyPort->longitude,
+                'description' => 'Container discharged and handed over to consignee agent at Port Botany.',
                 'created_by' => $operator->id,
             ]
         );
@@ -508,32 +619,6 @@ class DatabaseSeeder extends Seeder
                 'resolution_notes' => 'Updated fumigation e-certificate provided by Singapore certifier and verified by border control.',
                 'created_by' => $operator->id,
                 'resolved_by' => $operator->id,
-            ]
-        );
-
-        // Scenario 4: A freshly created shipment
-        Shipment::firstOrCreate(
-            ['shipment_number' => 'CT-202611-D1099'],
-            [
-                'customer_id' => $customer2->id,
-                'carrier_id' => $dhl->id,
-                'origin_id' => $jakarta->id,
-                'destination_id' => $singapore->id,
-                'current_location_id' => $jakarta->id,
-                'cargo_type' => 'Specialty Coffee Beans & Cocoa',
-                'weight' => 4500.00,
-                'volume' => 12.00,
-                'expected_departure' => Carbon::now()->addDays(2),
-                'expected_arrival' => Carbon::now()->addDays(5),
-                'estimated_arrival' => Carbon::now()->addDays(5),
-                'current_status' => 'CREATED',
-                'delay_status' => 'ON_TIME',
-                'delay_severity' => null,
-                'delay_duration_minutes' => 0,
-                'delay_reason' => 'Shipment is operating on schedule.',
-                'current_latitude' => $jakarta->latitude,
-                'current_longitude' => $jakarta->longitude,
-                'notes' => 'FCL dry container, moisture absorbers included.',
             ]
         );
 

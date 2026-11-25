@@ -22,6 +22,7 @@ class Shipment extends Model
         'destination_id',
         'current_location_id',
         'cargo_type',
+        'transport_mode',
         'weight',
         'volume',
         'expected_departure',
@@ -34,6 +35,8 @@ class Shipment extends Model
         'delay_severity',
         'delay_duration_minutes',
         'delay_reason',
+        'weather_safety_status',
+        'weather_note',
         'current_latitude',
         'current_longitude',
         'notes',
@@ -144,6 +147,14 @@ class Shipment extends Model
             $query->where('current_status', $filters['status']);
         }
 
+        if (!empty($filters['transport_mode'])) {
+            $query->where('transport_mode', $filters['transport_mode']);
+        }
+
+        if (!empty($filters['weather_safety_status'])) {
+            $query->where('weather_safety_status', $filters['weather_safety_status']);
+        }
+
         if (!empty($filters['carrier_id'])) {
             $query->where('carrier_id', $filters['carrier_id']);
         }
@@ -198,6 +209,36 @@ class Shipment extends Model
     public function isDelayed(): bool
     {
         return $this->delay_status === 'DELAYED';
+    }
+
+    public function isAir(): bool
+    {
+        return ($this->transport_mode ?? 'SEA') === 'AIR';
+    }
+
+    public function isSea(): bool
+    {
+        return ($this->transport_mode ?? 'SEA') === 'SEA';
+    }
+
+    public function isWeatherHold(): bool
+    {
+        return ($this->weather_safety_status ?? 'CLEAR_TO_PROCEED') === 'WEATHER_HOLD';
+    }
+
+    public function getTransportModeLabel(): string
+    {
+        return $this->isAir() ? 'Jalur Udara (Air Freight)' : 'Jalur Laut (Sea Freight)';
+    }
+
+    public function getTransportIcon(): string
+    {
+        return $this->isAir() ? '✈️' : '🚢';
+    }
+
+    public function getVehicleName(): string
+    {
+        return $this->isAir() ? 'Pesawat Kargo' : 'Kapal Peti Kemas';
     }
 
     /**

@@ -9,28 +9,28 @@
 [![Tests](https://img.shields.io/badge/Tests-29%20Passed-brightgreen?style=for-the-badge)](tests)
 
 > **Web Programming 2 • Final Project (UAS)**  
-> *A software portfolio project demonstrating professional full-stack engineering, business rules enforcement, REST API architecture, and external telemetry integration—not just a basic CRUD website.*
+> *A software portfolio project demonstrating professional full-stack engineering, business rules enforcement, REST API architecture, real-time telemetry simulation, multi-layer GIS satellite mapping, and weather travel safety decision automation—not just a basic CRUD website.*
 
 ---
 
 ## 1. Problem & Solution Overview
 
 ### The Problem
-- **Fragmented Visibility**: Global logistics operations suffer from scattered shipment manifests, making monitoring tedious.
-- **Customer Uncertainty**: Shippers and consignees lack real-time visibility into itinerary checkpoints and estimated arrival changes.
-- **Untracked Bottlenecks**: Route delays, maritime congestions, and customs holds frequently go unmonitored until critical deadlines pass.
-- **Reactive Operations**: Logistics dispatchers lack unified dashboards to prioritize urgent exception handling.
+- **Fragmented Visibility**: Global logistics operations suffer from scattered shipment manifests across disparate ocean lines and air freight carriers.
+- **Customer Uncertainty**: Shippers and consignees lack real-time visibility into itinerary checkpoints, vehicle movements, and weather delays.
+- **Untracked Bottlenecks**: Route delays, maritime storms, airport weather holds, and customs inspections frequently go unmonitored until critical deadlines pass.
+- **Reactive Operations**: Logistics dispatchers lack unified dashboards with automated meteorological safety evaluation to decide whether a journey should proceed or be held safely.
 
 ### The CargoTrace Solution
-CargoTrace provides an end-to-end shipment visibility platform offering:
-1. **Shipment Lifecycle State Machine**: Enforces strict status transitions (`CREATED` &rarr; `BOOKED` &rarr; `PICKED_UP` &rarr; `IN_TRANSIT` &rarr; `DELIVERED`) with backend validation and terminal status locking.
-2. **Chronological Milestone Tracking**: Immutable checkpoint log with geographic coordinates rendered visually on interactive maps and 3D globe.
-3. **Realistic 3D Interactive Rotating Earth Globe**: WebGL-powered 3D Earth globe (Globe.gl + Three.js) allowing 360-degree rotation, zoom, auto-rotation, animated 3D parabolic sea/flight trajectory arcs, and pulsating telemetry beacons.
-4. **Deterministic ETA & Delay Evaluation**: Automated mathematical variance calculation classifying delay severity (`LOW`, `MEDIUM`, `HIGH`) against configurable threshold hours.
-5. **Operational Exception Management**: Dedicated tracking and resolution workflows for `CUSTOMS_HOLD`, `WEATHER_DELAY`, `PORT_CONGESTION`, `DAMAGED`, `MISROUTED`, and `DOCUMENTATION_ISSUE`.
-6. **Multi-Role Access Control (RBAC)**: Distinct permissions for System Administrators, Logistics Operators, and Customers.
-7. **Full REST API with Token Auth**: Complete API contract powered by Laravel Sanctum with Postman collection included.
-8. **External Maritime Telemetry Integration**: Real-time meteorological telemetry consumption from Open-Meteo & OpenStreetMap with timeout and fallback protection.
+CargoTrace provides an end-to-end multi-modal shipment visibility platform focused exclusively on **Jalur Laut (Sea Freight 🚢)** and **Jalur Udara (Air Freight ✈️)**:
+1. **Specialized Sea & Air Freight Modes**: Tailored carrier assignment, port-to-port maritime voyages, and airport-to-airport flight corridors with custom vehicle telemetry.
+2. **Animated Moving Vehicles (2D & 3D)**: Real-time animated cargo ships (`🚢`) and cargo airplanes (`✈️`) that smoothly glide along route polylines and 3D globe arcs with bearing rotation and radar pulse waves.
+3. **Realistic Multi-Layer 2D GIS Tactical Map**: Includes photographic **Citra Satelit Bumi Asli** (Esri World Imagery) and ultra-detailed street, district (*kecamatan*), and village (*desa*) boundaries (OpenStreetMap & OpenTopoMap).
+4. **Weather Forecast & Travel Safety Decision Engine**: Evaluates live meteorological conditions against nautical/aeronautical safety thresholds. Automatically triggers **Ditunda Sementara (WEATHER_HOLD)** during storms or high winds, halting the vehicle at a safe waypoint, and **Dilanjutkan (CLEAR_TO_PROCEED)** when weather clears.
+5. **Interactive 3D Earth Globe**: WebGL-powered 3D Earth globe (Globe.gl + Three.js) with 360-degree rotation, stratospheric flight arcs, oceanic trajectories, and pulsating beacons.
+6. **Shipment Lifecycle State Machine**: Enforces strict status transitions (`CREATED` &rarr; `BOOKED` &rarr; `PICKED_UP` &rarr; `IN_TRANSIT` &rarr; `DELIVERED`) with backend validation and terminal status locking.
+7. **Customer Self-Service Ordering**: Dedicated booking interface for customers to create shipments, select Sea or Air transport mode, and track consignments in real time.
+8. **Interactive REST API Explorer & Postman Collection**: Built-in test console at `/api-docs` and downloadable Postman collection with Laravel Sanctum authentication.
 9. **Bilingual Localization (English & Bahasa Indonesia)**: Instant language switcher with dedicated dictionary sets (`lang/en` & `lang/id`) and session persistence.
 
 ---
@@ -39,16 +39,17 @@ CargoTrace provides an end-to-end shipment visibility platform offering:
 
 | Module | Features & Capabilities | Slide Reference |
 |---|---|---|
+| **Sea & Air Freight** | Dedicated modes (`SEA` vs `AIR`), custom fleet carriers (Maersk, MSC, Garuda Cargo, Emirates), nautical/air corridor routing | Slide 5, 6 |
+| **Animated Telemetry** | Dynamic moving vessels/aircraft along 2D polyline and 3D arcs with continuous bearing rotation, halted during weather holds | Slide 7, 9 |
+| **Tactical Satellite Map** | 4-layer GIS switcher: 🛰️ Esri Satellite Imagery, 🗺️ OSM Detail Wilayah/Desa, 🏙️ Esri Streets, 🏔️ OpenTopoMap 3D Relief | Slide 9 |
+| **Weather Safety Engine** | Automated Open-Meteo telemetry evaluation (wind, storms, fog), live safety status (`CLEAR_TO_PROCEED` vs `WEATHER_HOLD`), interactive simulation | Slide 9 |
+| **Interactive 3D Globe** | WebGL Three.js rotating sphere, centered canvas, stratospheric flight arcs, ocean-hugging sea routes, pulsing beacons | Slide 7, 9 |
 | **Lifecycle Engine** | State machine validation (`CREATED` &rarr; `BOOKED` &rarr; `PICKED_UP` &rarr; `IN_TRANSIT` &rarr; `DELIVERED`), terminal status protection | Slide 6 |
 | **Tracking Timeline** | Immutable chronological event log, waypoint coordinates, visual normal vs. exception badges | Slide 7 |
-| **ETA & Delay Engine** | Deterministic ETA comparison, delay duration in minutes/hours, severity rules (0–6h `LOW`, >6–24h `MEDIUM`, >24h `HIGH`), configurable threshold | Slide 8 |
+| **ETA & Delay Engine** | Deterministic ETA comparison, delay duration in minutes/hours, severity rules (0–6h `LOW`, >6–24h `MEDIUM`, >24h `HIGH`) | Slide 8 |
 | **Exception Workflows** | 6 exception types, severity ranking, status lifecycle (`OPEN` &rarr; `INVESTIGATING` &rarr; `RESOLVED`), resolution notes | Slide 8 |
-| **Interactive Map** | Leaflet.js + OpenStreetMap, custom color-coded markers (Origin, Checkpoints, Exceptions, Destination), polyline route connectors | Slide 9 |
-| **External Weather API** | Live temperature, wind speed, and maritime conditions from Open-Meteo with safe network fallback | Slide 9 |
 | **Operational Dashboard** | Total shipments, in-transit count, delivery count, delayed count, open exceptions, delay rate KPI, Chart.js graphs | Slide 10 |
-| **Search & Filtering** | Server-side pagination, keyword search, status filter, carrier filter, origin/destination dropdowns, date sorting | Slide 10 |
-| **Notifications & Audit** | In-app notification inbox, unread bell badges, full security audit trail recording actor, action, timestamp, and JSON delta | Slide 10 |
-| **REST API & Postman** | Full RESTful endpoints with Laravel Sanctum token auth, proper HTTP codes (`200`, `201`, `401`, `403`, `404`, `422`), Postman JSON collection | Slide 12, 13 |
+| **REST API & Postman** | Full RESTful endpoints with Laravel Sanctum token auth, interactive API explorer at `/api-docs`, Postman JSON collection | Slide 12, 13 |
 
 ---
 
@@ -60,17 +61,19 @@ The database is pre-seeded with ready-to-test scenarios matching the evaluation 
 | Role | Email | Permissions |
 |---|---|---|
 | **Administrator** | `admin@cargotrace.test` | Full configuration, carrier/location registry, audit trail, user governance |
-| **Logistics Operator** | `operator@cargotrace.test` | Create & update shipments, log checkpoints, report/resolve exceptions |
-| **Customer 1** | `customer@cargotrace.test` | View own consignments (`CT-202611-A8912`, `CT-202611-C7733`), route maps, notifications |
-| **Customer 2** | `customer2@cargotrace.test` | View own consignments (`CT-202611-B4421`, `CT-202611-D1099`) |
+| **Logistics Operator** | `operator@cargotrace.test` | Create & update shipments, log checkpoints, report/resolve exceptions, simulate weather safety |
+| **Customer 1** | `customer@cargotrace.test` | Place new shipment orders, view own consignments (`CT-202611-A8912`, `CT-202611-C7733`), route maps, notifications |
+| **Customer 2** | `customer2@cargotrace.test` | Place new shipment orders, view own consignments (`CT-202611-B4421`, `CT-202611-D1099`) |
 
 ### Evaluated Scenarios (Slide 23)
-- **Scenario A (Southeast Asia &rarr; Europe)**: `CT-202611-A8912`  
-  *Route: Jakarta (IDTPP) &rarr; Rotterdam (NLRTM). High delay (+32h) caused by `CUSTOMS_HOLD` at Suez Canal transit corridor.*
-- **Scenario B (Asia &rarr; North America)**: `CT-202611-B4421`  
-  *Route: Shanghai (CNSHA) &rarr; Los Angeles (USLAX). Medium delay (+24h) under `INVESTIGATING` due to `WEATHER_DELAY` in East China Sea.*
-- **Scenario C (Southeast Asia &rarr; Australia)**: `CT-202611-C7733`  
-  *Route: Singapore (SGSIN) &rarr; Sydney (AUBOT). Status `DELIVERED`, resolved `DOCUMENTATION_ISSUE` biosecurity clearance.*
+- **Scenario A (Jalur Laut 🚢 - Weather Hold)**: `CT-202611-A8912`  
+  *Carrier: Maersk Line | Route: Tanjung Priok, Jakarta (IDTPP) &rarr; Port of Rotterdam (NLRTM). Currently in transit near Singapore Strait. Status: Ditunda Sementara (WEATHER_HOLD) due to tropical storm and high winds (>45 km/h). Moving vessel paused at waypoint until clear.*
+- **Scenario B (Jalur Udara ✈️ - Clear to Proceed)**: `CT-202611-B4421`  
+  *Carrier: Garuda Indonesia Cargo | Route: Soekarno-Hatta Int Airport, Jakarta (CGK) &rarr; Schiphol Airport, Amsterdam (AMS). Currently en route over Indian Ocean corridor. Status: Perjalanan Berlanjut (CLEAR_TO_PROCEED). Animated aircraft flying smoothly along stratospheric arc.*
+- **Scenario C (Jalur Laut 🚢 - Delivered)**: `CT-202611-C7733`  
+  *Carrier: Mediterranean Shipping Co | Route: Port of Singapore (SGSIN) &rarr; Port Botany, Sydney (AUBOT). Status: DELIVERED.*
+- **Scenario D (Jalur Udara ✈️ - Booked)**: `CT-202611-D1099`  
+  *Carrier: Emirates SkyCargo | Route: Juanda Int Airport, Surabaya (SUB) &rarr; Dubai Int Airport (DXB). Status: BOOKED awaiting pickup.*
 
 ---
 
@@ -79,11 +82,12 @@ The database is pre-seeded with ready-to-test scenarios matching the evaluation 
 - **Backend**: PHP 8.2+ / Laravel 11.x
 - **Database**: MySQL 8.x / MariaDB (XAMPP compatible)
 - **Frontend**: Blade Templates + Tailwind CSS (responsive)
-- **Mapping**: Leaflet.js 1.9.4 + OpenStreetMap Tiles
+- **2D Mapping & Satellite GIS**: Leaflet.js 1.9.4 + Esri World Imagery + OpenStreetMap + OpenTopoMap
+- **3D Globe Visualization**: Globe.gl (Three.js WebGL)
 - **Data Visualizations**: Chart.js 4.x
 - **API Security**: Laravel Sanctum (Bearer Token)
-- **HTTP Client**: Guzzle / Laravel Http Facade
-- **Testing**: PHPUnit 10.x / Laravel Testing Suite
+- **External Telemetry**: Open-Meteo Meteorological API & OpenStreetMap Geocoding
+- **Testing**: PHPUnit 10.x / Laravel Testing Suite (29 tests, 98 assertions)
 
 ---
 
@@ -92,7 +96,7 @@ The database is pre-seeded with ready-to-test scenarios matching the evaluation 
 ### Prerequisites
 - PHP 8.2 or 8.3 with extensions: `pdo_mysql`, `curl`, `mbstring`, `openssl`, `zip`, `xml`
 - Composer 2.x
-- MySQL 8.x or MariaDB 10.1+ (running on port 3306)
+- MySQL 8.x or MariaDB (via XAMPP or standalone on port 3306)
 
 ### Step-by-Step Setup
 
@@ -107,11 +111,7 @@ The database is pre-seeded with ready-to-test scenarios matching the evaluation 
    ```
 
 3. **Configure Environment File**:
-   Copy `.env.example` to `.env`:
-   ```bash
-   cp .env.example .env
-   ```
-   Ensure database settings match your local environment:
+   Ensure `.env` matches your database configuration:
    ```env
    DB_CONNECTION=mysql
    DB_HOST=127.0.0.1
@@ -138,15 +138,15 @@ The database is pre-seeded with ready-to-test scenarios matching the evaluation 
 
 6. **Start Application Server**:
    ```bash
-   php artisan serve
+   php artisan serve --port=8000
    ```
-   Open your browser at **[http://localhost:8000](http://localhost:8000)**.
+   Open your browser at **[http://127.0.0.1:8000](http://127.0.0.1:8000)**.
 
 ---
 
 ## 6. Automated Testing (Slide 16)
 
-The project includes an automated test suite verifying authentication security, authorization boundaries, lifecycle business logic, and ETA calculation rules:
+The project includes a comprehensive automated test suite verifying authentication security, role authorization, lifecycle state transitions, weather safety evaluation, and route access:
 
 ```bash
 php artisan test
@@ -194,16 +194,16 @@ php artisan test
   ✓ api documentation and postman download accessible
 
   Tests:    29 passed (98 assertions)
-  Duration: 4.83s
+  Duration: 4.06s
 ```
 
 ---
 
 ## 7. REST API Documentation & Interactive Explorer
 
-CargoTrace provides an interactive web-based **API Explorer** accessible directly at [`/api-docs`](http://127.0.0.1:8000/api-docs) with live browser testing, timing metrics, and JSON response rendering.
+CargoTrace provides a built-in interactive **API Explorer** accessible at [`/api-docs`](http://127.0.0.1:8000/api-docs) allowing live endpoint execution with latency measurement and JSON formatting.
 
-A complete Postman Collection is located at the root directory: **[`postman_collection.json`](postman_collection.json)** or downloadable from the web UI at [`/api-docs/postman`](http://127.0.0.1:8000/api-docs/postman).
+A complete Postman Collection is located at **[`postman_collection.json`](postman_collection.json)** or downloadable directly via [`/api-docs/postman`](http://127.0.0.1:8000/api-docs/postman).
 
 ### Core Endpoints Overview
 | Group | Method | Endpoint | Description | Auth Required |
@@ -212,44 +212,34 @@ A complete Postman Collection is located at the root directory: **[`postman_coll
 | **Auth** | `POST` | `/api/register` | Register customer account | No |
 | **Auth** | `POST` | `/api/login` | Login and receive Sanctum Bearer token | No |
 | **Auth** | `GET` | `/api/user` | Current authenticated profile | Bearer Token |
-| **Shipments** | `GET` | `/api/shipments` | List shipments (paginated & filterable) | Bearer Token |
-| **Shipments** | `POST` | `/api/shipments` | Create consignment + manifest items | Operator / Admin |
-| **Shipments** | `GET` | `/api/shipments/{id}` | Full shipment details + waypoints | Bearer Token |
+| **Shipments** | `GET` | `/api/shipments` | List shipments (paginated & filterable by transport mode) | Bearer Token |
+| **Shipments** | `POST` | `/api/shipments` | Create consignment with transport mode (`SEA`/`AIR`) | Operator / Customer |
+| **Shipments** | `GET` | `/api/shipments/{id}` | Full shipment details + waypoints + safety status | Bearer Token |
 | **Shipments** | `PATCH` | `/api/shipments/{id}/status` | Lifecycle status transition | Operator / Admin |
+| **Shipments** | `PATCH` | `/shipments/{id}/weather-safety` | Update weather hold / clear to proceed status | Operator / Admin |
 | **Tracking** | `GET` | `/api/shipments/{id}/tracking` | Chronological tracking timeline | Bearer Token |
 | **Tracking** | `POST` | `/api/shipments/{id}/tracking` | Record tracking checkpoint event | Operator / Admin |
 | **Exceptions**| `GET` | `/api/shipments/{id}/exceptions`| List shipment exceptions | Bearer Token |
 | **Exceptions**| `POST` | `/api/shipments/{id}/exceptions`| Report operational exception | Operator / Admin |
 | **Exceptions**| `PATCH` | `/api/exceptions/{id}` | Update / resolve exception | Operator / Admin |
-| **Locations** | `GET` | `/api/locations/{id}/weather` | Fetch live maritime weather telemetry | Bearer Token |
+| **Locations** | `GET` | `/api/locations/{id}/weather` | Fetch live maritime/aviation weather telemetry | Bearer Token |
 
 ---
 
 ## 8. Technical Documentation Links
 
 - **[System Architecture Diagram](docs/ARCHITECTURE.md)**: Layered flow from Browser/API &rarr; Middleware &rarr; Controllers &rarr; Service Layer &rarr; Eloquent Persistence.
-- **[ERD & Data Dictionary](docs/ERD_DATA_DICTIONARY.md)**: Full Mermaid ERD schema, foreign keys, cardinality, and column specifications.
+- **[ERD & Data Dictionary](docs/ERD_DATA_DICTIONARY.md)**: Full Mermaid ERD schema, foreign keys, cardinality, and column specifications including `transport_mode` and `weather_safety_status`.
 
 ---
 
-## 9. Known Limitations & Future Work (Slide 18)
-
-### Known Limitations
-- Real-world vessel GPS AIS signals are simulated via verified port and maritime waypoint coordinates.
-- Meteorological conditions are retrieved live from Open-Meteo based on hub latitude/longitude, rather than dynamic oceanic satellite feeds.
-
-### Future Work
-- Integration with live commercial AIS telemetry providers (e.g. MarineTraffic or VesselFinder API).
-- Automated SMS / WhatsApp webhook dispatching via Twilio.
-- Automated PDF Waybill generation and digital customs manifest export.
-
----
-
-## 10. Attribution & Third-Party Assets (Slide 2, 18, 20)
+## 9. Attribution & Third-Party Assets
 
 - **Framework**: Laravel 11 ([https://laravel.com](https://laravel.com))
-- **CSS Framework**: Tailwind CSS via CDN ([https://tailwindcss.com](https://tailwindcss.com))
-- **Interactive Mapping**: Leaflet.js ([https://leafletjs.com](https://leafletjs.com)) & OpenStreetMap tiles ([https://www.openstreetmap.org](https://www.openstreetmap.org))
+- **CSS Framework**: Tailwind CSS ([https://tailwindcss.com](https://tailwindcss.com))
+- **GIS Satellite & Maps**: Esri World Imagery, OpenStreetMap, OpenTopoMap
+- **Interactive 2D Mapping**: Leaflet.js ([https://leafletjs.com](https://leafletjs.com))
+- **Interactive 3D Globe**: Globe.gl & Three.js ([https://globe.gl](https://globe.gl))
 - **Chart Engine**: Chart.js ([https://www.chartjs.org](https://www.chartjs.org))
-- **External Weather Service**: Open-Meteo ([https://open-meteo.com](https://open-meteo.com))
+- **External Weather Telemetry**: Open-Meteo ([https://open-meteo.com](https://open-meteo.com))
 - **Geocoding Service**: OpenStreetMap Nominatim ([https://nominatim.openstreetmap.org](https://nominatim.openstreetmap.org))

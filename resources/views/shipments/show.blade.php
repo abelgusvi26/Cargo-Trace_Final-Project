@@ -91,12 +91,18 @@
     <!-- 1. CENTERED FULL-WIDTH 3D REALISTIC GLOBE / 2D TACTICAL MAP HERO -->
     <div class="glass-panel rounded-2xl shadow-2xl overflow-hidden border border-slate-800 w-full">
         <div class="px-5 py-4 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3 bg-slate-900/70">
-            <div>
-                <h2 class="text-sm font-extrabold text-white uppercase tracking-wider flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
-                    <span id="mapTitleLabel">{{ __('app.globe_title') }}</span>
-                </h2>
-                <p class="text-xs text-slate-400" id="mapSubtitleLabel">{{ __('app.globe_subtitle') }}</p>
+            <div class="flex items-center gap-3 flex-wrap">
+                <!-- Transport Mode Badge (Laut vs Udara) -->
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-black uppercase tracking-wider shadow-sm {{ $shipment->isAir() ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' }}">
+                    <span class="text-base">{{ $shipment->getTransportIcon() }}</span>
+                    <span>{{ $shipment->getTransportModeLabel() }}</span>
+                </span>
+
+                <!-- Realtime Moving Vehicle Status Indicator -->
+                <span id="vehicleStatusPill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-extrabold uppercase tracking-wider shadow-sm {{ $shipment->isWeatherHold() ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' }}">
+                    <span class="w-2 h-2 rounded-full {{ $shipment->isWeatherHold() ? 'bg-amber-400' : 'bg-emerald-400 animate-ping' }}"></span>
+                    <span id="vehicleStatusText">{{ $shipment->isWeatherHold() ? '⏸️ PERJALANAN DITUNDA (PENDING CUACA)' : ($shipment->isAir() ? '✈️ PESAWAT SEDANG TERBANG (EN ROUTE)' : '🚢 KAPAL SEDANG BERLAYAR (UNDERWAY)') }}</span>
+                </span>
             </div>
 
             <!-- View Mode Toggle: 3D Globe vs 2D Tactical Map -->
@@ -121,18 +127,39 @@
         </div>
 
         <!-- 3D Globe Container (Centered with responsive height) -->
-        <div id="globe3DContainer" class="globe-container">
+        <div id="globe3DContainer" class="globe-container relative">
             <div id="globeViz" class="w-full h-full cursor-grab active:cursor-grabbing flex items-center justify-center"></div>
             <!-- 3D Controls Overlay Hint -->
             <div class="absolute bottom-3 left-4 bg-slate-950/85 backdrop-blur-md px-3.5 py-2 rounded-xl border border-slate-800 text-[11px] text-slate-300 flex items-center gap-2 shadow-lg pointer-events-none">
                 <svg class="w-4 h-4 text-sky-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/></svg>
-                <span>{{ __('app.globe_rotate_hint') }}</span>
+                <span>Putar globe 360&deg; bebas • Titik bergerak mensimulasikan {{ $shipment->isAir() ? 'penerbangan pesawat kargo' : 'pelayaran kapal peti kemas' }}</span>
             </div>
         </div>
 
         <!-- 2D Leaflet Tactical Map Container (Hidden by default, toggleable) -->
-        <div id="leaflet2DContainer" class="hidden w-full h-[520px]">
-            <div id="shipmentMap" class="w-full h-full z-10"></div>
+        <div id="leaflet2DContainer" class="hidden w-full relative">
+            <!-- 2D Layer Switcher Bar -->
+            <div class="px-5 py-2.5 bg-slate-950/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2">
+                    <span class="text-slate-400 font-bold text-[11px]">Tampilan Peta:</span>
+                    <button type="button" onclick="setLeafletLayer('satellite')" id="btnLayerSat" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-bold transition text-[11px]">
+                        🛰️ Satelit Realistis (Bumi Nyata)
+                    </button>
+                    <button type="button" onclick="setLeafletLayer('osm')" id="btnLayerOsm" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold transition text-[11px]">
+                        🗺️ Detail Provinsi, Kota & Desa
+                    </button>
+                    <button type="button" onclick="setLeafletLayer('streets')" id="btnLayerStr" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold transition text-[11px]">
+                        🏙️ Peta Jalan Global
+                    </button>
+                    <button type="button" onclick="setLeafletLayer('topo')" id="btnLayerTop" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold transition text-[11px]">
+                        🏔️ Relief Topografi 3D
+                    </button>
+                </div>
+                <div class="text-[11px] text-slate-400 font-mono">
+                    Zoom detail hingga level kecamatan & pemukiman
+                </div>
+            </div>
+            <div id="shipmentMap" class="w-full h-[520px] z-10"></div>
         </div>
 
         <!-- Waypoints Legend Bar -->
@@ -142,6 +169,7 @@
                 <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-sm shadow-sky-400/50"></span> {{ __('app.legend_checkpoints') }}</span>
                 <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-sm shadow-rose-500/50 animate-pulse"></span> {{ __('app.legend_exception') }}</span>
                 <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-400 shadow-sm shadow-purple-400/50"></span> {{ __('app.legend_destination') }}</span>
+                <span class="flex items-center gap-1.5 text-white font-bold"><span class="text-base">{{ $shipment->getTransportIcon() }}</span> {{ $shipment->getVehicleName() }} Bergerak</span>
             </div>
             <div class="text-slate-400 font-mono text-[11px] mt-1 sm:mt-0">
                 {{ __('app.coordinates_label') }}: <span class="text-sky-400 font-bold">{{ round($shipment->current_latitude ?? ($shipment->origin->latitude ?? 0), 3) }}&deg;, {{ round($shipment->current_longitude ?? ($shipment->origin->longitude ?? 0), 3) }}&deg;</span>
@@ -153,8 +181,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         <!-- Left Column: Cuaca, Kronologi Perjalanan, Manifest Barang -->
         <div class="space-y-6">
-            <!-- Meteorological Weather Integration Card -->
-            @if($weatherData)
+            <!-- Weather Forecast & Travel Safety Decision Engine Card -->
             <div class="rounded-2xl p-6 glass-panel border border-sky-500/30 bg-gradient-to-br from-sky-950/70 via-slate-900/80 to-slate-950 shadow-2xl relative overflow-hidden">
                 <div class="absolute -right-8 -bottom-8 w-40 h-40 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
@@ -162,35 +189,73 @@
                     <div>
                         <div class="text-[10px] font-bold uppercase tracking-widest text-sky-400 flex items-center gap-1.5">
                             <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping"></span>
-                            {{ __('app.weather_telemetry') }}
+                            Telemetri Cuaca & Keselamatan Rute (Open-Meteo)
                         </div>
                         <h3 class="text-xl font-extrabold text-white mt-1">{{ $shipment->currentLocation->name ?? $shipment->origin->name }}</h3>
                         <p class="text-xs text-slate-400">{{ $shipment->currentLocation->city ?? $shipment->origin->city }}, {{ $shipment->currentLocation->country ?? $shipment->origin->country }}</p>
                     </div>
                     <div class="text-right">
-                        <div class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-sky-300 to-cyan-200">
-                            {{ $weatherData['temperature_c'] ?? '--' }} &deg;C
+                        <div id="weatherTempText" class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-sky-300 to-cyan-200">
+                            {{ $weatherData['temperature_c'] ?? '28' }} &deg;C
                         </div>
-                        <div class="text-xs font-semibold text-sky-300/80 mt-0.5">{{ $weatherData['condition'] ?? 'Cuaca Cerah' }}</div>
+                        <div id="weatherConditionText" class="text-xs font-semibold text-sky-300/80 mt-0.5">
+                            {{ $weatherData['condition'] ?? 'Cuaca Cerah' }}
+                        </div>
                     </div>
                 </div>
 
+                <!-- Dynamic Safety Decision Banner (Pending vs Lanjut) -->
+                <div id="weatherSafetyBanner" class="mt-4 p-4 rounded-xl border relative z-10 transition-all duration-300 {{ $shipment->isWeatherHold() ? 'bg-amber-950/40 border-amber-500/40 text-amber-200' : 'bg-emerald-950/40 border-emerald-500/40 text-emerald-200' }}">
+                    <div class="flex items-start gap-3">
+                        <span id="weatherSafetyIcon" class="text-2xl flex-shrink-0 mt-0.5">{{ $shipment->isWeatherHold() ? '⚠️' : '🟢' }}</span>
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between flex-wrap gap-2">
+                                <span id="weatherSafetyTitle" class="text-xs font-black uppercase tracking-wider">
+                                    {{ $shipment->isWeatherHold() ? 'STATUS: PERJALANAN DITUNDA SEMENTARA (PENDING CUACA EKSTREM)' : 'STATUS: CUACA AMAN — PERJALANAN DILANJUTKAN' }}
+                                </span>
+                                <span class="text-[10px] px-2 py-0.5 rounded font-mono font-bold bg-slate-900/80 text-slate-300 border border-slate-700">
+                                    Mode: {{ $shipment->isAir() ? 'Jalur Udara ✈️' : 'Jalur Laut 🚢' }}
+                                </span>
+                            </div>
+                            <p id="weatherSafetyDesc" class="text-xs mt-1.5 opacity-90 leading-relaxed">
+                                {{ $shipment->weather_note ?? ($shipment->isWeatherHold() ? 'Peringatan cuaca buruk: angin kencang / badai terdeteksi. Perjalanan di-pending sementara di pelabuhan/bandara aman demi keselamatan kargo dan awak.' : 'Kondisi cuaca mendukung perjalanan. Kapal / Pesawat melaju aktif menuju checkpoint berikutnya sesuai jadwal.') }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Weather Telemetry Data Grid -->
                 <div class="grid grid-cols-3 gap-3 pt-4 text-xs relative z-10">
                     <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800">
-                        <div class="text-slate-400 text-[10px] uppercase font-bold">{{ __('app.wind_velocity') }}</div>
-                        <div class="font-extrabold text-sky-200 text-sm mt-0.5">{{ $weatherData['windspeed_kmh'] ?? '12' }} km/jam</div>
+                        <div class="text-slate-400 text-[10px] uppercase font-bold">Kecepatan Angin</div>
+                        <div id="weatherWindText" class="font-extrabold text-sky-200 text-sm mt-0.5">{{ $weatherData['windspeed_kmh'] ?? '14' }} km/jam</div>
                     </div>
                     <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800">
-                        <div class="text-slate-400 text-[10px] uppercase font-bold">{{ __('app.service_engine') }}</div>
-                        <div class="font-extrabold text-sky-200 text-sm mt-0.5">{{ $weatherData['provider'] ?? 'Open-Meteo' }}</div>
+                        <div class="text-slate-400 text-[10px] uppercase font-bold">Toleransi Aman</div>
+                        <div class="font-extrabold text-slate-300 text-sm mt-0.5">&le; {{ $shipment->isAir() ? '50' : '45' }} km/jam</div>
                     </div>
                     <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800">
-                        <div class="text-slate-400 text-[10px] uppercase font-bold">{{ __('app.signal_state') }}</div>
-                        <div class="font-extrabold text-emerald-400 text-sm mt-0.5">{{ $weatherData['status'] === 'success' ? __('app.live_satellite') : __('app.estimate_mode') }}</div>
+                        <div class="text-slate-400 text-[10px] uppercase font-bold">Status Sensor</div>
+                        <div id="weatherSensorText" class="font-extrabold text-emerald-400 text-sm mt-0.5">{{ ($weatherData['status'] ?? '') === 'success' ? 'Live Satelit' : 'Model Prediksi' }}</div>
+                    </div>
+                </div>
+
+                <!-- Weather Simulation & Interactive Decision Buttons (UAS Showcase) -->
+                <div class="mt-4 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs relative z-10">
+                    <span class="text-[11px] font-bold text-slate-400">Simulasi Kondisi Cuaca:</span>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button type="button" onclick="simulateWeather('clear')" class="px-3 py-1.5 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 text-white font-bold transition flex items-center gap-1 shadow-sm">
+                            <span>☀️</span> Cuaca Bagus (Lanjut)
+                        </button>
+                        <button type="button" onclick="simulateWeather('storm')" class="px-3 py-1.5 rounded-lg bg-amber-600/80 hover:bg-amber-500 text-white font-bold transition flex items-center gap-1 shadow-sm">
+                            <span>⛈️</span> Badai Buruk (Pending)
+                        </button>
+                        <button type="button" onclick="simulateWeather('live')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold transition flex items-center gap-1">
+                            <span>🔄</span> Live Satelit
+                        </button>
                     </div>
                 </div>
             </div>
-            @endif
 
             <!-- Chronological Tracking Timeline -->
             <div class="glass-panel rounded-2xl shadow-xl overflow-hidden border border-slate-800">
@@ -619,9 +684,24 @@
     }
 
     const waypoints = @json($mapWaypoints);
+    const transportMode = '{{ $shipment->transport_mode ?? 'SEA' }}';
+    const vehicleCarrierName = @json($shipment->carrier->name ?? 'Armada');
+    let weatherSafetyStatus = '{{ $shipment->weather_safety_status ?? 'CLEAR_TO_PROCEED' }}';
+    let isWeatherHold = (weatherSafetyStatus === 'WEATHER_HOLD');
+
     let globeInstance = null;
     let leafletMapInstance = null;
+    let leafletTileLayers = {};
+    let activeTileKey = 'satellite';
     let isAutoRotating = true;
+
+    // Moving Vehicle Animation State
+    let movingVehicleMarker = null;
+    let vehicleAnimProgress = 0.0;
+    let vehicleHeading = 0;
+    let routeCoords = waypoints.map(p => [p.lat, p.lng]);
+    let vehicleAnimFrame = null;
+    let globeVehicleData = [{ lat: waypoints[0]?.lat || 0, lng: waypoints[0]?.lng || 0, name: vehicleCarrierName }];
 
     // Switch between 3D Globe and 2D Leaflet map
     function switchMapView(mode) {
@@ -629,40 +709,62 @@
         const leafletContainer = document.getElementById('leaflet2DContainer');
         const btn3D = document.getElementById('btnView3D');
         const btn2D = document.getElementById('btnView2D');
-        const titleLabel = document.getElementById('mapTitleLabel');
-        const subtitleLabel = document.getElementById('mapSubtitleLabel');
 
         if (mode === '3d') {
             globeContainer.classList.remove('hidden');
             leafletContainer.classList.add('hidden');
             btn3D.className = 'px-3.5 py-1 rounded-lg bg-sky-600 text-white shadow-sm transition';
             btn2D.className = 'px-3.5 py-1 rounded-lg text-slate-400 hover:text-white transition';
-            titleLabel.innerText = @json(__('app.globe_title'));
-            subtitleLabel.innerText = @json(__('app.globe_subtitle'));
         } else {
             globeContainer.classList.add('hidden');
             leafletContainer.classList.remove('hidden');
             btn2D.className = 'px-3.5 py-1 rounded-lg bg-sky-600 text-white shadow-sm transition';
             btn3D.className = 'px-3.5 py-1 rounded-lg text-slate-400 hover:text-white transition';
-            titleLabel.innerText = @json(__('app.map_toggle_2d'));
-            subtitleLabel.innerText = 'Navigasi peta taktis OpenStreetMap & Leaflet.js';
 
-            // Initialize or invalidate Leaflet map size once visible
             setTimeout(function() {
                 initLeafletMap();
             }, 100);
         }
     }
 
+    // Switch Leaflet 2D Base Tile Layers (Satelit Asli vs OpenStreetMap Detail vs Streets vs Topo)
+    function setLeafletLayer(layerKey) {
+        if (!leafletMapInstance || !leafletTileLayers[layerKey]) return;
+
+        // Remove active layer
+        if (leafletTileLayers[activeTileKey]) {
+            leafletMapInstance.removeLayer(leafletTileLayers[activeTileKey]);
+        }
+
+        // Add requested layer
+        leafletTileLayers[layerKey].addTo(leafletMapInstance);
+        activeTileKey = layerKey;
+
+        // Update button highlight
+        const btnKeys = ['satellite', 'osm', 'streets', 'topo'];
+        btnKeys.forEach(k => {
+            const btn = document.getElementById('btnLayer' + k.charAt(0).toUpperCase() + k.slice(1, 3));
+            if (btn) {
+                if (k === layerKey) {
+                    btn.className = 'px-2.5 py-1 rounded-lg bg-sky-600 text-white font-bold transition text-[11px] shadow-sm';
+                } else {
+                    btn.className = 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold transition text-[11px]';
+                }
+            }
+        });
+    }
+
+    // ----------------------------------------------------
+    // 2. Initialize Leaflet 2D Tactical Map with Realistic Tiles & Animated Vehicle
+    // ----------------------------------------------------
     function initLeafletMap() {
         const mapElem = document.getElementById('shipmentMap');
         if (!mapElem || typeof L === 'undefined') return;
 
         if (leafletMapInstance) {
             leafletMapInstance.invalidateSize();
-            if (waypoints.length > 1) {
-                const bounds = L.latLngBounds(waypoints.map(p => [p.lat, p.lng]));
-                leafletMapInstance.fitBounds(bounds, { padding: [50, 50] });
+            if (routeCoords.length > 1) {
+                leafletMapInstance.fitBounds(L.latLngBounds(routeCoords), { padding: [50, 50] });
             }
             return;
         }
@@ -672,20 +774,39 @@
             attributionControl: false
         }).setView([1.3521, 103.8198], 3);
 
-        // OpenStreetMap tile layer (Reliable, fast, global coverage)
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        }).addTo(leafletMapInstance);
+        // 4 High-Definition Layer Providers
+        leafletTileLayers = {
+            // 1. Citra Satelit Bumi Asli Beresolusi Tinggi (Esri World Imagery)
+            satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                maxZoom: 19,
+                attribution: '&copy; Esri World Imagery'
+            }),
+            // 2. Peta Wilayah Detail hingga Provinsi, Kota, Kecamatan & Desa (OpenStreetMap)
+            osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors'
+            }),
+            // 3. Peta Jalan & Kartografi Global (Esri Streets)
+            streets: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+                maxZoom: 19,
+                attribution: '&copy; Esri Streets'
+            }),
+            // 4. Relief Topografi 3D Permukaan Bumi (OpenTopoMap)
+            topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+                maxZoom: 17,
+                attribution: '&copy; OpenTopoMap'
+            })
+        };
 
-        const latlngs = [];
+        // Default: Satelit Realistis (Esri World Imagery)
+        leafletTileLayers[activeTileKey].addTo(leafletMapInstance);
+
+        // Plot Waypoint Markers
         waypoints.forEach((pt) => {
-            latlngs.push([pt.lat, pt.lng]);
-
-            let iconColor = '#0284c7'; // Checkpoint sky
-            if (pt.type === 'origin') iconColor = '#10b981'; // Emerald
-            if (pt.type === 'destination') iconColor = '#c084fc'; // Purple
-            if (pt.type === 'exception') iconColor = '#ef4444'; // Rose
+            let iconColor = '#0284c7';
+            if (pt.type === 'origin') iconColor = '#10b981';
+            if (pt.type === 'destination') iconColor = '#c084fc';
+            if (pt.type === 'exception') iconColor = '#ef4444';
 
             const customMarker = L.divIcon({
                 className: 'custom-map-pin',
@@ -697,7 +818,7 @@
             L.marker([pt.lat, pt.lng], { icon: customMarker })
                 .addTo(leafletMapInstance)
                 .bindPopup(`
-                    <div style="font-size: 11px; font-family: inherit; min-width: 130px; color: #0f172a;">
+                    <div style="font-size: 11px; font-family: inherit; min-width: 140px; color: #0f172a;">
                         <strong style="color: #0284c7;">${pt.name}</strong><br>
                         <span style="color: #64748b;">${pt.label || pt.type.toUpperCase()}</span><br>
                         <span style="font-family: monospace; font-size: 10px; color: #475569;">${pt.lat.toFixed(3)}&deg;, ${pt.lng.toFixed(3)}&deg;</span>
@@ -705,24 +826,146 @@
                 `);
         });
 
-        // Draw polyline connecting checkpoints
-        if (latlngs.length > 1) {
-            const polyline = L.polyline(latlngs, {
-                color: '#0284c7',
+        // Draw Polyline Route Connector
+        if (routeCoords.length > 1) {
+            const polylineColor = transportMode === 'AIR' ? '#38bdf8' : '#06b6d4';
+            const polyline = L.polyline(routeCoords, {
+                color: polylineColor,
                 weight: 3.5,
-                opacity: 0.85,
-                dashArray: '6, 8',
+                opacity: 0.9,
+                dashArray: transportMode === 'AIR' ? '8, 8' : '5, 5',
                 smoothFactor: 1
             }).addTo(leafletMapInstance);
 
-            leafletMapInstance.fitBounds(polyline.getBounds(), { padding: [50, 50] });
-        } else if (latlngs.length === 1) {
-            leafletMapInstance.setView(latlngs[0], 5);
+            leafletMapInstance.fitBounds(polyline.getBounds(), { padding: [60, 60] });
+        } else if (routeCoords.length === 1) {
+            leafletMapInstance.setView(routeCoords[0], 5);
         }
+
+        // Initialize Animated Moving Vehicle on Leaflet (Kapal 🚢 atau Pesawat ✈️)
+        setupLeafletMovingVehicle();
 
         setTimeout(function() {
             if (leafletMapInstance) leafletMapInstance.invalidateSize();
         }, 200);
+    }
+
+    // Create & Animate Moving Vehicle (Kapal Laut / Pesawat Udara) along route
+    function setupLeafletMovingVehicle() {
+        if (!leafletMapInstance || routeCoords.length < 2) return;
+
+        const isAir = (transportMode === 'AIR');
+        const vehicleSymbol = isAir ? '✈️' : '🚢';
+        const vehicleTheme = isAir ? '#0284c7' : '#0891b2';
+        const vehicleGlow = isAir ? '#38bdf8' : '#22d3ee';
+
+        const vehicleDiv = L.divIcon({
+            className: 'animated-vehicle-marker',
+            html: `
+                <div id="leafletVehicleWrapper" style="position: relative; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                    <div id="vehiclePulseWave" style="position: absolute; width: 40px; height: 40px; border-radius: 50%; background: ${vehicleGlow}; opacity: 0.35; animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;"></div>
+                    <div id="vehicleIconBody" style="position: relative; width: 30px; height: 30px; border-radius: 50%; background: ${vehicleTheme}; border: 2.5px solid #ffffff; box-shadow: 0 0 14px ${vehicleGlow}; display: flex; align-items: center; justify-content: center; font-size: 16px; transform: rotate(0deg); transition: transform 0.2s ease;">
+                        ${vehicleSymbol}
+                    </div>
+                </div>
+            `,
+            iconSize: [40, 40],
+            iconAnchor: [20, 20]
+        });
+
+        if (movingVehicleMarker) {
+            movingVehicleMarker.remove();
+        }
+
+        movingVehicleMarker = L.marker(routeCoords[0], { icon: vehicleDiv, zIndexOffset: 2000 }).addTo(leafletMapInstance);
+
+        movingVehicleMarker.bindPopup(`
+            <div style="font-size: 11px; font-family: inherit; color: #0f172a; min-width: 160px;">
+                <strong style="color: ${vehicleTheme};">${isAir ? '✈️ Pesawat Kargo' : '🚢 Kapal Peti Kemas'}</strong><br/>
+                <span style="font-weight: 700;">${vehicleCarrierName}</span><br/>
+                <span id="popupVehicleStatus" style="color: ${isWeatherHold ? '#b45309' : '#047857'}; font-weight: 800;">
+                    ${isWeatherHold ? '⚠️ DITUNDA (Pending Cuaca)' : '🟢 MELAJU AKTIF (En Route)'}
+                </span>
+            </div>
+        `);
+
+        // Start Smooth Animation Loop
+        animateMovingVehicle();
+    }
+
+    // Helper: Compute Interpolated LatLng along multi-segment polyline at progress [0.0 ... 1.0]
+    function getInterpolatedPosition(coords, t) {
+        if (coords.length < 2) return { lat: coords[0][0], lng: coords[0][1], bearing: 0 };
+
+        // Calculate segment lengths
+        let totalDist = 0;
+        const segmentDists = [];
+        for (let i = 0; i < coords.length - 1; i++) {
+            const dLat = coords[i + 1][0] - coords[i][0];
+            const dLng = coords[i + 1][1] - coords[i][1];
+            const dist = Math.hypot(dLat, dLng);
+            segmentDists.push(dist);
+            totalDist += dist;
+        }
+
+        if (totalDist === 0) return { lat: coords[0][0], lng: coords[0][1], bearing: 0 };
+
+        let targetDist = t * totalDist;
+        let accumulated = 0;
+
+        for (let i = 0; i < segmentDists.length; i++) {
+            if (accumulated + segmentDists[i] >= targetDist || i === segmentDists.length - 1) {
+                const segT = (targetDist - accumulated) / (segmentDists[i] || 1);
+                const lat = coords[i][0] + (coords[i + 1][0] - coords[i][0]) * segT;
+                const lng = coords[i][1] + (coords[i + 1][1] - coords[i][1]) * segT;
+
+                // Bearing in degrees
+                const dLngRad = (coords[i + 1][1] - coords[i][1]) * (Math.PI / 180);
+                const lat1Rad = coords[i][0] * (Math.PI / 180);
+                const lat2Rad = coords[i + 1][0] * (Math.PI / 180);
+                const y = Math.sin(dLngRad) * Math.cos(lat2Rad);
+                const x = Math.cos(lat1Rad) * Math.sin(lat2Rad) - Math.sin(lat1Rad) * Math.cos(lat2Rad) * Math.cos(dLngRad);
+                const bearing = (Math.atan2(y, x) * (180 / Math.PI) + 360) % 360;
+
+                return { lat, lng, bearing };
+            }
+            accumulated += segmentDists[i];
+        }
+
+        return { lat: coords[coords.length - 1][0], lng: coords[coords.length - 1][1], bearing: 0 };
+    }
+
+    function animateMovingVehicle() {
+        if (routeCoords.length >= 2) {
+            // If weather is safe (CLEAR_TO_PROCEED), advance progress smoothly
+            if (!isWeatherHold) {
+                vehicleAnimProgress += 0.0012; // Cruising speed
+                if (vehicleAnimProgress > 1.0) {
+                    vehicleAnimProgress = 0.0; // Loop route
+                }
+            }
+
+            const currentPos = getInterpolatedPosition(routeCoords, vehicleAnimProgress);
+
+            if (movingVehicleMarker) {
+                movingVehicleMarker.setLatLng([currentPos.lat, currentPos.lng]);
+
+                // Rotate vehicle icon along direction of travel
+                const iconBody = document.getElementById('vehicleIconBody');
+                if (iconBody) {
+                    iconBody.style.transform = `rotate(${currentPos.bearing - 45}deg)`;
+                }
+            }
+
+            // Also update 3D Globe vehicle beacon coordinates
+            if (globeInstance) {
+                globeVehicleData[0].lat = currentPos.lat;
+                globeVehicleData[0].lng = currentPos.lng;
+                globeInstance.htmlElementsData([...globeVehicleData]);
+            }
+        }
+
+        vehicleAnimFrame = requestAnimationFrame(animateMovingVehicle);
     }
 
     function toggleAutoRotate() {
@@ -739,23 +982,109 @@
         }
     }
 
+    // ----------------------------------------------------
+    // 3. Interactive Weather Forecast & Travel Safety Engine
+    // ----------------------------------------------------
+    function simulateWeather(type) {
+        const isAir = (transportMode === 'AIR');
+        const vehicleName = isAir ? 'Pesawat Kargo' : 'Kapal Peti Kemas';
+
+        const tempEl = document.getElementById('weatherTempText');
+        const condEl = document.getElementById('weatherConditionText');
+        const windEl = document.getElementById('weatherWindText');
+        const sensorEl = document.getElementById('weatherSensorText');
+        const bannerEl = document.getElementById('weatherSafetyBanner');
+        const iconEl = document.getElementById('weatherSafetyIcon');
+        const titleEl = document.getElementById('weatherSafetyTitle');
+        const descEl = document.getElementById('weatherSafetyDesc');
+        const headerPill = document.getElementById('vehicleStatusPill');
+        const headerText = document.getElementById('vehicleStatusText');
+
+        if (type === 'storm') {
+            // Bad Weather Scenario: Storm / Gale / High Sea Swell
+            isWeatherHold = true;
+            weatherSafetyStatus = 'WEATHER_HOLD';
+
+            tempEl.innerText = '21.5 °C';
+            condEl.innerText = isAir ? 'Badai Petir & Turbulensi Parah (Thunderstorm)' : 'Badai Laut & Gelombang Tinggi (High Swell)';
+            windEl.innerText = isAir ? '64.0 km/jam' : '56.5 km/jam';
+            sensorEl.innerText = 'Simulasi Badai';
+
+            bannerEl.className = 'mt-4 p-4 rounded-xl border relative z-10 transition-all duration-300 bg-amber-950/50 border-amber-500/50 text-amber-200';
+            iconEl.innerText = '⚠️';
+            titleEl.innerText = 'STATUS: PERJALANAN DITUNDA SEMENTARA (PENDING CUACA EKSTREM)';
+            descEl.innerText = `Peringatan cuaca ekstrem: Kecepatan angin melebihi ambang batas toleransi aman (${isAir ? '64 km/jam > 50 km/jam' : '56 km/jam > 45 km/jam'}). ${vehicleName} berhenti berlabuh sementara di hub transit terdekat demi keselamatan awak dan muatan kargo.`;
+
+            headerPill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-extrabold uppercase tracking-wider shadow-sm bg-amber-500/20 text-amber-300 border border-amber-500/40';
+            headerText.innerText = '⏸️ PERJALANAN DITUNDA (PENDING CUACA)';
+
+            // Update Leaflet Vehicle Visual to Anchor/Hold
+            const pulseWave = document.getElementById('vehiclePulseWave');
+            const iconBody = document.getElementById('vehicleIconBody');
+            if (pulseWave) pulseWave.style.background = '#f59e0b';
+            if (iconBody) {
+                iconBody.style.background = '#b45309';
+                iconBody.style.borderColor = '#fbbf24';
+                iconBody.innerText = isAir ? '🛑' : '⚓';
+            }
+
+        } else if (type === 'clear') {
+            // Good Weather Scenario: Clear skies / Calm wind
+            isWeatherHold = false;
+            weatherSafetyStatus = 'CLEAR_TO_PROCEED';
+
+            tempEl.innerText = '28.0 °C';
+            condEl.innerText = 'Langit Cerah & Angin Tenang (Clear Sky)';
+            windEl.innerText = '14.2 km/jam';
+            sensorEl.innerText = 'Simulasi Cerah';
+
+            bannerEl.className = 'mt-4 p-4 rounded-xl border relative z-10 transition-all duration-300 bg-emerald-950/40 border-emerald-500/40 text-emerald-200';
+            iconEl.innerText = '🟢';
+            titleEl.innerText = 'STATUS: CUACA AMAN — PERJALANAN DILANJUTKAN';
+            descEl.innerText = `Kondisi atmosfer dan angin (14.2 km/jam) sangat mendukung navigasi. ${vehicleName} ${vehicleCarrierName} melaju aktif menyusuri lintasan menuju destinasi berikutnya sesuai jadwal.`;
+
+            headerPill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-extrabold uppercase tracking-wider shadow-sm bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+            headerText.innerText = isAir ? '✈️ PESAWAT SEDANG TERBANG (EN ROUTE)' : '🚢 KAPAL SEDANG BERLAYAR (UNDERWAY)';
+
+            // Update Leaflet Vehicle Visual to Proceed
+            const pulseWave = document.getElementById('vehiclePulseWave');
+            const iconBody = document.getElementById('vehicleIconBody');
+            if (pulseWave) pulseWave.style.background = isAir ? '#38bdf8' : '#22d3ee';
+            if (iconBody) {
+                iconBody.style.background = isAir ? '#0284c7' : '#0891b2';
+                iconBody.style.borderColor = '#ffffff';
+                iconBody.innerText = isAir ? '✈️' : '🚢';
+            }
+
+        } else if (type === 'live') {
+            // Restore live server data
+            location.reload();
+        }
+    }
+
     document.addEventListener("DOMContentLoaded", function () {
         // ----------------------------------------------------
-        // 1. Initialize Realistic 3D Interactive Earth Globe
+        // 1. Initialize Realistic 3D Interactive Earth Globe (Globe.gl)
         // ----------------------------------------------------
         const globeElem = document.getElementById('globeViz');
         if (globeElem && typeof Globe !== 'undefined') {
+            const isAir = (transportMode === 'AIR');
+
             const pointsData = waypoints.map(pt => ({
                 lat: pt.lat,
                 lng: pt.lng,
-                size: pt.type === 'origin' || pt.type === 'destination' ? 0.7 : 0.45,
+                size: pt.type === 'origin' || pt.type === 'destination' ? 0.75 : 0.5,
                 color: pt.type === 'origin' ? '#10b981' : (pt.type === 'destination' ? '#c084fc' : (pt.type === 'exception' ? '#ef4444' : '#38bdf8')),
                 name: pt.name,
-                label: pt.label || pt.name,
-                desc: pt.description || ''
+                label: pt.label || pt.name
             }));
 
-            // Arc curves connecting sequential waypoints in 3D parabolic trajectory
+            // 3D Parabolic Trajectory Arcs
+            // Air mode: elevated high cruising altitude (0.32)
+            // Sea mode: hugging oceanic water surface (0.07)
+            const arcAltitudeVal = isAir ? 0.32 : 0.07;
+            const arcColorVal = isAir ? ['#38bdf8', '#c084fc'] : ['#06b6d4', '#10b981'];
+
             const arcsData = [];
             for (let i = 0; i < waypoints.length - 1; i++) {
                 arcsData.push({
@@ -763,11 +1092,11 @@
                     startLng: waypoints[i].lng,
                     endLat: waypoints[i + 1].lat,
                     endLng: waypoints[i + 1].lng,
-                    color: ['#0284c7', '#38bdf8']
+                    color: arcColorVal
                 });
             }
 
-            // Rings data at current checkpoint
+            // Rings data at active destination
             const lastPt = waypoints[waypoints.length - 1] || { lat: 0, lng: 0 };
             const ringsData = [{
                 lat: lastPt.lat,
@@ -782,30 +1111,44 @@
                 .bumpImageUrl('//unpkg.com/three-globe/example/img/earth-topology.png')
                 .backgroundImageUrl('//unpkg.com/three-globe/example/img/night-sky.png')
                 .showAtmosphere(true)
-                .atmosphereColor('#0ea5e9')
-                .atmosphereAltitude(0.22)
+                .atmosphereColor(isAir ? '#38bdf8' : '#06b6d4')
+                .atmosphereAltitude(0.24)
                 .pointsData(pointsData)
                 .pointColor('color')
                 .pointAltitude(0.04)
                 .pointRadius('size')
                 .pointLabel(d => `
-                    <div style="background: rgba(15, 23, 42, 0.9); color: #fff; padding: 6px 10px; border-radius: 8px; font-family: inherit; font-size: 11px; border: 1px solid rgba(56, 189, 248, 0.4); box-shadow: 0 4px 12px rgba(0,0,0,0.5);">
-                        <strong style="color: #38bdf8;">${d.name}</strong><br>
+                    <div style="background: rgba(15, 23, 42, 0.92); color: #fff; padding: 6px 12px; border-radius: 8px; font-family: inherit; font-size: 11px; border: 1px solid rgba(56, 189, 248, 0.4); box-shadow: 0 4px 12px rgba(0,0,0,0.6);">
+                        <strong style="color: #38bdf8;">${d.name}</strong><br/>
                         <span style="color: #94a3b8; font-size: 10px;">${d.label}</span>
                     </div>
                 `)
                 .arcsData(arcsData)
                 .arcColor('color')
-                .arcAltitude(0.25)
-                .arcStroke(1.2)
+                .arcAltitude(arcAltitudeVal)
+                .arcStroke(1.5)
                 .arcDashLength(0.5)
-                .arcDashGap(0.2)
-                .arcDashAnimateTime(2500)
+                .arcDashGap(0.25)
+                .arcDashAnimateTime(isAir ? 1800 : 2800)
                 .ringsData(ringsData)
-                .ringColor(() => '#38bdf8')
+                .ringColor(() => isAir ? '#38bdf8' : '#06b6d4')
                 .ringMaxRadius('maxR')
                 .ringPropagationSpeed('propagationSpeed')
-                .ringRepeatPeriod('repeatPeriod');
+                .ringRepeatPeriod('repeatPeriod')
+                .htmlElementsData(globeVehicleData)
+                .htmlElement(d => {
+                    const el = document.createElement('div');
+                    el.innerHTML = `
+                        <div style="position: relative; display: flex; align-items: center; justify-content: center; pointer-events: auto; cursor: pointer;">
+                            <span style="position: absolute; width: 32px; height: 32px; border-radius: 50%; background: ${isAir ? '#38bdf8' : '#22d3ee'}; opacity: 0.4; animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;"></span>
+                            <span style="position: relative; padding: 3px 8px; border-radius: 9999px; font-size: 11px; font-weight: 800; background: ${isAir ? '#0284c7' : '#0891b2'}; color: #ffffff; border: 1.5px solid #ffffff; box-shadow: 0 0 10px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 4px;">
+                                <span>${isAir ? '✈️' : '🚢'}</span>
+                                <span style="font-size: 9px; text-transform: uppercase;">${d.name}</span>
+                            </span>
+                        </div>
+                    `;
+                    return el;
+                });
 
             // Responsive sizing to container
             function resizeGlobe() {
@@ -818,14 +1161,14 @@
             resizeGlobe();
             window.addEventListener('resize', resizeGlobe);
 
-            // Configure globe controls: Smooth 3D rotation, damped zoom
+            // Configure smooth controls
             const controls = globeInstance.controls();
             controls.autoRotate = isAutoRotating;
             controls.autoRotateSpeed = 0.6;
             controls.enableDamping = true;
             controls.dampingFactor = 0.05;
 
-            // Center initial viewpoint on shipment route
+            // Center initial viewpoint on route centroid
             if (waypoints.length > 0) {
                 const avgLat = waypoints.reduce((acc, p) => acc + p.lat, 0) / waypoints.length;
                 const avgLng = waypoints.reduce((acc, p) => acc + p.lng, 0) / waypoints.length;

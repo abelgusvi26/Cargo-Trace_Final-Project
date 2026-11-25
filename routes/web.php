@@ -63,6 +63,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/shipments/{id}/edit', [ShipmentController::class, 'edit'])->name('shipments.edit');
     Route::put('/shipments/{id}', [ShipmentController::class, 'update'])->name('shipments.update');
     Route::patch('/shipments/{id}/status', [ShipmentController::class, 'transitionStatus'])->name('shipments.status');
+    Route::patch('/shipments/{id}/weather-safety', [ShipmentController::class, 'updateWeatherStatus'])->name('shipments.weather-safety');
     Route::delete('/shipments/{id}', [ShipmentController::class, 'destroy'])->name('shipments.destroy');
 
     // Tracking Checkpoints

@@ -95,10 +95,36 @@ class ShipmentController extends Controller
             $weatherData = $this->weatherService->getWeather((float)$currentLat, (float)$currentLng);
         }
 
+        $weatherSafety = $this->weatherService->evaluateTravelSafety(
+            $weatherData ?? ['condition' => 'Clear', 'windspeed_kmh' => 12, 'temperature_c' => 28],
+            $shipment->transport_mode ?? 'SEA'
+        );
+
         $allowedTransitions = config("cargotrace.allowed_transitions.{$shipment->current_status}", []);
         $locations = Location::orderBy('name')->get();
 
-        return view('shipments.show', compact('shipment', 'mapWaypoints', 'weatherData', 'allowedTransitions', 'locations'));
+        return view('shipments.show', compact('shipment', 'mapWaypoints', 'weatherData', 'weatherSafety', 'allowedTransitions', 'locations'));
+    }
+
+    /**
+     * Update weather safety status (Hold / Proceed).
+     */
+    public function updateWeatherStatus(Request $request, string $id): RedirectResponse
+    {
+        $shipment = Shipment::findOrFail($id);
+        $this->authorize('update', $shipment);
+
+        $status = $request->input('weather_safety_status');
+        if (in_array($status, ['CLEAR_TO_PROCEED', 'WEATHER_HOLD'], true)) {
+            $shipment->update([
+                'weather_safety_status' => $status,
+                'weather_note' => $request->input('weather_note') ?? ($status === 'WEATHER_HOLD' 
+                    ? 'Peringatan cuaca ekstrem: perjalanan ditunda sementara (weather hold).' 
+                    : 'Kondisi cuaca aman: perjalanan dilanjutkan.'),
+            ]);
+        }
+
+        return back()->with('success', 'Status keselamatan cuaca perjalanan berhasil diperbarui.');
     }
 
     public function edit(string $id): View
