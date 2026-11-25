@@ -142,6 +142,17 @@ class WebRoutesTest extends TestCase
         $this->assertEquals($this->customer->id, $createdShipment->customer_id);
         $this->assertEquals('CREATED', $createdShipment->current_status);
         $this->assertEquals(1, $createdShipment->items()->count());
+
+        // 3. Verify Operator & Admin immediately receive connected notification
+        $operatorNotification = $this->operator->notifications()->where('type', 'new_order')->first();
+        $this->assertNotNull($operatorNotification);
+        $this->assertStringContainsString($createdShipment->shipment_number, $operatorNotification->title);
+
+        // 4. Verify Operator Dashboard immediately shows the new order and alert banner
+        $opDash = $this->actingAs($this->operator)->get('/dashboard');
+        $opDash->assertStatus(200);
+        $opDash->assertSee($createdShipment->shipment_number);
+        $opDash->assertSee('Pesanan Baru dari Pelanggan Menunggu Konfirmasi');
     }
 
     public function test_operator_can_record_checkpoint_via_web(): void

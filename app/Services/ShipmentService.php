@@ -126,9 +126,20 @@ class ShipmentService
             // Notify customer
             $this->notificationService->notifyShipmentCustomer(
                 $shipment,
-                "Shipment Created: {$shipment->shipment_number}",
-                "Your shipment {$shipment->shipment_number} has been registered successfully.",
+                "Pesanan Terdaftar: {$shipment->shipment_number}",
+                "Pesanan pengiriman Anda {$shipment->shipment_number} telah berhasil terdaftar dan masuk antrean sistem.",
                 'shipment_created'
+            );
+
+            // Notify all operators and administrators about the new shipment order
+            $customerName = $actor->name;
+            $company = $actor->company ? " ({$actor->company})" : "";
+            $modeLabel = $shipment->isAir() ? 'Jalur Udara ✈️' : 'Jalur Laut 🚢';
+            $this->notificationService->notifyStaff(
+                "Pesanan Pengiriman Baru: {$shipment->shipment_number}",
+                "Pelanggan {$customerName}{$company} telah membuat pesanan baru ({$modeLabel}) dari {$origin->name} menuju {$shipment->destination->name}. Mohon segera diverifikasi dan diproses.",
+                'new_order',
+                route('shipments.show', $shipment->id)
             );
 
             return $shipment->load(['customer', 'carrier', 'origin', 'destination', 'items', 'trackingEvents']);

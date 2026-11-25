@@ -25,6 +25,29 @@
         </div>
     </div>
 
+    @if((!auth()->user()->isCustomer()) && ($metrics['shipments_by_status']['CREATED'] ?? 0) > 0)
+    <div class="p-4 rounded-2xl glass-panel border border-sky-500/40 bg-gradient-to-r from-sky-950/60 via-slate-900 to-cyan-950/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xl">
+        <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-300 flex items-center justify-center text-lg flex-shrink-0">
+                📥
+            </span>
+            <div>
+                <div class="text-xs font-black text-white flex items-center gap-2">
+                    <span>Terdapat {{ $metrics['shipments_by_status']['CREATED'] }} Pesanan Baru dari Pelanggan Menunggu Konfirmasi!</span>
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-sky-500 text-white animate-pulse">Perlu Tindakan</span>
+                </div>
+                <div class="text-[11px] text-slate-300 mt-0.5">
+                    Pelanggan telah mendaftarkan pengiriman kargo baru. Silakan tinjau dan lakukan konfirmasi booking (ubah status ke BOOKED).
+                </div>
+            </div>
+        </div>
+        <a href="{{ route('shipments.index', ['status' => 'CREATED']) }}" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition shadow-md whitespace-nowrap self-start sm:self-auto flex items-center gap-1.5">
+            <span>Tinjau Pesanan Baru</span>
+            <span>&rarr;</span>
+        </a>
+    </div>
+    @endif
+
     <!-- Metric KPI Cards (Slide 10) -->
     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         <!-- Total Shipments -->
