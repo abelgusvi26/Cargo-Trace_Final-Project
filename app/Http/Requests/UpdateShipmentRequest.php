@@ -15,6 +15,7 @@ class UpdateShipmentRequest extends FormRequest
     {
         return [
             'carrier_id' => ['sometimes', 'exists:carriers,id'],
+            'transport_mode' => ['sometimes', 'in:SEA,AIR'],
             'origin_id' => ['sometimes', 'exists:locations,id'],
             'destination_id' => ['sometimes', 'exists:locations,id'],
             'cargo_type' => ['sometimes', 'string', 'max:100'],

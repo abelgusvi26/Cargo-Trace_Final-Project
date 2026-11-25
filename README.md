@@ -6,7 +6,7 @@
 [![Leaflet](https://img.shields.io/badge/Leaflet-1.9.4-199900?style=for-the-badge&logo=leaflet)](https://leafletjs.com)
 [![Globe.gl](https://img.shields.io/badge/Globe.gl-WebGL%203D-0284c7?style=for-the-badge)](https://globe.gl)
 [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.x-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com)
-[![Tests](https://img.shields.io/badge/Tests-30%20Passed-brightgreen?style=for-the-badge)](tests)
+[![Tests](https://img.shields.io/badge/Tests-31%20Passed-brightgreen?style=for-the-badge)](tests)
 
 > **Web Programming 2 • Final Project (UAS)**  
 > *A software portfolio project demonstrating professional full-stack engineering, business rules enforcement, REST API architecture, real-time telemetry simulation, multi-layer GIS satellite mapping, and weather travel safety decision automation—not just a basic CRUD website.*
@@ -172,7 +172,8 @@ php artisan test
 
    PASS  Tests\Feature\ShipmentLifecycleTest
   ✓ operator can create shipment via api
-  ✓ customer cannot view another customers shipment (403 Forbidden)
+  ✓ shipment persists transport mode air correctly
+  ✓ customer cannot view another customers shipment
   ✓ customer can view own shipment
   ✓ valid shipment status transition sequence (CREATED -> BOOKED -> PICKED_UP -> IN_TRANSIT -> DELIVERED)
   ✓ invalid status transition is rejected (422 Unprocessable)
@@ -194,7 +195,7 @@ php artisan test
   ✓ admin and operator can view locations with global hub map
   ✓ api documentation and postman download accessible
 
-  Tests:    30 passed (105 assertions)
+  Tests:    31 passed (115 assertions)
   Duration: 4.06s
 ```
 

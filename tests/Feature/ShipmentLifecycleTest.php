@@ -91,6 +91,36 @@ class ShipmentLifecycleTest extends TestCase
         ]);
     }
 
+    public function test_shipment_persists_transport_mode_air_correctly(): void
+    {
+        $airCarrier = Carrier::create([
+            'name' => 'Garuda Cargo',
+            'code' => 'GIA-TEST',
+            'transport_mode' => 'AIR',
+            'is_active' => true,
+        ]);
+
+        $payload = [
+            'carrier_id' => $airCarrier->id,
+            'origin_id' => $this->origin->id,
+            'destination_id' => $this->destination->id,
+            'transport_mode' => 'AIR',
+            'cargo_type' => 'Perishable Goods',
+            'weight' => 500,
+            'expected_departure' => now()->addDay()->format('Y-m-d\TH:i'),
+            'expected_arrival' => now()->addDays(2)->format('Y-m-d\TH:i'),
+        ];
+
+        $response = $this->actingAs($this->customer1)->post('/shipments', $payload);
+        $response->assertRedirect();
+
+        $shipment = Shipment::where('cargo_type', 'Perishable Goods')->first();
+        $this->assertNotNull($shipment);
+        $this->assertEquals('AIR', $shipment->transport_mode);
+        $this->assertTrue($shipment->isAir());
+        $this->assertFalse($shipment->isSea());
+    }
+
     public function test_customer_cannot_view_another_customers_shipment(): void
     {
         $shipment = Shipment::create([

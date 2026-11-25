@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Carrier;
 use App\Models\Location;
 use App\Models\Shipment;
 use App\Models\ShipmentItem;
@@ -59,6 +60,12 @@ class ShipmentService
             ]);
             $delayAnalysis = $this->etaService->calculateDelay($dummyShipment, $estimatedArrival);
 
+            // Determine transport mode: explicit selection, or inferred from carrier or origin
+            $carrier = Carrier::find($data['carrier_id']);
+            $transportMode = !empty($data['transport_mode'])
+                ? $data['transport_mode']
+                : ($carrier?->transport_mode ?? ($origin->type === 'airport' ? 'AIR' : 'SEA'));
+
             $shipment = Shipment::create([
                 'shipment_number' => $shipmentNumber,
                 'customer_id' => $data['customer_id'],
@@ -66,6 +73,8 @@ class ShipmentService
                 'origin_id' => $data['origin_id'],
                 'destination_id' => $data['destination_id'],
                 'current_location_id' => $data['origin_id'],
+                'transport_mode' => $transportMode,
+                'weather_safety_status' => 'CLEAR_TO_PROCEED',
                 'cargo_type' => $data['cargo_type'] ?? 'General Cargo',
                 'weight' => $data['weight'],
                 'volume' => $data['volume'] ?? 0,
