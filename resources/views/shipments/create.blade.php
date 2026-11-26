@@ -2,12 +2,12 @@
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-6">
-    <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+    <div class="flex items-center justify-between pb-3 border-b border-white/[0.08]">
         <div>
-            <h1 class="text-2xl font-black text-white tracking-tight">{{ __('app.create_shipment_title') }}</h1>
+            <h1 class="text-xl font-bold text-white tracking-tight">{{ __('app.create_shipment_title') }}</h1>
             <p class="text-xs text-slate-400 mt-0.5">{{ __('app.create_shipment_desc') }}</p>
         </div>
-        <a href="{{ route('shipments.index') }}" class="text-xs font-bold text-sky-400 hover:text-sky-300 transition flex items-center gap-1">
+        <a href="{{ route('shipments.index') }}" class="text-xs font-medium text-slate-400 hover:text-white transition flex items-center gap-1">
             &larr; {{ __('app.back_to_list') }}
         </a>
     </div>
@@ -16,8 +16,8 @@
         @csrf
 
         <!-- 1. Pemesanan & Pihak Terkait -->
-        <div class="glass-panel p-6 rounded-2xl border border-slate-800 shadow-xl space-y-4">
-            <h2 class="text-xs font-extrabold text-sky-400 uppercase tracking-wider pb-2 border-b border-slate-800 flex items-center gap-2">
+        <div class="glass-panel p-5 sm:p-6 rounded-2xl border border-white/[0.08] shadow-sm space-y-4">
+            <h2 class="text-xs font-bold text-slate-300 uppercase tracking-wider pb-2 border-b border-white/[0.06] flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-sky-400"></span>
                 {{ __('app.sec_booking') }}
             </h2>
@@ -92,8 +92,8 @@
         </div>
 
         <!-- 2. Rute Perjalanan & Spesifikasi Kargo -->
-        <div class="glass-panel p-6 rounded-2xl border border-slate-800 shadow-xl space-y-4">
-            <h2 class="text-xs font-extrabold text-sky-400 uppercase tracking-wider pb-2 border-b border-slate-800 flex items-center gap-2">
+        <div class="glass-panel p-5 sm:p-6 rounded-2xl border border-white/[0.08] shadow-sm space-y-4">
+            <h2 class="text-xs font-bold text-slate-300 uppercase tracking-wider pb-2 border-b border-white/[0.06] flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
                 {{ __('app.sec_routing') }}
             </h2>
@@ -163,8 +163,8 @@
         </div>
 
         <!-- 3. Jadwal Keberangkatan & Kedatangan -->
-        <div class="glass-panel p-6 rounded-2xl border border-slate-800 shadow-xl space-y-4">
-            <h2 class="text-xs font-extrabold text-sky-400 uppercase tracking-wider pb-2 border-b border-slate-800 flex items-center gap-2">
+        <div class="glass-panel p-5 sm:p-6 rounded-2xl border border-white/[0.08] shadow-sm space-y-4">
+            <h2 class="text-xs font-bold text-slate-300 uppercase tracking-wider pb-2 border-b border-white/[0.06] flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                 {{ __('app.sec_schedule') }}
             </h2>
@@ -215,10 +215,10 @@
         </div>
 
         <div class="flex items-center justify-end gap-3 pt-3">
-            <a href="{{ route('shipments.index') }}" class="px-5 py-2.5 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 text-xs font-bold transition">
+            <a href="{{ route('shipments.index') }}" class="px-4 py-2 rounded-xl border border-white/[0.08] text-slate-300 hover:bg-slate-800 text-xs font-medium transition">
                 {{ __('app.btn_cancel') }}
             </a>
-            <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-cyan-600 hover:from-sky-500 hover:to-cyan-500 text-white font-extrabold text-xs shadow-lg shadow-sky-500/25 transition">
+            <button type="submit" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs shadow-sm transition">
                 {{ __('app.btn_save') }}
             </button>
         </div>

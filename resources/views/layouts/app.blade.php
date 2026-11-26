@@ -11,62 +11,62 @@
         $roleTheme = match($currentRole) {
             'admin' => [
                 'body_class' => 'theme-admin',
-                'bg_gradient' => 'background: radial-gradient(circle at 10% 10%, rgba(88, 28, 135, 0.28) 0%, rgba(15, 23, 42, 0.98) 55%, #020617 100%);',
-                'border_color' => 'border-purple-500/40',
+                'bg_gradient' => 'background: radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.06) 0%, rgba(10, 14, 23, 1) 65%);',
+                'border_color' => 'border-white/[0.08]',
                 'badge_icon' => '🛡️',
-                'badge_title' => 'KONSOL TATA KELOLA ADMINISTRATOR',
-                'badge_desc' => 'Otoritas Tata Kelola Sistem, Konfigurasi Carrier & Hub Pelabuhan/Bandara, serta Audit Trail Logistik',
-                'badge_pill' => 'bg-purple-950/80 text-purple-200 border-purple-500/40 shadow-purple-500/20',
-                'brand_tag' => 'ADMIN SOVEREIGN',
+                'badge_title' => 'Portal Administrator',
+                'badge_desc' => 'Tata Kelola Sistem, Master Carrier & Hub, serta Audit Trail',
+                'badge_pill' => 'bg-purple-500/10 text-purple-300 border border-purple-500/20',
+                'brand_tag' => 'ADMIN CONSOLE',
                 'brand_color' => 'text-purple-400',
-                'active_nav' => 'bg-purple-500/15 text-purple-300 border border-purple-500/40 shadow-sm shadow-purple-500/10',
+                'active_nav' => 'bg-white/[0.06] text-white border-l-2 border-purple-400',
                 'active_svg' => 'text-purple-400',
-                'primary_btn' => 'bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-700 hover:from-purple-500 hover:to-indigo-500 text-white shadow-purple-500/25',
+                'primary_btn' => 'bg-purple-600 hover:bg-purple-500 text-white shadow-sm',
                 'portal_switch_link' => route('login.portal', 'admin'),
             ],
             'operator' => [
                 'body_class' => 'theme-operator',
-                'bg_gradient' => 'background: radial-gradient(circle at 10% 10%, rgba(6, 182, 212, 0.22) 0%, rgba(15, 23, 42, 0.98) 55%, #020617 100%);',
-                'border_color' => 'border-cyan-500/40',
+                'bg_gradient' => 'background: radial-gradient(circle at 50% 0%, rgba(6, 182, 212, 0.05) 0%, rgba(10, 14, 23, 1) 65%);',
+                'border_color' => 'border-white/[0.08]',
                 'badge_icon' => '⚡',
-                'badge_title' => 'PUSAT KENDALI DISPATCH & OPERASIONAL LOGISTIK',
-                'badge_desc' => 'Konsol Monitoring Telemetri Kapal & Pesawat, Verifikasi Pembayaran Pesanan Masuk, & Evaluasi Cuaca',
-                'badge_pill' => 'bg-cyan-950/80 text-cyan-200 border-cyan-500/40 shadow-cyan-500/20',
-                'brand_tag' => 'DISPATCH TELEMETRY',
+                'badge_title' => 'Pusat Dispatch Operator',
+                'badge_desc' => 'Telemetri Kapal & Pesawat, Verifikasi Pembayaran, & Evaluasi Rute',
+                'badge_pill' => 'bg-cyan-500/10 text-cyan-300 border border-cyan-500/20',
+                'brand_tag' => 'DISPATCH CENTER',
                 'brand_color' => 'text-cyan-400',
-                'active_nav' => 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 shadow-sm shadow-cyan-500/10',
+                'active_nav' => 'bg-white/[0.06] text-white border-l-2 border-cyan-400',
                 'active_svg' => 'text-cyan-400',
-                'primary_btn' => 'bg-gradient-to-r from-cyan-600 via-emerald-600 to-cyan-700 hover:from-cyan-500 hover:to-emerald-500 text-white shadow-cyan-500/25',
+                'primary_btn' => 'bg-cyan-600 hover:bg-cyan-500 text-white shadow-sm',
                 'portal_switch_link' => route('login.portal', 'operator'),
             ],
             'customer' => [
                 'body_class' => 'theme-customer',
-                'bg_gradient' => 'background: radial-gradient(circle at 10% 10%, rgba(14, 165, 233, 0.20) 0%, rgba(245, 158, 11, 0.08) 45%, rgba(15, 23, 42, 0.98) 75%, #020617 100%);',
-                'border_color' => 'border-sky-500/40',
+                'bg_gradient' => 'background: radial-gradient(circle at 50% 0%, rgba(14, 165, 233, 0.05) 0%, rgba(10, 14, 23, 1) 65%);',
+                'border_color' => 'border-white/[0.08]',
                 'badge_icon' => '👤',
-                'badge_title' => 'PORTAL LAYANAN PELANGGAN & RESI CARGO',
-                'badge_desc' => 'Pemesanan Kargo Laut & Udara, Pembayaran Tagihan Otomatis Terhubung ke Operator, & Tracking Resi',
-                'badge_pill' => 'bg-sky-950/80 text-sky-200 border-sky-500/40 shadow-sky-500/20',
-                'brand_tag' => 'LAYANAN PELANGGAN',
+                'badge_title' => 'Portal Pelanggan',
+                'badge_desc' => 'Pemesanan Kargo Laut & Udara, Tagihan Online, & Pelacakan Resi',
+                'badge_pill' => 'bg-sky-500/10 text-sky-300 border border-sky-500/20',
+                'brand_tag' => 'CUSTOMER PORTAL',
                 'brand_color' => 'text-sky-400',
-                'active_nav' => 'bg-sky-500/15 text-sky-300 border border-sky-500/40 shadow-sm shadow-sky-500/10',
+                'active_nav' => 'bg-white/[0.06] text-white border-l-2 border-sky-400',
                 'active_svg' => 'text-sky-400',
-                'primary_btn' => 'bg-gradient-to-r from-sky-600 via-blue-600 to-cyan-600 hover:from-sky-500 hover:to-cyan-500 text-white shadow-sky-500/25',
+                'primary_btn' => 'bg-sky-600 hover:bg-sky-500 text-white shadow-sm',
                 'portal_switch_link' => route('login.portal', 'customer'),
             ],
             default => [
                 'body_class' => 'theme-guest',
-                'bg_gradient' => '',
-                'border_color' => 'border-slate-800',
+                'bg_gradient' => 'background: #090d16;',
+                'border_color' => 'border-white/[0.08]',
                 'badge_icon' => '🌐',
-                'badge_title' => 'PLATFORM VISIBILITAS LOGISTIK GLOBAL',
+                'badge_title' => 'Pelacakan Publik',
                 'badge_desc' => 'Pelacakan Konsinyasi Kargo Maritim & Udara',
-                'badge_pill' => 'bg-slate-900 text-slate-300 border-slate-700',
+                'badge_pill' => 'bg-slate-800/60 text-slate-300 border border-slate-700/60',
                 'brand_tag' => 'GLOBAL VISIBILITY',
                 'brand_color' => 'text-sky-400',
-                'active_nav' => 'bg-sky-500/15 text-sky-400 border border-sky-500/30',
+                'active_nav' => 'bg-white/[0.06] text-white border-l-2 border-sky-400',
                 'active_svg' => 'text-sky-400',
-                'primary_btn' => 'bg-gradient-to-r from-sky-600 to-cyan-600 text-white',
+                'primary_btn' => 'bg-sky-600 hover:bg-sky-500 text-white shadow-sm',
                 'portal_switch_link' => route('login'),
             ]
         };
@@ -119,10 +119,10 @@
     <style>
         .leaflet-container { font-family: inherit; }
         .glass-panel {
-            background: rgba(15, 23, 42, 0.75);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(51, 65, 85, 0.5);
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
         }
         .globe-container {
             width: 100%;
@@ -368,30 +368,21 @@
             <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
                 @auth
-                <!-- Distinct Role Session Indicator Banner -->
-                <div class="mb-5 p-3.5 rounded-2xl glass-panel border {{ $roleTheme['border_color'] }} flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xl">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <span class="w-10 h-10 rounded-xl flex items-center justify-center text-xl flex-shrink-0 {{ $roleTheme['badge_pill'] }}">
-                            {{ $roleTheme['badge_icon'] }}
+                <!-- Slim Executive Role Session Bar (Clean & Luxurious) -->
+                <div class="mb-5 px-4 py-2.5 rounded-xl glass-panel border border-white/[0.08] flex items-center justify-between text-xs text-slate-400 shadow-sm">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold {{ $roleTheme['badge_pill'] }}">
+                            <span>{{ $roleTheme['badge_icon'] }}</span>
+                            <span class="font-bold tracking-tight text-white">{{ $roleTheme['badge_title'] }}</span>
                         </span>
-                        <div class="min-w-0">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="text-xs font-black uppercase tracking-wider text-white">{{ $roleTheme['badge_title'] }}</span>
-                                <span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold {{ $roleTheme['badge_pill'] }}">
-                                    {{ strtoupper(auth()->user()->role) }}
-                                </span>
-                            </div>
-                            <div class="text-[11px] text-slate-400 mt-0.5 truncate">
-                                {{ $roleTheme['badge_desc'] }}
-                            </div>
-                        </div>
+                        <span class="text-slate-600 hidden sm:inline">•</span>
+                        <span class="text-slate-400 hidden sm:inline text-[11px] truncate">{{ $roleTheme['badge_desc'] }}</span>
                     </div>
-                    <div class="flex items-center gap-2 text-xs flex-shrink-0">
-                        <span class="text-[11px] text-slate-400 hidden sm:inline">Pengguna: <b class="text-white">{{ auth()->user()->name }}</b></span>
+                    <div class="flex items-center gap-3 text-xs flex-shrink-0">
+                        <span class="text-[11px] hidden md:inline">Sesi: <b class="text-slate-200">{{ auth()->user()->name }}</b></span>
                         <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('topRoleLogoutForm').submit();"
-                           class="px-2.5 py-1.5 rounded-xl border border-slate-700 bg-slate-900/80 hover:bg-rose-950/40 hover:text-rose-300 text-slate-400 text-[11px] font-bold transition flex items-center gap-1.5 shadow-sm">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                            <span>Keluar Sesi</span>
+                           class="px-2.5 py-1 rounded-lg border border-slate-700/80 bg-slate-900/60 hover:bg-slate-800 text-slate-300 hover:text-rose-300 text-[11px] font-medium transition">
+                            Keluar
                         </a>
                         <form id="topRoleLogoutForm" action="{{ route('logout') }}" method="POST" class="hidden">@csrf</form>
                     </div>
