@@ -540,4 +540,5 @@ return [
     'print_tip_pdf' => 'Tip: Select "Save as PDF" in the browser print dialog to save a digital PDF file.',
     'audio_chime_test' => 'Test Notification Audio Chime',
     'audio_chime_played' => 'Notification audio chime played!',
+    'btn_export_csv' => 'Export Report (CSV)',
 ];

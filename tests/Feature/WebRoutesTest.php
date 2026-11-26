@@ -348,4 +348,15 @@ class WebRoutesTest extends TestCase
         $resCust->assertStatus(200);
         $resCust->assertSee($this->shipment->shipment_number);
     }
+
+    public function test_operator_and_customer_can_export_shipments_csv(): void
+    {
+        $resOp = $this->actingAs($this->operator)->get('/shipments/export/csv');
+        $resOp->assertStatus(200);
+        $resOp->assertHeader('Content-Type', 'text/csv; charset=utf-8');
+
+        $resCust = $this->actingAs($this->customer)->get('/shipments/export/csv');
+        $resCust->assertStatus(200);
+        $resCust->assertHeader('Content-Type', 'text/csv; charset=utf-8');
+    }
 }

@@ -6,7 +6,7 @@
 [![Leaflet](https://img.shields.io/badge/Leaflet-1.9.4-199900?style=for-the-badge&logo=leaflet)](https://leafletjs.com)
 [![Globe.gl](https://img.shields.io/badge/Globe.gl-WebGL%203D-0284c7?style=for-the-badge)](https://globe.gl)
 [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.x-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com)
-[![Tests](https://img.shields.io/badge/Tests-35%20Passed-brightgreen?style=for-the-badge)](tests)
+[![Tests](https://img.shields.io/badge/Tests-37%20Passed-brightgreen?style=for-the-badge)](tests)
 
 > **Web Programming 2 • Final Project (UAS)**  
 > *A software portfolio project demonstrating professional full-stack engineering, business rules enforcement, REST API architecture, real-time telemetry simulation, multi-layer GIS satellite mapping, and weather travel safety decision automation—not just a basic CRUD website.*
@@ -32,6 +32,10 @@ CargoTrace provides an end-to-end multi-modal shipment visibility platform focus
 7. **Customer Self-Service Ordering**: Dedicated booking interface for customers to create shipments, select Sea or Air transport mode, and track consignments in real time.
 8. **Interactive REST API Explorer & Postman Collection**: Built-in test console at `/api-docs` and downloadable Postman collection with Laravel Sanctum authentication.
 9. **Bilingual Localization (English & Bahasa Indonesia)**: Instant language switcher with dedicated dictionary sets (`lang/en` & `lang/id`) and session persistence.
+10. **Official Printable Waybill & Bill of Lading (`/shipments/{id}/print`)**: Clean, printer-friendly consignment note with visual Code 128 barcode, official payment stamp, itemized manifests, and legal signature sections.
+11. **Native Web Audio API Dispatch Chime**: Zero-dependency browser oscillator playing realistic terminal notification chime upon invoice settlement, new orders, or state transitions.
+12. **CSV Shipment Data Export (`/shipments/export/csv`)**: Instant tabular data export for enterprise logistics reporting.
+13. **Role-Themed Multi-Portal Architecture**: Distinct login portals (`/login/admin`, `/login/operator`, `/login/customer`) with tailored color schemes, demo autofill, and strict role policies.
 
 ---
 
@@ -50,6 +54,9 @@ CargoTrace provides an end-to-end multi-modal shipment visibility platform focus
 | **Exception Workflows** | 6 exception types, severity ranking, status lifecycle (`OPEN` &rarr; `INVESTIGATING` &rarr; `RESOLVED`), resolution notes | Slide 8 |
 | **Operational Dashboard** | Total shipments, in-transit count, delivery count, delayed count, open exceptions, delay rate KPI, Chart.js graphs | Slide 10 |
 | **REST API & Postman** | Full RESTful endpoints with Laravel Sanctum token auth, interactive API explorer at `/api-docs`, Postman JSON collection | Slide 12, 13 |
+| **Printable Waybill** | Official AWB / Bill of Lading print sheet (`/shipments/{id}/print`) with barcode, verified stamp & print-to-PDF | Bonus Enterprise |
+| **Audio Notification** | Native Web Audio API dual-tone chime (D5 &rarr; A5) triggered on payment settlement and dispatch alerts | Bonus UX |
+| **CSV Data Export** | Enterprise tabular data export (`/shipments/export/csv`) with role-based access filtering | Bonus Reporting |
 
 ---
 
@@ -74,6 +81,16 @@ The database is pre-seeded with ready-to-test scenarios matching the evaluation 
   *Carrier: Mediterranean Shipping Co | Route: Port of Singapore (SGSIN) &rarr; Port Botany, Sydney (AUBOT). Status: DELIVERED.*
 - **Scenario D (Jalur Udara ✈️ - Booked)**: `CT-202611-D1099`  
   *Carrier: Emirates SkyCargo | Route: Juanda Int Airport, Surabaya (SUB) &rarr; Dubai Int Airport (DXB). Status: BOOKED awaiting pickup.*
+
+### 5-Minute Live Presentation & UAS Demo Guide
+Untuk demonstrasi sidang / ujian di hadapan dosen penguji:
+1. **Langkah 1 (Customer Order & Payment)**: Buka portal Pelanggan di `/login/customer` (klik tombol demo *customer@cargotrace.test*). Klik **Pesan Pengiriman Baru**, pilih Jalur Udara ✈️, masukkan berat kargo, lalu simpan. Tekan tombol **Bayar Sekarang**, pilih QRIS/VA, dan konfirmasi. Suara lonceng *dual-tone chime* berbunyi dan pesanan terhubung langsung ke Operator.
+2. **Langkah 2 (Operator Dispatch & Checkpoint)**: Buka portal Operator di `/login/operator`. Buka pesanan lunas, ubah status ke `IN_TRANSIT`, dan tambahkan *checkpoint* koordinat baru. Perhatikan animasi pergerakan pesawat/kapal pada peta.
+3. **Langkah 3 (Simulasi Cuaca Open-Meteo)**: Pada panel cuaca di bawah peta, klik tombol **Badai Buruk**. Sistem otomatis mengevaluasi ambang batas meteorologis dan mengaktifkan banner **Ditunda Sementara (WEATHER_HOLD)** demi keselamatan armada.
+4. **Langkah 4 (Cetak Dokumen Resmi)**: Klik tombol **Cetak Surat Jalan / Resi Resmi**. Tunjukkan lembar dokumen resmi *Air Waybill* / *Bill of Lading* lengkap dengan *barcode*, cap meterai lunas, rincian manifes, dan tanda tangan legal siap cetak / PDF.
+5. **Langkah 5 (Lacak Resi Publik & Globe 3D)**: Logout dan buka halaman **Lacak Resi Publik** di `/track`. Masukkan nomor resi (atau klik tombol contoh resi). Tunjukkan visualisasi bola dunia 3D WebGL yang dapat diputar bebas $360^\circ$ dan peta satelit taktis 2D.
+6. **Langkah 6 (Admin Audit Trail & REST API)**: Login ke portal Admin di `/login/admin`. Tunjukkan menu **Jejak Audit** (seluruh riwayat forensik terekam otomatis) dan menu **REST API & Postman** untuk menguji coba *live endpoint* langsung dari browser.
+7. **Langkah 7 (Bilingual Switcher & Ekspor CSV)**: Tunjukkan tombol switch bahasa **ID / EN** di sidebar (100% dwibahasa sinkron) dan klik tombol **Ekspor CSV** di direktori pengiriman.
 
 ---
 
@@ -198,8 +215,10 @@ php artisan test
   ✓ login portal enforces matching role
   ✓ customer can pay for shipment and connects to operator notification
   ✓ customer cannot pay for another customers shipment
+  ✓ customer and operator can view printable waybill
+  ✓ operator and customer can export shipments csv
 
-  Tests:    35 passed (139 assertions)
+  Tests:    37 passed (147 assertions)
   Duration: 5.57s
 ```
 

@@ -59,6 +59,7 @@ Route::middleware('auth')->group(function () {
 
     // Shipments Lifecycle & Management
     Route::get('/shipments', [ShipmentController::class, 'index'])->name('shipments.index');
+    Route::get('/shipments/export/csv', [ShipmentController::class, 'exportCsv'])->name('shipments.export.csv');
     Route::get('/shipments/create', [ShipmentController::class, 'create'])->name('shipments.create');
     Route::post('/shipments', [ShipmentController::class, 'store'])->name('shipments.store');
     Route::get('/shipments/{id}', [ShipmentController::class, 'show'])->name('shipments.show');

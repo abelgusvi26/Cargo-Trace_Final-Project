@@ -540,4 +540,5 @@ return [
     'print_tip_pdf' => 'Tips: Pilih tujuan "Save as PDF" pada dialog cetak browser untuk menyimpan file PDF digital.',
     'audio_chime_test' => 'Tes Audio Beep Notifikasi',
     'audio_chime_played' => 'Suara notifikasi audio dibunyikan!',
+    'btn_export_csv' => 'Ekspor Laporan (CSV)',
 ];

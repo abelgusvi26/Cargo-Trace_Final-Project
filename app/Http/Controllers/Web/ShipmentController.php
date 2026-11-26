@@ -14,6 +14,7 @@ use App\Services\WeatherGeocodingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ShipmentController extends Controller
 {
@@ -50,6 +51,58 @@ class ShipmentController extends Controller
         $locations = Location::orderBy('name')->get();
 
         return view('shipments.index', compact('shipments', 'carriers', 'locations'));
+    }
+
+    /**
+     * Export shipments report to CSV.
+     */
+    public function exportCsv(Request $request): StreamedResponse
+    {
+        $user = $request->user();
+        $shipments = Shipment::query()
+            ->accessibleBy($user)
+            ->with(['customer', 'carrier', 'origin', 'destination'])
+            ->latest('created_at')
+            ->get();
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="cargotrace_shipments_' . date('Ymd_His') . '.csv"',
+            'Pragma' => 'no-cache',
+            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+            'Expires' => '0',
+        ];
+
+        return response()->stream(function () use ($shipments) {
+            $handle = fopen('php://output', 'w');
+            // UTF-8 BOM for proper Excel rendering
+            fprintf($handle, chr(0xEF).chr(0xBB).chr(0xBF));
+
+            fputcsv($handle, [
+                'No Resi', 'Mode Jalur', 'Status', 'Customer', 'Carrier',
+                'Hub Asal', 'Hub Tujuan', 'Total Bobot (kg)', 'Total Ongkir (IDR)',
+                'Status Pembayaran', 'Metode Bayar', 'Status Cuaca', 'Tanggal Dibuat'
+            ]);
+
+            foreach ($shipments as $s) {
+                fputcsv($handle, [
+                    $s->shipment_number,
+                    $s->transport_mode,
+                    $s->current_status,
+                    $s->customer->name ?? '-',
+                    $s->carrier->name ?? '-',
+                    $s->origin->name ?? '-',
+                    $s->destination->name ?? '-',
+                    $s->weight,
+                    $s->total_cost,
+                    $s->payment_status,
+                    $s->payment_method ?? '-',
+                    $s->weather_safety_status,
+                    $s->created_at->format('Y-m-d H:i:s'),
+                ]);
+            }
+            fclose($handle);
+        }, 200, $headers);
     }
 
     public function create(Request $request): View
