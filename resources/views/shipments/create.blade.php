@@ -24,15 +24,15 @@
 
             <!-- Pilihan Mode Jalur Pengiriman (Laut vs Udara Saja) -->
             <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Pilih Jalur Pengiriman <span class="text-rose-500">*</span></label>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-2">{{ __('app.select_transport_mode') }} <span class="text-rose-500">*</span></label>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <label class="cursor-pointer">
                         <input type="radio" name="transport_mode" id="radioModeSea" value="SEA" onchange="syncTransportMode('SEA')" class="peer sr-only" {{ old('transport_mode', 'SEA') === 'SEA' ? 'checked' : '' }}>
                         <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 peer-checked:border-blue-600 peer-checked:bg-blue-50/70 peer-checked:ring-1 peer-checked:ring-blue-500 transition flex items-center gap-3">
                             <span class="text-3xl">🚢</span>
                             <div>
-                                <div class="text-xs font-bold text-slate-900">JALUR LAUT (Sea Freight)</div>
-                                <div class="text-[11px] text-slate-500">Kapal kargo peti kemas &amp; pelabuhan laut internasional</div>
+                                <div class="text-xs font-bold text-slate-900">{{ __('app.sea_freight_title') }}</div>
+                                <div class="text-[11px] text-slate-500">{{ __('app.sea_freight_desc') }}</div>
                             </div>
                         </div>
                     </label>
@@ -42,8 +42,8 @@
                         <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 peer-checked:border-blue-600 peer-checked:bg-blue-50/70 peer-checked:ring-1 peer-checked:ring-blue-500 transition flex items-center gap-3">
                             <span class="text-3xl">✈️</span>
                             <div>
-                                <div class="text-xs font-bold text-slate-900">JALUR UDARA (Air Freight)</div>
-                                <div class="text-[11px] text-slate-500">Pesawat kargo ekspres &amp; bandara internasional</div>
+                                <div class="text-xs font-bold text-slate-900">{{ __('app.air_freight_title') }}</div>
+                                <div class="text-[11px] text-slate-500">{{ __('app.air_freight_desc') }}</div>
                             </div>
                         </div>
                     </label>
@@ -53,7 +53,7 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">{{ __('app.lbl_custom_number') }}</label>
-                    <input type="text" name="shipment_number" value="{{ old('shipment_number') }}" placeholder="Otomatis dibuat jika kosong"
+                    <input type="text" name="shipment_number" value="{{ old('shipment_number') }}" placeholder="{{ __('app.auto_generated_placeholder') }}"
                         class="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-blue-500 font-mono">
                 </div>
 
@@ -67,7 +67,7 @@
                     <input type="hidden" name="customer_id" value="{{ auth()->user()->id }}">
                     @else
                     <select name="customer_id" required class="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500">
-                        <option value="">-- Pilih Akun Customer --</option>
+                        <option value="">{{ __('app.select_customer_option') }}</option>
                         @foreach($customers as $c)
                         <option value="{{ $c->id }}" {{ old('customer_id') == $c->id ? 'selected' : '' }}>
                             {{ $c->name }} ({{ $c->company ?? $c->email }})
@@ -80,10 +80,10 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">{{ __('app.lbl_carrier') }} <span class="text-rose-500">*</span></label>
                     <select name="carrier_id" id="carrierSelect" onchange="onCarrierSelected(this)" required class="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500">
-                        <option value="">-- Pilih Operator Maskapai / Pelayaran --</option>
+                        <option value="">{{ __('app.select_carrier_option') }}</option>
                         @foreach($carriers as $car)
                         <option value="{{ $car->id }}" data-mode="{{ $car->transport_mode ?? 'SEA' }}" {{ old('carrier_id') == $car->id ? 'selected' : '' }}>
-                            {{ ($car->transport_mode ?? '') === 'AIR' ? '✈️ [Udara]' : '🚢 [Laut]' }} {{ $car->name }} ({{ $car->code }})
+                            {{ ($car->transport_mode ?? '') === 'AIR' ? '✈️ [' . __('app.air_tag') . ']' : '🚢 [' . __('app.sea_tag') . ']' }} {{ $car->name }} ({{ $car->code }})
                         </option>
                         @endforeach
                     </select>
@@ -102,10 +102,10 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">{{ __('app.lbl_origin') }} <span class="text-rose-500">*</span></label>
                     <select name="origin_id" id="originSelect" required class="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500">
-                        <option value="">-- Pilih Titik Keberangkatan (Pelabuhan / Bandara) --</option>
+                        <option value="">{{ __('app.select_origin_point') }}</option>
                         @foreach($locations as $loc)
                         <option value="{{ $loc->id }}" data-type="{{ $loc->type }}" {{ old('origin_id') == $loc->id ? 'selected' : '' }}>
-                            {{ $loc->type === 'airport' ? '✈️ [Bandara]' : '🚢 [Pelabuhan]' }} {{ $loc->name }} ({{ $loc->city }}, {{ $loc->country }})
+                            {{ $loc->type === 'airport' ? '✈️ [' . __('app.airports', ['count' => '']) . ']' : '🚢 [' . __('app.maritime_ports', ['count' => '']) . ']' }} {{ $loc->name }} ({{ $loc->city }}, {{ $loc->country }})
                         </option>
                         @endforeach
                     </select>
@@ -114,10 +114,10 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">{{ __('app.lbl_destination') }} <span class="text-rose-500">*</span></label>
                     <select name="destination_id" id="destinationSelect" required class="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500">
-                        <option value="">-- Pilih Titik Kedatangan (Pelabuhan / Bandara) --</option>
+                        <option value="">{{ __('app.select_dest_point') }}</option>
                         @foreach($locations as $loc)
                         <option value="{{ $loc->id }}" data-type="{{ $loc->type }}" {{ old('destination_id') == $loc->id ? 'selected' : '' }}>
-                            {{ $loc->type === 'airport' ? '✈️ [Bandara]' : '🚢 [Pelabuhan]' }} {{ $loc->name }} ({{ $loc->city }}, {{ $loc->country }})
+                            {{ $loc->type === 'airport' ? '✈️ [' . __('app.airports', ['count' => '']) . ']' : '🚢 [' . __('app.maritime_ports', ['count' => '']) . ']' }} {{ $loc->name }} ({{ $loc->city }}, {{ $loc->country }})
                         </option>
                         @endforeach
                     </select>
@@ -138,7 +138,7 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Volume (m³)</label>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">{{ __('app.lbl_volume') }}</label>
                     <input type="number" step="0.01" name="volume" value="{{ old('volume') }}" placeholder="45.50"
                         class="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-blue-500 font-mono">
                 </div>
@@ -147,14 +147,14 @@
             <!-- Live Estimated Billing Preview Box -->
             <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                 <div>
-                    <div class="text-slate-500 text-xs font-medium">Perkiraan Biaya Pengiriman (Ongkir)</div>
+                    <div class="text-slate-500 text-xs font-medium">{{ __('app.est_shipping_cost') }}</div>
                     <div class="text-[11px] text-slate-600 mt-0.5">
-                        Tarif: <span id="rateRuleText" class="font-semibold text-blue-600">Rp 25.000 / kg (Jalur Laut)</span>
+                        {{ __('app.rate_label') }} <span id="rateRuleText" class="font-semibold text-blue-600">{{ __('app.rate_sea') }}</span>
                     </div>
                 </div>
                 <div class="text-left sm:text-right">
                     <div class="text-lg font-bold text-slate-900 font-mono" id="estCostText">Rp 0</div>
-                    <div class="text-[11px] text-slate-500">Dapat dibayar langsung setelah pemesanan</div>
+                    <div class="text-[11px] text-slate-500">{{ __('app.payable_after_order') }}</div>
                 </div>
             </div>
         </div>
@@ -346,11 +346,11 @@
         const isAir = document.getElementById('radioModeAir')?.checked;
 
         if (isAir) {
-            if (rateText) rateText.innerText = 'Rp 85.000 / kg (Jalur Udara - Min Rp 150.000)';
+            if (rateText) rateText.innerText = @json(__('app.rate_air'));
             const cost = weight > 0 ? Math.max(150000, Math.round(weight * 85000)) : 0;
             costText.innerText = 'Rp ' + cost.toLocaleString('id-ID');
         } else {
-            if (rateText) rateText.innerText = 'Rp 25.000 / kg (Jalur Laut - Min Rp 50.000)';
+            if (rateText) rateText.innerText = @json(__('app.rate_sea'));
             const cost = weight > 0 ? Math.max(50000, Math.round(weight * 25000)) : 0;
             costText.innerText = 'Rp ' + cost.toLocaleString('id-ID');
         }

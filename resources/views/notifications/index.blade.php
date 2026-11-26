@@ -5,7 +5,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-3 border-b border-slate-200">
         <div>
             <h1 class="text-2xl font-bold text-slate-900 tracking-tight">{{ __('app.notifications_title') }}</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Pemberitahuan operasional, peringatan keterlambatan, dan pembaruan rute pengiriman.</p>
+            <p class="text-xs text-slate-500 mt-0.5">{{ __('app.notifications_subtitle') }}</p>
         </div>
         <form method="POST" action="{{ route('notifications.read-all') }}">
             @csrf
@@ -38,17 +38,17 @@
                 <form method="POST" action="{{ route('notifications.read', $notif->id) }}">
                     @csrf
                     <button type="submit" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold text-xs border border-blue-200 transition">
-                        Buka &amp; Tandai Dibaca &rarr;
+                        {!! __('app.btn_open_mark_read') !!}
                     </button>
                 </form>
                 @elseif($notif->link)
-                <a href="{{ $notif->link }}" class="text-xs text-blue-600 hover:text-blue-700 font-semibold transition">Lihat &rarr;</a>
+                <a href="{{ $notif->link }}" class="text-xs text-blue-600 hover:text-blue-700 font-semibold transition">{!! __('app.btn_view') !!}</a>
                 @endif
             </div>
         </div>
         @empty
         <div class="p-8 text-center text-xs text-slate-500">
-            Tidak ada notifikasi dalam kotak masuk Anda.
+            {{ __('app.no_notifications') }}
         </div>
         @endforelse
     </div>

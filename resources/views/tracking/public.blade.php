@@ -21,7 +21,7 @@
                 <div class="pl-3 text-slate-400">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                 </div>
-                <input type="text" name="number" value="{{ $number }}" required placeholder="Masukkan nomor resi (contoh: CT-202611-A8912)"
+                <input type="text" name="number" value="{{ $number }}" required placeholder="{{ __('app.tracking_input_placeholder') }}"
                     class="w-full px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900 placeholder-slate-400 bg-transparent focus:outline-none uppercase font-mono">
                 <button type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-lg transition shadow-sm">
                     {{ __('app.public_search_btn') }}
@@ -64,17 +64,17 @@
                             <span>{{ $shipment->getTransportIcon() }}</span>
                             <span>{{ $shipment->getTransportModeLabel() }}</span>
                         </span>
-                        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">• Resi Publik</span>
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">• {{ __('app.public_receipt_label') }}</span>
                     </div>
                     <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 font-mono">{{ $shipment->shipment_number }}</h2>
-                    <p class="text-xs text-slate-500">Operator: <strong class="text-slate-700">{{ $shipment->carrier->name ?? 'Carrier' }}</strong> ({{ $shipment->carrier->code ?? '' }})</p>
+                    <p class="text-xs text-slate-500">{{ __('app.col_carrier') }}: <strong class="text-slate-700">{{ $shipment->carrier->name ?? 'Carrier' }}</strong> ({{ $shipment->carrier->code ?? '' }})</p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
                     <!-- Status Perjalanan Cuaca -->
                     <span class="px-2.5 py-1 rounded text-xs font-medium flex items-center gap-1.5 {{ $shipment->isWeatherHold() ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200' }}">
                         <span class="w-2 h-2 rounded-full {{ $shipment->isWeatherHold() ? 'bg-amber-500' : 'bg-emerald-500' }}"></span>
-                        <span>{{ $shipment->isWeatherHold() ? 'Ditunda (Cuaca Buruk)' : 'Berjalan Normal' }}</span>
+                        <span>{{ $shipment->isWeatherHold() ? __('app.weather_delayed_tag') : __('app.weather_normal_tag') }}</span>
                     </span>
 
                     <span class="px-2.5 py-1 rounded text-xs font-semibold uppercase tracking-wide
@@ -88,7 +88,7 @@
 
                     @if($shipment->delay_status === 'DELAYED')
                     <span class="px-2.5 py-1 rounded text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
-                        Terlambat (+{{ round($shipment->delay_duration_minutes / 60, 1) }} jam)
+                        {{ __('app.delayed') }} (+{{ round($shipment->delay_duration_minutes / 60, 1) }} {{ __('app.hours_abbr') }})
                     </span>
                     @else
                     <span class="px-2.5 py-1 rounded text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -104,7 +104,7 @@
                     <div class="text-[10px] text-slate-500 uppercase font-bold">{{ __('app.origin_hub') }}</div>
                     <div class="font-bold text-slate-900 text-sm mt-0.5">{{ $shipment->origin->name ?? '-' }}</div>
                     <div class="text-slate-500 text-[11px]">{{ $shipment->origin->city }}, {{ $shipment->origin->country }}</div>
-                    <div class="text-[10px] font-mono text-slate-500 mt-1">Berangkat: {{ $shipment->expected_departure->format('d M Y') }}</div>
+                    <div class="text-[10px] font-mono text-slate-500 mt-1">{{ __('app.departure_label') }} {{ $shipment->expected_departure->format('d M Y') }}</div>
                 </div>
 
                 <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
@@ -135,7 +135,7 @@
                     <span class="w-2 h-2 rounded-full bg-blue-500"></span>
                     <span class="text-xs font-semibold uppercase tracking-wider text-slate-800" id="pubMapTitle">{{ __('app.globe_title') }}</span>
                     <span class="text-[10px] px-2 py-0.5 rounded font-semibold {{ $shipment->isAir() ? 'bg-sky-50 text-sky-700 border border-sky-200' : 'bg-cyan-50 text-cyan-700 border border-cyan-200' }}">
-                        {{ $shipment->isAir() ? 'Jalur Udara' : 'Jalur Laut' }}
+                        {{ $shipment->isAir() ? __('app.transport_mode_air') : __('app.transport_mode_sea') }}
                     </span>
                 </div>
                 <div class="flex items-center gap-1.5">
@@ -152,7 +152,7 @@
             <div id="pubGlobeContainer" class="globe-container relative">
                 <div id="pubGlobeViz" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
                 <div class="absolute bottom-3 left-3 bg-white/90 backdrop-blur-xs px-3 py-1.5 rounded-lg border border-slate-200 text-[10px] text-slate-600 pointer-events-none shadow-xs">
-                    {{ __('app.globe_rotate_hint') }} • Animasi rute {{ $shipment->isAir() ? 'pesawat kargo' : 'kapal kontainer' }}
+                    {{ __('app.globe_rotate_hint') }} • {{ __('app.route_anim_prefix') }} {{ $shipment->isAir() ? __('app.plane_flying') : __('app.ship_sailing') }}
                 </div>
             </div>
 
@@ -161,15 +161,15 @@
                 <!-- 2D Layer Switcher Bar -->
                 <div class="px-4 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div class="flex items-center gap-2">
-                        <span class="text-slate-500 font-medium text-xs">Peta:</span>
+                        <span class="text-slate-500 font-medium text-xs">{{ __('app.map_view_label') }}</span>
                         <button type="button" onclick="setPubLeafletLayer('satellite')" id="btnPubSat" class="px-2.5 py-1 rounded bg-blue-600 text-white font-medium text-xs shadow-xs">
-                            Satelit
+                            {{ __('app.layer_sat_btn') }}
                         </button>
                         <button type="button" onclick="setPubLeafletLayer('osm')" id="btnPubOsm" class="px-2.5 py-1 rounded bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 font-medium text-xs shadow-xs">
-                            Wilayah & Desa
+                            {{ __('app.layer_osm_btn') }}
                         </button>
                         <button type="button" onclick="setPubLeafletLayer('streets')" id="btnPubStr" class="px-2.5 py-1 rounded bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 font-medium text-xs shadow-xs">
-                            Jalan Global
+                            {{ __('app.layer_streets_btn') }}
                         </button>
                     </div>
                 </div>
@@ -182,9 +182,9 @@
         <div class="p-5 rounded-xl bg-white border border-slate-200 text-xs space-y-3 shadow-sm">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
-                    <span class="text-[11px] uppercase font-semibold text-slate-400">Informasi Cuaca • Open-Meteo</span>
+                    <span class="text-[11px] uppercase font-semibold text-slate-400">{{ __('app.weather_open_meteo') }}</span>
                     <div class="text-base font-bold text-slate-900 mt-0.5">{{ $shipment->currentLocation->name ?? $shipment->origin->name }}</div>
-                    <div class="text-slate-500 text-xs">{{ $weatherData['condition'] }} • Angin: {{ $weatherData['windspeed_kmh'] }} km/jam</div>
+                    <div class="text-slate-500 text-xs">{{ $weatherData['condition'] }} • {{ __('app.wind_label') }}: {{ $weatherData['windspeed_kmh'] }} km/{{ __('app.hours_abbr') }}</div>
                 </div>
                 <div class="text-2xl font-bold text-slate-900">
                     {{ $weatherData['temperature_c'] }} &deg;C
@@ -195,10 +195,10 @@
             <div class="p-3.5 rounded-lg border {{ $shipment->isWeatherHold() ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800' }}">
                 <div class="flex items-center gap-2 font-semibold text-xs">
                     <span class="w-2 h-2 rounded-full {{ $shipment->isWeatherHold() ? 'bg-amber-500' : 'bg-emerald-500' }}"></span>
-                    <span>{{ $shipment->isWeatherHold() ? 'Perjalanan Ditunda Sementara (Peringatan Cuaca Buruk)' : 'Kondisi Cuaca Aman — Perjalanan Dilanjutkan' }}</span>
+                    <span>{{ $shipment->isWeatherHold() ? __('app.weather_hold_banner') : __('app.weather_safe_banner') }}</span>
                 </div>
                 <p class="text-xs mt-1 text-slate-600 leading-relaxed">
-                    {{ $shipment->weather_note ?? ($shipment->isWeatherHold() ? 'Peringatan cuaca buruk: perjalanan di-pending sementara demi keselamatan kargo.' : 'Kondisi cuaca mendukung perjalanan sesuai rute terjadwal.') }}
+                    {{ $shipment->weather_note ?? ($shipment->isWeatherHold() ? __('app.weather_hold_note_default') : __('app.weather_note_default')) }}
                 </p>
             </div>
         </div>

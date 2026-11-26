@@ -10,7 +10,7 @@
         @if(auth()->user()->isAdmin())
         <button type="button" onclick="document.getElementById('addCarrierModal').classList.toggle('hidden')"
             class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold shadow-sm transition self-start sm:self-auto">
-            + Tambah Operator Baru
+            {{ __('app.btn_add_carrier') }}
         </button>
         @endif
     </div>
@@ -18,26 +18,26 @@
     <!-- Add Carrier Form (Admin) -->
     @if(auth()->user()->isAdmin())
     <div id="addCarrierModal" class="hidden bg-white p-6 rounded-xl border border-slate-200 shadow-lg space-y-4">
-        <h2 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Daftarkan Operator Armada Baru</h2>
+        <h2 class="text-xs font-bold text-slate-800 uppercase tracking-wider">{{ __('app.add_carrier_modal_title') }}</h2>
         <form method="POST" action="{{ route('carriers.store') }}" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs">
             @csrf
             <div>
-                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Nama Operator <span class="text-rose-500">*</span></label>
+                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">{{ __('app.carrier_name') }} <span class="text-rose-500">*</span></label>
                 <input type="text" name="name" required placeholder="Contoh: Hapag-Lloyd" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500">
             </div>
 
             <div>
-                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Kode Operator <span class="text-rose-500">*</span></label>
+                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">{{ __('app.carrier_code') }} <span class="text-rose-500">*</span></label>
                 <input type="text" name="code" required placeholder="Contoh: HLCU" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 uppercase font-mono focus:bg-white focus:ring-2 focus:ring-blue-500">
             </div>
 
             <div>
-                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Email Kontak</label>
+                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">{{ __('app.contact_email') }}</label>
                 <input type="email" name="contact_email" placeholder="kontak@carrier.com" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500">
             </div>
 
             <div>
-                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">URL Website</label>
+                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">{{ __('app.official_website') }}</label>
                 <input type="url" name="website" placeholder="https://..." class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500">
             </div>
 
@@ -46,7 +46,7 @@
                     {{ __('app.btn_cancel') }}
                 </button>
                 <button type="submit" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs shadow-sm transition">
-                    Simpan Operator
+                    {{ __('app.btn_save_carrier') }}
                 </button>
             </div>
         </form>
@@ -59,12 +59,12 @@
             <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50 text-slate-500 uppercase font-semibold border-b border-slate-200">
                     <tr>
-                        <th class="px-5 py-3.5">Nama Operator</th>
-                        <th class="px-4 py-3.5">Kode</th>
-                        <th class="px-4 py-3.5">Email Kontak</th>
-                        <th class="px-4 py-3.5">Website Resmi</th>
-                        <th class="px-4 py-3.5">Pengiriman Aktif</th>
-                        <th class="px-4 py-3.5">Status</th>
+                        <th class="px-5 py-3.5">{{ __('app.carrier_name') }}</th>
+                        <th class="px-4 py-3.5">{{ __('app.col_code') }}</th>
+                        <th class="px-4 py-3.5">{{ __('app.contact_email') }}</th>
+                        <th class="px-4 py-3.5">{{ __('app.official_website') }}</th>
+                        <th class="px-4 py-3.5">{{ __('app.active_shipments') }}</th>
+                        <th class="px-4 py-3.5">{{ __('app.col_status') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-slate-700">
@@ -83,13 +83,13 @@
                         <td class="px-4 py-4 font-bold text-slate-900 font-mono">{{ $car->shipments_count ?? 0 }}</td>
                         <td class="px-4 py-4">
                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase {{ $car->is_active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600 border border-slate-200' }}">
-                                {{ $car->is_active ? 'Aktif' : 'Nonaktif' }}
+                                {{ $car->is_active ? __('app.status_active') : __('app.status_inactive') }}
                             </span>
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="px-5 py-8 text-center text-slate-500">Belum ada operator terdaftar dalam sistem.</td>
+                        <td colspan="6" class="px-5 py-8 text-center text-slate-500">{{ __('app.no_carriers_registered') }}</td>
                     </tr>
                     @endforelse
                 </tbody>

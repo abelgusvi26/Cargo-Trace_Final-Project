@@ -13,10 +13,10 @@
                 'body_class' => 'theme-admin',
                 'bg_color' => 'background-color: #f8fafc;',
                 'border_color' => 'border-slate-200',
-                'badge_title' => 'Administrator',
-                'badge_desc' => 'Tata Kelola Sistem, Master Carrier & Hub, serta Audit Trail',
+                'badge_title' => __('app.role_admin_label'),
+                'badge_desc' => __('app.role_admin_badge_desc'),
                 'badge_pill' => 'bg-purple-100 text-purple-800 border border-purple-200',
-                'brand_tag' => 'ADMIN',
+                'brand_tag' => __('app.role_admin_tag'),
                 'brand_color' => 'text-purple-600',
                 'active_nav' => 'bg-purple-50 text-purple-900 border-l-4 border-purple-600 font-semibold',
                 'active_svg' => 'text-purple-600',
@@ -27,10 +27,10 @@
                 'body_class' => 'theme-operator',
                 'bg_color' => 'background-color: #f8fafc;',
                 'border_color' => 'border-slate-200',
-                'badge_title' => 'Operator Logistik',
-                'badge_desc' => 'Operasional Armada Laut & Udara, Checkpoint & Dispatch',
+                'badge_title' => __('app.role_operator_label'),
+                'badge_desc' => __('app.role_operator_badge_desc'),
                 'badge_pill' => 'bg-teal-100 text-teal-800 border border-teal-200',
-                'brand_tag' => 'OPERATOR',
+                'brand_tag' => __('app.role_operator_tag'),
                 'brand_color' => 'text-teal-600',
                 'active_nav' => 'bg-teal-50 text-teal-900 border-l-4 border-teal-600 font-semibold',
                 'active_svg' => 'text-teal-600',
@@ -41,10 +41,10 @@
                 'body_class' => 'theme-customer',
                 'bg_color' => 'background-color: #f8fafc;',
                 'border_color' => 'border-slate-200',
-                'badge_title' => 'Pelanggan',
-                'badge_desc' => 'Pemesanan Kargo Laut & Udara, Tagihan Online, & Pelacakan Resi',
+                'badge_title' => __('app.role_customer_label'),
+                'badge_desc' => __('app.role_customer_badge_desc'),
                 'badge_pill' => 'bg-blue-100 text-blue-800 border border-blue-200',
-                'brand_tag' => 'PELANGGAN',
+                'brand_tag' => __('app.role_customer_tag'),
                 'brand_color' => 'text-blue-600',
                 'active_nav' => 'bg-blue-50 text-blue-900 border-l-4 border-blue-600 font-semibold',
                 'active_svg' => 'text-blue-600',
@@ -55,10 +55,10 @@
                 'body_class' => 'theme-guest',
                 'bg_color' => 'background-color: #f8fafc;',
                 'border_color' => 'border-slate-200',
-                'badge_title' => 'Pelacakan Publik',
-                'badge_desc' => 'Pelacakan Konsinyasi Kargo Maritim & Udara',
+                'badge_title' => __('app.role_guest_label'),
+                'badge_desc' => __('app.role_guest_badge_desc'),
                 'badge_pill' => 'bg-slate-100 text-slate-700 border border-slate-200',
-                'brand_tag' => 'PUBLIK',
+                'brand_tag' => __('app.role_guest_tag'),
                 'brand_color' => 'text-slate-600',
                 'active_nav' => 'bg-blue-50 text-blue-900 border-l-4 border-blue-600 font-semibold',
                 'active_svg' => 'text-blue-600',
@@ -272,7 +272,7 @@
                     </span>
                     <div>
                         <span class="text-slate-900 text-base font-bold tracking-tight">CargoTrace</span>
-                        <div class="text-[10px] text-slate-500 font-medium">Portal {{ $roleTheme['badge_title'] }}</div>
+                        <div class="text-[10px] text-slate-500 font-medium">{{ __('app.portal_brand_prefix') }} {{ $roleTheme['badge_title'] }}</div>
                     </div>
                 </a>
 
@@ -287,7 +287,7 @@
                 @auth
                 <a href="{{ route('shipments.create') }}" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg {{ $roleTheme['primary_btn'] }} font-semibold text-xs transition">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                    <span>{{ auth()->user()->isCustomer() ? 'Pesan Pengiriman Baru' : 'Buat Pengiriman' }}</span>
+                    <span>{{ auth()->user()->isCustomer() ? __('app.btn_order_shipment_new') : __('app.btn_create_shipment_plus') }}</span>
                 </a>
                 @else
                 <a href="{{ route('login') }}" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-blue-600 text-white font-semibold text-xs transition">
@@ -302,7 +302,7 @@
                 <!-- 1. Navigasi Utama -->
                 <div class="space-y-1">
                     <div class="px-2 pb-1 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                        Menu Utama
+                        {{ __('app.section_main_menu') }}
                     </div>
 
                     @auth
@@ -333,7 +333,7 @@
                 @if(auth()->user()->isAdmin())
                 <div class="space-y-1">
                     <div class="px-2 pb-1 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                        Sistem
+                        {{ __('app.section_system') }}
                     </div>
 
                     <!-- Carriers -->
@@ -360,7 +360,7 @@
                 <!-- 3. Integrasi & Layanan Publik -->
                 <div class="space-y-1">
                     <div class="px-2 pb-1 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                        Layanan
+                        {{ __('app.section_services') }}
                     </div>
 
                     <!-- Public Tracking -->
@@ -372,7 +372,7 @@
                     <!-- REST API Explorer & Docs -->
                     <a href="{{ route('api.docs') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition {{ request()->routeIs('api.docs') ? 'bg-slate-100 text-slate-900 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
                         <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
-                        <span>REST API &amp; Postman</span>
+                        <span>{{ __('app.nav_api_docs') }}</span>
                     </a>
                 </div>
 
@@ -402,7 +402,7 @@
                     @php
                         $unreadCount = auth()->user()->unreadNotifications()->count();
                     @endphp
-                    <a href="{{ route('notifications.index') }}" class="relative p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition" title="Notifikasi">
+                    <a href="{{ route('notifications.index') }}" class="relative p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition" title="{{ __('app.nav_notifications') }}">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
                         @if($unreadCount > 0)
                         <span class="absolute top-0 right-0 inline-flex items-center justify-center px-1.5 py-0.5 text-[9px] font-bold text-white bg-red-600 rounded-full">
@@ -462,10 +462,10 @@
                         <span class="text-slate-500 hidden sm:inline text-xs truncate">{{ $roleTheme['badge_desc'] }}</span>
                     </div>
                     <div class="flex items-center gap-3 flex-shrink-0">
-                        <span class="text-xs text-slate-600 hidden md:inline">Pengguna: <strong class="text-slate-900">{{ auth()->user()->name }}</strong></span>
+                        <span class="text-xs text-slate-600 hidden md:inline">{{ __('app.user_prefix') }} <strong class="text-slate-900">{{ auth()->user()->name }}</strong></span>
                         <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('topRoleLogoutForm').submit();"
                            class="px-2.5 py-1 rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-medium transition">
-                            Keluar
+                            {{ __('app.nav_logout') }}
                         </a>
                         <form id="topRoleLogoutForm" action="{{ route('logout') }}" method="POST" class="hidden">@csrf</form>
                     </div>
@@ -491,7 +491,7 @@
                 <div class="mb-4 p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800">
                     <div class="flex items-center gap-2 font-semibold text-xs mb-1">
                         <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        Mohon periksa isian formulir:
+                        {{ __('app.check_form_errors') }}
                     </div>
                     <ul class="list-disc list-inside text-xs space-y-0.5">
                         @foreach($errors->all() as $error)
@@ -508,7 +508,7 @@
             <footer class="border-t border-slate-200 bg-white py-4 text-xs text-slate-500 mt-auto">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
                     <div class="flex items-center gap-2">
-                        <span><strong>CargoTrace</strong> — Platform Pelacakan Kargo Laut &amp; Udara</span>
+                        <span><strong>CargoTrace</strong> — {{ __('app.brand_tagline') }}</span>
                     </div>
                     <div class="flex items-center gap-3 text-xs text-slate-400 flex-wrap">
                         <a href="{{ route('api.docs') }}" class="hover:text-white transition">
@@ -519,7 +519,7 @@
                             Postman (.json)
                         </a>
                         <span>•</span>
-                        <span>Toleransi Keterlambatan: {{ config('cargotrace.delay_threshold_hours') }} Jam</span>
+                        <span>{{ __('app.footer_delay_tolerance') }}: {{ config('cargotrace.delay_threshold_hours') }} {{ __('app.unit_hours') }}</span>
                     </div>
                 </div>
             </footer>

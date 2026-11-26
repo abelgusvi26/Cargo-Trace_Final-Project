@@ -12,7 +12,7 @@
         </div>
         <a href="{{ route('shipments.create') }}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-sm transition self-start sm:self-auto">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-            <span>{{ auth()->user()->isCustomer() ? 'Pesan Pengiriman Baru' : __('app.btn_create_shipment') }}</span>
+            <span>{{ auth()->user()->isCustomer() ? __('app.btn_order_shipment_new') : __('app.btn_create_shipment') }}</span>
         </a>
     </div>
 
@@ -22,18 +22,18 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5">
                 <!-- Search Keyword -->
                 <div class="lg:col-span-2">
-                    <label class="block text-xs font-medium text-slate-600 mb-1">Cari Resi / Jenis Kargo</label>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">{{ __('app.search_label_shipment') }}</label>
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="{{ __('app.search_cargo_placeholder') }}"
                         class="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-800 placeholder-slate-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
                 </div>
 
                 <!-- Transport Mode Filter -->
                 <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1">Jalur Pengiriman</label>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">{{ __('app.select_transport_mode') }}</label>
                     <select name="transport_mode" class="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-800 focus:border-blue-500">
-                        <option value="">Semua Jalur (Laut &amp; Udara)</option>
-                        <option value="SEA" {{ request('transport_mode') === 'SEA' ? 'selected' : '' }}>Jalur Laut</option>
-                        <option value="AIR" {{ request('transport_mode') === 'AIR' ? 'selected' : '' }}>Jalur Udara</option>
+                        <option value="">{{ __('app.all_transport_modes') }}</option>
+                        <option value="SEA" {{ request('transport_mode') === 'SEA' ? 'selected' : '' }}>{{ __('app.transport_mode_sea') }}</option>
+                        <option value="AIR" {{ request('transport_mode') === 'AIR' ? 'selected' : '' }}>{{ __('app.transport_mode_air') }}</option>
                     </select>
                 </div>
 
@@ -65,7 +65,7 @@
                 <div>
                     <label class="block text-xs font-medium text-slate-600 mb-1">{{ __('app.col_delay_risk') }}</label>
                     <select name="delay_status" class="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-800 focus:border-blue-500">
-                        <option value="">Semua Jadwal</option>
+                        <option value="">{{ __('app.all_schedules') }}</option>
                         <option value="ON_TIME" {{ request('delay_status') === 'ON_TIME' ? 'selected' : '' }}>{{ __('app.on_schedule') }}</option>
                         <option value="DELAYED" {{ request('delay_status') === 'DELAYED' ? 'selected' : '' }}>{{ __('app.delayed') }}</option>
                         <option value="EARLY" {{ request('delay_status') === 'EARLY' ? 'selected' : '' }}>{{ __('app.ahead_schedule') }}</option>
@@ -86,25 +86,25 @@
 
             <div class="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-slate-200 text-xs">
                 <div class="flex items-center gap-2">
-                    <span class="text-slate-500">Urutkan:</span>
+                    <span class="text-slate-500">{{ __('app.sort_by_label') }}:</span>
                     <select name="sort_by" class="px-2.5 py-1 rounded bg-white border border-slate-300 text-xs text-slate-800">
-                        <option value="created_at" {{ request('sort_by') === 'created_at' ? 'selected' : '' }}>Tanggal Dibuat</option>
-                        <option value="expected_departure" {{ request('sort_by') === 'expected_departure' ? 'selected' : '' }}>Jadwal Berangkat</option>
-                        <option value="expected_arrival" {{ request('sort_by') === 'expected_arrival' ? 'selected' : '' }}>Jadwal Tiba</option>
-                        <option value="shipment_number" {{ request('sort_by') === 'shipment_number' ? 'selected' : '' }}>Nomor Resi</option>
+                        <option value="created_at" {{ request('sort_by') === 'created_at' ? 'selected' : '' }}>{{ __('app.sort_created_at') }}</option>
+                        <option value="expected_departure" {{ request('sort_by') === 'expected_departure' ? 'selected' : '' }}>{{ __('app.sort_departure') }}</option>
+                        <option value="expected_arrival" {{ request('sort_by') === 'expected_arrival' ? 'selected' : '' }}>{{ __('app.sort_arrival') }}</option>
+                        <option value="shipment_number" {{ request('sort_by') === 'shipment_number' ? 'selected' : '' }}>{{ __('app.sort_shipment_no') }}</option>
                     </select>
                     <select name="sort_dir" class="px-2.5 py-1 rounded bg-white border border-slate-300 text-xs text-slate-800">
-                        <option value="desc" {{ request('sort_dir', 'desc') === 'desc' ? 'selected' : '' }}>Terbaru</option>
-                        <option value="asc" {{ request('sort_dir') === 'asc' ? 'selected' : '' }}>Terlama</option>
+                        <option value="desc" {{ request('sort_dir', 'desc') === 'desc' ? 'selected' : '' }}>{{ __('app.sort_newest') }}</option>
+                        <option value="asc" {{ request('sort_dir') === 'asc' ? 'selected' : '' }}>{{ __('app.sort_oldest') }}</option>
                     </select>
                 </div>
 
                 <div class="flex items-center gap-2">
                     <a href="{{ route('shipments.index') }}" class="px-3 py-1 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium transition">
-                        Reset
+                        {{ __('app.btn_reset') }}
                     </a>
                     <button type="submit" class="px-4 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs transition shadow-sm">
-                        Terapkan Filter
+                        {{ __('app.btn_apply_filter') }}
                     </button>
                 </div>
             </div>
@@ -123,7 +123,7 @@
                         <th class="px-3 py-3">{{ __('app.col_route') }}</th>
                         <th class="px-3 py-3">{{ __('app.col_schedule_eta') }}</th>
                         <th class="px-3 py-3">{{ __('app.col_status') }}</th>
-                        <th class="px-3 py-3">Pembayaran</th>
+                        <th class="px-3 py-3">{{ __('app.payment_status') }}</th>
                         <th class="px-3 py-3">{{ __('app.col_delay_risk') }}</th>
                         <th class="px-4 py-3 text-right">{{ __('app.col_actions') }}</th>
                     </tr>
@@ -139,11 +139,11 @@
                                 </a>
                                 <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold {{ $shipment->isAir() ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-teal-50 text-teal-700 border border-teal-200' }}">
                                     <span>{{ $shipment->getTransportIcon() }}</span>
-                                    <span>{{ $shipment->isAir() ? 'UDARA' : 'LAUT' }}</span>
+                                    <span>{{ $shipment->isAir() ? __('app.air_tag') : __('app.sea_tag') }}</span>
                                 </span>
                                 @if($shipment->isWeatherHold())
                                 <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-50 text-amber-800 border border-amber-200" title="{{ $shipment->weather_note }}">
-                                    <span>⚠️</span> Pending
+                                    <span>⚠️</span> {{ __('app.pending_tag') }}
                                 </span>
                                 @endif
                             </div>
@@ -220,7 +220,7 @@
                             <div class="space-y-1">
                                 <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600">
                                     <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                                    TERLAMBAT (+{{ round($shipment->delay_duration_minutes / 60, 1) }} jam)
+                                    {{ __('app.delayed') }} (+{{ round($shipment->delay_duration_minutes / 60, 1) }} {{ __('app.hours_abbr') }})
                                 </span>
                                 <div class="text-[9px] px-1.5 py-0.5 rounded font-bold uppercase inline-block
                                     {{ $shipment->delay_severity === 'HIGH' ? 'bg-rose-100 text-rose-800 border border-rose-200' : ($shipment->delay_severity === 'MEDIUM' ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-yellow-100 text-yellow-800 border border-yellow-200') }}">
@@ -257,7 +257,7 @@
                         <td colspan="9" class="px-5 py-12 text-center text-slate-400">
                             <div class="max-w-xs mx-auto space-y-2">
                                 <svg class="w-10 h-10 mx-auto text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                <p class="text-xs font-semibold text-slate-500">Tidak ada pengiriman yang sesuai kriteria.</p>
+                                <p class="text-xs font-semibold text-slate-500">{{ __('app.no_shipments_filtered') }}</p>
                                 <a href="{{ route('shipments.index') }}" class="text-xs text-blue-600 hover:underline">{{ __('app.btn_reset') }}</a>
                             </div>
                         </td>

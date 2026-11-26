@@ -1,4 +1,4 @@
-@extends('layouts.app', ['title' => 'Pengiriman ' . $shipment->shipment_number])
+@extends('layouts.app', ['title' => __('app.nav_shipments') . ' ' . $shipment->shipment_number])
 
 @section('content')
 <div class="space-y-6">
@@ -28,7 +28,7 @@
                 @if($shipment->delay_status === 'DELAYED')
                 <span class="px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                    {{ __('app.delayed') }} (+{{ round($shipment->delay_duration_minutes / 60, 1) }} jam • {{ $shipment->delay_severity }})
+                    {{ __('app.delayed') }} (+{{ round($shipment->delay_duration_minutes / 60, 1) }} {{ __('app.hours_abbr') }} • {{ $shipment->delay_severity }})
                 </span>
                 @elseif($shipment->delay_status === 'EARLY')
                 <span class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
@@ -50,7 +50,7 @@
             </a>
             @endif
             @if(auth()->user()->isAdmin())
-            <form method="POST" action="{{ route('shipments.destroy', $shipment->id) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data pengiriman ini?');">
+            <form method="POST" action="{{ route('shipments.destroy', $shipment->id) }}" onsubmit="return confirm('{{ __('app.confirm_delete_shipment') }}');">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 bg-rose-50 hover:bg-rose-100 text-xs font-semibold transition shadow-sm">
@@ -95,13 +95,13 @@
                 <!-- Transport Mode Badge -->
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold {{ $shipment->isAir() ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-teal-50 text-teal-700 border border-teal-200' }}">
                     <span>{{ $shipment->getTransportIcon() }}</span>
-                    <span>{{ $shipment->getTransportModeLabel() }}</span>
+                    <span>{{ $shipment->isAir() ? __('app.air_freight_title') : __('app.sea_freight_title') }}</span>
                 </span>
 
                 <!-- Vehicle Status Indicator -->
                 <span id="vehicleStatusPill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium {{ $shipment->isWeatherHold() ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200' }}">
                     <span class="w-2 h-2 rounded-full {{ $shipment->isWeatherHold() ? 'bg-amber-500' : 'bg-emerald-500' }}"></span>
-                    <span id="vehicleStatusText">{{ $shipment->isWeatherHold() ? 'Perjalanan Ditunda (Cuaca Buruk)' : ($shipment->isAir() ? 'Pesawat Sedang Mengudara' : 'Kapal Sedang Berlayar') }}</span>
+                    <span id="vehicleStatusText">{{ $shipment->isWeatherHold() ? __('app.weather_hold_banner') : ($shipment->isAir() ? __('app.plane_flying') : __('app.ship_sailing')) }}</span>
                 </span>
             </div>
 
@@ -130,7 +130,7 @@
             <div id="globeViz" class="w-full h-full cursor-grab active:cursor-grabbing flex items-center justify-center"></div>
             <!-- 3D Controls Overlay Hint -->
             <div class="absolute bottom-3 left-4 bg-slate-900/90 px-3 py-1.5 rounded border border-slate-700 text-xs text-slate-300 flex items-center gap-2 pointer-events-none">
-                <span>Putar globe 360&deg; bebas • Titik bergerak mensimulasikan {{ $shipment->isAir() ? 'penerbangan armada' : 'pelayaran kapal' }}</span>
+                <span>{{ __('app.globe_360_hint') }}</span>
             </div>
         </div>
 
@@ -139,26 +139,26 @@
             <!-- 2D Layer Switcher Bar -->
             <div class="px-5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-slate-600 font-semibold text-xs">Tampilan Peta:</span>
+                    <span class="text-slate-600 font-semibold text-xs">{{ __('app.map_view_label') }}</span>
                     <button type="button" onclick="setLeafletLayer('satellite')" id="btnLayerSat" class="px-2.5 py-1 rounded bg-blue-600 text-white font-medium transition text-xs shadow-sm">
-                        Satelit Asli + Label
+                        {{ __('app.layer_sat') }}
                     </button>
                     <button type="button" onclick="setLeafletLayer('osm')" id="btnLayerOsm" class="px-2.5 py-1 rounded bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 font-medium transition text-xs">
-                        Wilayah, Kecamatan &amp; Desa (OSM)
+                        {{ __('app.layer_osm') }}
                     </button>
                     <button type="button" onclick="setLeafletLayer('voyager')" id="btnLayerVoy" class="px-2.5 py-1 rounded bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 font-medium transition text-xs">
-                        Atlas Kartografi Dunia
+                        {{ __('app.layer_voy') }}
                     </button>
                     <button type="button" onclick="setLeafletLayer('streets')" id="btnLayerStr" class="px-2.5 py-1 rounded bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 font-medium transition text-xs">
-                        Peta Jalan &amp; Pelabuhan
+                        {{ __('app.layer_str') }}
                     </button>
                     <button type="button" onclick="setLeafletLayer('topo')" id="btnLayerTop" class="px-2.5 py-1 rounded bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 font-medium transition text-xs">
-                        Relief Topografi 3D
+                        {{ __('app.layer_topo') }}
                     </button>
                 </div>
                 <div class="text-xs text-emerald-600 font-mono font-semibold flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    Label nama kota, provinsi &amp; negara aktif
+                    {{ __('app.labels_active_hint') }}
                 </div>
             </div>
             <div id="shipmentMap" class="w-full h-[520px] z-10"></div>
@@ -171,7 +171,7 @@
                 <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> {{ __('app.legend_checkpoints') }}</span>
                 <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> {{ __('app.legend_exception') }}</span>
                 <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> {{ __('app.legend_destination') }}</span>
-                <span class="flex items-center gap-1.5 text-slate-900 font-semibold"><span class="text-base">{{ $shipment->getTransportIcon() }}</span> {{ $shipment->getVehicleName() }} Bergerak</span>
+                <span class="flex items-center gap-1.5 text-slate-900 font-semibold"><span class="text-base">{{ $shipment->getTransportIcon() }}</span> {{ $shipment->getVehicleName() }} {{ __('app.moving_suffix') }}</span>
             </div>
             <div class="text-slate-500 font-mono text-xs mt-1 sm:mt-0">
                 {{ __('app.coordinates_label') }}: <span class="text-blue-600 font-semibold">{{ round($shipment->current_latitude ?? ($shipment->origin->latitude ?? 0), 3) }}&deg;, {{ round($shipment->current_longitude ?? ($shipment->origin->longitude ?? 0), 3) }}&deg;</span>
@@ -188,7 +188,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-200">
                     <div>
                         <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                            Informasi Cuaca &amp; Rute
+                            {{ __('app.weather_route_info') }}
                         </div>
                         <h3 class="text-base font-bold text-slate-900 mt-0.5">{{ $shipment->currentLocation->name ?? $shipment->origin->name }}</h3>
                         <p class="text-xs text-slate-500">{{ $shipment->currentLocation->city ?? $shipment->origin->city }}, {{ $shipment->currentLocation->country ?? $shipment->origin->country }}</p>
@@ -198,7 +198,7 @@
                             {{ $weatherData['temperature_c'] ?? '28' }} &deg;C
                         </div>
                         <div id="weatherConditionText" class="text-xs text-slate-500 mt-0.5">
-                            {{ $weatherData['condition'] ?? 'Cuaca Cerah' }}
+                            {{ $weatherData['condition'] ?? __('app.weather_clear') }}
                         </div>
                     </div>
                 </div>
@@ -210,14 +210,14 @@
                         <div class="flex-1">
                             <div class="flex items-center justify-between flex-wrap gap-2">
                                 <span id="weatherSafetyTitle" class="font-semibold uppercase tracking-wider text-[11px]">
-                                    {{ $shipment->isWeatherHold() ? 'Status: Perjalanan Ditunda Sementara (Cuaca Ekstrem)' : 'Status: Cuaca Aman — Perjalanan Berlanjut' }}
+                                    {{ $shipment->isWeatherHold() ? __('app.weather_hold_banner') : __('app.weather_safe_banner') }}
                                 </span>
                                 <span class="text-[11px] px-2 py-0.5 rounded bg-white text-slate-700 border border-slate-200">
-                                    {{ $shipment->isAir() ? 'Jalur Udara' : 'Jalur Laut' }}
+                                    {{ $shipment->isAir() ? __('app.transport_mode_air') : __('app.transport_mode_sea') }}
                                 </span>
                             </div>
                             <p id="weatherSafetyDesc" class="mt-1 text-slate-700 leading-relaxed text-xs">
-                                {{ $shipment->weather_note ?? ($shipment->isWeatherHold() ? 'Peringatan cuaca buruk: angin kencang / badai terdeteksi. Perjalanan di-pending sementara demi keselamatan kargo dan armada.' : 'Kondisi cuaca mendukung perjalanan. Armada melaju aktif menuju checkpoint berikutnya sesuai jadwal.') }}
+                                {{ $shipment->weather_note ?? ($shipment->isWeatherHold() ? __('app.weather_hold_note_default') : __('app.weather_note_default')) }}
                             </p>
                         </div>
                     </div>
@@ -226,31 +226,31 @@
                 <!-- Weather Telemetry Data Grid -->
                 <div class="grid grid-cols-3 gap-2 text-xs">
                     <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                        <div class="text-slate-500 text-[11px]">Kecepatan Angin</div>
-                        <div id="weatherWindText" class="font-bold text-slate-900 text-sm mt-0.5">{{ $weatherData['windspeed_kmh'] ?? '14' }} km/jam</div>
+                        <div class="text-slate-500 text-[11px]">{{ __('app.wind_velocity') }}</div>
+                        <div id="weatherWindText" class="font-bold text-slate-900 text-sm mt-0.5">{{ $weatherData['windspeed_kmh'] ?? '14' }} km/{{ __('app.hours_abbr') }}</div>
                     </div>
                     <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                        <div class="text-slate-500 text-[11px]">Batas Aman</div>
-                        <div class="font-bold text-slate-700 text-sm mt-0.5">&le; {{ $shipment->isAir() ? '50' : '45' }} km/jam</div>
+                        <div class="text-slate-500 text-[11px]">{{ __('app.safe_limit') }}</div>
+                        <div class="font-bold text-slate-700 text-sm mt-0.5">&le; {{ $shipment->isAir() ? '50' : '45' }} km/{{ __('app.hours_abbr') }}</div>
                     </div>
                     <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                        <div class="text-slate-500 text-[11px]">Data Cuaca</div>
-                        <div id="weatherSensorText" class="font-bold text-emerald-700 text-sm mt-0.5">{{ ($weatherData['status'] ?? '') === 'success' ? 'Live Satelit' : 'Model Prediksi' }}</div>
+                        <div class="text-slate-500 text-[11px]">{{ __('app.weather_data') }}</div>
+                        <div id="weatherSensorText" class="font-bold text-emerald-700 text-sm mt-0.5">{{ ($weatherData['status'] ?? '') === 'success' ? __('app.live_satellite') : __('app.estimate_mode') }}</div>
                     </div>
                 </div>
 
                 <!-- Weather Simulation Buttons -->
                 <div class="pt-2.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span class="text-xs text-slate-500">Simulasi Cuaca:</span>
+                    <span class="text-xs text-slate-500">{{ __('app.weather_simulation') }}</span>
                     <div class="flex items-center gap-1.5">
                         <button type="button" onclick="simulateWeather('clear')" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition">
-                            Cuaca Cerah
+                            {{ __('app.btn_weather_clear') }}
                         </button>
                         <button type="button" onclick="simulateWeather('storm')" class="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium transition">
-                            Badai Buruk
+                            {{ __('app.btn_weather_storm') }}
                         </button>
                         <button type="button" onclick="simulateWeather('live')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition border border-slate-200">
-                            Reset Live
+                            {{ __('app.btn_weather_reset') }}
                         </button>
                     </div>
                 </div>
@@ -261,7 +261,7 @@
                 <div class="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
                     <div>
                         <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">{{ __('app.tracking_timeline') }}</h2>
-                        <p class="text-xs text-slate-500">Milestone checkpoint kronologis berurutan dengan koordinat</p>
+                        <p class="text-xs text-slate-500">{{ __('app.timeline_checkpoint_desc') }}</p>
                     </div>
                     <span class="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-lg bg-white text-blue-600 border border-slate-200">
                         {{ $shipment->trackingEvents->count() }} Checkpoint
@@ -282,7 +282,7 @@
                                     <span class="font-semibold text-xs uppercase tracking-wider {{ $event->is_exception ? 'text-rose-700' : 'text-slate-900' }}">
                                         {{ __('app.status_' . strtolower($event->status)) ?? str_replace('_', ' ', $event->status) }}
                                         @if($event->is_exception)
-                                        <span class="ml-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-200 text-rose-800 uppercase">GANGGUAN</span>
+                                        <span class="ml-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-200 text-rose-800 uppercase">{{ __('app.exc_badge') }}</span>
                                         @endif
                                     </span>
                                     <time class="text-xs font-mono text-slate-500">{{ $event->event_time->format('d M Y, H:i') }} WIB</time>
@@ -300,13 +300,13 @@
 
                                 @if($event->creator)
                                 <div class="mt-2 text-xs text-slate-400 font-mono">
-                                    Dicatat oleh: <span class="text-slate-600">{{ $event->creator->name }}</span>
+                                    {{ __('app.recorded_by') }}: <span class="text-slate-600">{{ $event->creator->name }}</span>
                                 </div>
                                 @endif
                             </div>
                         </li>
                         @empty
-                        <li class="ml-6 text-xs text-slate-400">Belum ada titik checkpoint tercatat untuk pengiriman ini.</li>
+                        <li class="ml-6 text-xs text-slate-400">{{ __('app.no_checkpoints') }}</li>
                         @endforelse
                     </ol>
                 </div>
@@ -324,9 +324,9 @@
                                 <th class="px-5 py-3">{{ __('app.lbl_item_name') }}</th>
                                 <th class="px-4 py-3">{{ __('app.lbl_hs_code') }}</th>
                                 <th class="px-4 py-3 text-right">{{ __('app.lbl_quantity') }}</th>
-                                <th class="px-4 py-3 text-right">Berat (kg)</th>
-                                <th class="px-4 py-3 text-right">Volume (m³)</th>
-                                <th class="px-4 py-3">Dimensi</th>
+                                <th class="px-4 py-3 text-right">{{ __('app.weight_col') }}</th>
+                                <th class="px-4 py-3 text-right">{{ __('app.volume_col') }}</th>
+                                <th class="px-4 py-3">{{ __('app.dimensions_col') }}</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 text-slate-700">
@@ -341,7 +341,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="6" class="px-5 py-4 text-center text-slate-400">Tidak ada rincian barang khusus terdaftar.</td>
+                                <td colspan="6" class="px-5 py-4 text-center text-slate-400">{{ __('app.no_items_manifest') }}</td>
                             </tr>
                             @endforelse
                         </tbody>
@@ -356,36 +356,36 @@
             <!-- Tagihan & Status Pembayaran Kargo (Terhubung Langsung ke Operator) -->
             <div class="rounded-xl p-5 bg-white border border-slate-200 shadow-sm space-y-3">
                 <div class="flex items-center justify-between pb-2 border-b border-slate-200">
-                    <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Tagihan &amp; Pembayaran</h2>
+                    <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">{{ __('app.billing_payment_title') }}</h2>
                     {!! $shipment->payment_status_badge !!}
                 </div>
 
                 <div class="space-y-2.5 text-xs">
                     <div class="flex items-baseline justify-between">
-                        <span class="text-slate-500">Total Biaya Pengiriman:</span>
+                        <span class="text-slate-500">{{ __('app.total_shipping_cost') }}:</span>
                         <span class="text-lg font-bold text-slate-900 font-mono">{{ $shipment->formatted_total_cost }}</span>
                     </div>
 
                     <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1">
                         <div class="flex justify-between text-slate-600">
-                            <span>Jalur Pengiriman:</span>
+                            <span>{{ __('app.select_transport_mode') }}:</span>
                             <span class="font-semibold text-slate-900">{{ $shipment->isAir() ? 'Udara (Rp 85.000/kg)' : 'Laut (Rp 25.000/kg)' }}</span>
                         </div>
                         <div class="flex justify-between text-slate-600">
-                            <span>Berat Muatan:</span>
+                            <span>{{ __('app.lbl_weight') }}:</span>
                             <span class="font-semibold text-slate-900 font-mono">{{ number_format($shipment->weight, 2) }} kg</span>
                         </div>
                         @if($shipment->isPaid())
                         <div class="flex justify-between text-emerald-700 pt-1 border-t border-slate-200">
-                            <span>Metode Pembayaran:</span>
+                            <span>{{ __('app.payment_method') }}:</span>
                             <span class="font-semibold">{{ $shipment->payment_method }}</span>
                         </div>
                         <div class="flex justify-between text-slate-600">
-                            <span>No. Referensi:</span>
+                            <span>{{ __('app.payment_ref_id') }}:</span>
                             <span class="font-mono text-slate-800">{{ $shipment->payment_reference ?? '-' }}</span>
                         </div>
                         <div class="flex justify-between text-slate-600">
-                            <span>Waktu Pembayaran:</span>
+                            <span>{{ __('app.payment_time') }}:</span>
                             <span class="text-emerald-700 font-mono">{{ $shipment->paid_at ? $shipment->paid_at->format('d M Y H:i') . ' WIB' : '-' }}</span>
                         </div>
                         @endif
@@ -393,19 +393,19 @@
 
                     @if($shipment->isPaid())
                     <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs">
-                        <b class="text-emerald-900">Pembayaran Terkonfirmasi:</b>
-                        <p class="text-emerald-700 mt-0.5">Pesanan Anda telah diteruskan ke sistem operator untuk jadwal keberangkatan.</p>
+                        <b class="text-emerald-900">{{ __('app.payment_confirmed') }}</b>
+                        <p class="text-emerald-700 mt-0.5">{{ __('app.payment_confirmed_desc') }}</p>
                     </div>
                     @else
                     <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs">
-                        <b class="text-amber-900">Menunggu Pembayaran:</b>
-                        <p class="text-amber-700 mt-0.5">Silakan selesaikan pembayaran agar pesanan dapat langsung diproses operator.</p>
+                        <b class="text-amber-900">{{ __('app.awaiting_payment') }}</b>
+                        <p class="text-amber-700 mt-0.5">{{ __('app.awaiting_payment_desc') }}</p>
                     </div>
 
                     @auth
                     <button type="button" onclick="openPaymentModal()"
                         class="w-full py-2.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition shadow-sm">
-                        Bayar Sekarang ({{ $shipment->formatted_total_cost }})
+                        {{ __('app.btn_pay') }} ({{ $shipment->formatted_total_cost }})
                     </button>
                     @endauth
                     @endif
@@ -466,13 +466,13 @@
                         </div>
                         @if($shipment->actual_departure)
                         <div class="flex justify-between text-slate-600">
-                            <span class="text-slate-500">Realisasi Berangkat:</span>
+                            <span class="text-slate-500">{{ __('app.actual_departure') }}</span>
                             <span>{{ $shipment->actual_departure->format('d M Y H:i') }}</span>
                         </div>
                         @endif
                         @if($shipment->actual_arrival)
                         <div class="flex justify-between text-emerald-700">
-                            <span class="text-slate-500">Realisasi Tiba:</span>
+                            <span class="text-slate-500">{{ __('app.actual_arrival') }}</span>
                             <span class="font-bold">{{ $shipment->actual_arrival->format('d M Y H:i') }}</span>
                         </div>
                         @endif
@@ -499,7 +499,7 @@
                     <div class="flex justify-between">
                         <span class="text-slate-500">{{ __('app.delay_duration') }}:</span>
                         <span class="font-semibold font-mono {{ $shipment->delay_duration_minutes > 0 ? 'text-rose-600' : 'text-emerald-700' }}">
-                            {{ $shipment->delay_duration_minutes > 0 ? '+' . round($shipment->delay_duration_minutes / 60, 1) . ' jam' : '0 jam' }}
+                            {{ $shipment->delay_duration_minutes > 0 ? '+' . round($shipment->delay_duration_minutes / 60, 1) . ' ' . __('app.hours_abbr') : '0 ' . __('app.hours_abbr') }}
                         </span>
                     </div>
 
@@ -514,11 +514,11 @@
                     @endif
 
                     <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-snug">
-                        <strong class="text-blue-600">Penyebab / Alasan:</strong> {{ $shipment->delay_reason ?? 'Beroperasi sesuai jadwal pelayaran normal.' }}
+                        <strong class="text-blue-600">{{ __('app.delay_cause') }}</strong> {{ $shipment->delay_reason ?? __('app.normal_transit_note') }}
                     </div>
 
                     <div class="text-xs text-slate-500">
-                        Batas toleransi keterlambatan sistem: <strong class="text-slate-700">{{ config('cargotrace.delay_threshold_hours') }} jam</strong>
+                        {{ __('app.system_delay_tolerance') }} <strong class="text-slate-700">{{ config('cargotrace.delay_threshold_hours') }} {{ __('app.unit_hours') }}</strong>
                     </div>
                 </div>
             </div>
@@ -539,20 +539,20 @@
                         @method('PATCH')
 
                         <div>
-                            <label class="block text-xs font-medium text-slate-500 uppercase mb-0.5">Status Tujuan Selanjutnya</label>
+                            <label class="block text-xs font-medium text-slate-500 uppercase mb-0.5">{{ __('app.next_status_target') }}</label>
                             <select name="status" required class="w-full p-2 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-blue-600 focus:ring-2 focus:ring-blue-500">
                                 @forelse($allowedTransitions as $nextStatus)
                                 <option value="{{ $nextStatus }}">&rarr; {{ __('app.status_' . strtolower($nextStatus)) ?? str_replace('_', ' ', $nextStatus) }}</option>
                                 @empty
-                                <option disabled>Tidak ada transisi lanjutan yang valid</option>
+                                <option disabled>{{ __('app.no_valid_transitions') }}</option>
                                 @endforelse
                             </select>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-medium text-slate-500 uppercase mb-0.5">Lokasi / Pelabuhan</label>
+                            <label class="block text-xs font-medium text-slate-500 uppercase mb-0.5">{{ __('app.stopover_hub') }}</label>
                             <select name="location_id" class="w-full p-2 rounded-lg bg-white border border-slate-300 text-xs text-slate-800">
-                                <option value="">Otomatis (Gunakan Lokasi Saat Ini)</option>
+                                <option value="">{{ __('app.auto_current_location') }}</option>
                                 @foreach($locations as $loc)
                                 <option value="{{ $loc->id }}">{{ $loc->name }} ({{ $loc->city }})</option>
                                 @endforeach
@@ -560,23 +560,23 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-medium text-slate-500 uppercase mb-0.5">Revisi Estimasi Kedatangan (ETA Baru, Opsional)</label>
+                            <label class="block text-xs font-medium text-slate-500 uppercase mb-0.5">{{ __('app.revise_eta_optional') }}</label>
                             <input type="datetime-local" name="estimated_arrival" class="w-full p-2 rounded-lg bg-white border border-slate-300 text-xs text-slate-800">
                         </div>
 
                         <div>
-                            <label class="block text-xs font-medium text-slate-500 uppercase mb-0.5">Catatan Operasional</label>
+                            <label class="block text-xs font-medium text-slate-500 uppercase mb-0.5">{{ __('app.operational_notes') }}</label>
                             <input type="text" name="description" placeholder="Contoh: Kapal sandar di terminal peti kemas" class="w-full p-2 rounded-lg bg-white border border-slate-300 text-xs text-slate-800">
                         </div>
 
                         <button type="submit" class="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg text-xs shadow-sm transition">
-                            Terapkan Transisi Status
+                            {{ __('app.btn_apply_transition') }}
                         </button>
                     </form>
                 </div>
                 @else
                 <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-500 text-xs text-center font-medium">
-                    Pengiriman berada pada status terminal (<strong>{{ $shipment->current_status }}</strong>). Siklus hidup telah terkunci permanen.
+                    {!! __('app.terminal_status_locked', ['status' => '<strong>' . $shipment->current_status . '</strong>']) !!}
                 </div>
                 @endif
 
@@ -619,12 +619,12 @@
                             </div>
 
                             <div>
-                                <label class="block text-xs font-medium text-slate-500 uppercase">Catatan Checkpoint</label>
-                                <textarea name="description" required rows="2" placeholder="Keterangan kondisi kargo di checkpoint ini..." class="w-full p-2 rounded-lg bg-white border border-slate-300 text-xs text-slate-800"></textarea>
+                                <label class="block text-xs font-medium text-slate-500 uppercase">{{ __('app.checkpoint_notes') }}</label>
+                                <textarea name="description" required rows="2" placeholder="{{ __('app.checkpoint_notes_placeholder') }}" class="w-full p-2 rounded-lg bg-white border border-slate-300 text-xs text-slate-800"></textarea>
                             </div>
 
                             <button type="submit" class="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold text-xs transition">
-                                Simpan Checkpoint
+                                {{ __('app.btn_save_checkpoint') }}
                             </button>
                         </form>
                     </div>
@@ -636,7 +636,7 @@
             <div class="rounded-xl p-5 border border-slate-200 bg-white shadow-sm space-y-3">
                 <div class="flex items-center justify-between pb-2 border-b border-slate-200">
                     <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">{{ __('app.nav_exceptions') }}</h2>
-                    <span class="text-xs text-rose-600 font-semibold font-mono">{{ $shipment->exceptions->where('status', '!=', 'RESOLVED')->count() }} Aktif</span>
+                    <span class="text-xs text-rose-600 font-semibold font-mono">{{ $shipment->exceptions->where('status', '!=', 'RESOLVED')->count() }} {{ __('app.active_badge') }}</span>
                 </div>
 
                 <div class="space-y-3">
@@ -653,15 +653,15 @@
 
                         @if($exc->resolution_notes)
                         <div class="p-2.5 rounded-lg bg-emerald-50 text-emerald-800 text-xs border border-emerald-200">
-                            <strong>Penyelesaian:</strong> {{ $exc->resolution_notes }}
+                            <strong>{{ __('app.resolution_label') }}</strong> {{ $exc->resolution_notes }}
                         </div>
                         @endif
 
                         <div class="pt-1.5 flex items-center justify-between text-xs text-slate-500 border-t border-slate-200">
-                            <span>Terdeteksi: {{ $exc->detected_at->format('d M H:i') }}</span>
+                            <span>{{ __('app.detected_label') }} {{ $exc->detected_at->format('d M H:i') }}</span>
                             @if(auth()->user()->canManageExceptions() && $exc->status !== 'RESOLVED')
                             <button type="button" onclick="document.getElementById('resolveModal-{{ $exc->id }}').classList.toggle('hidden')" class="text-blue-600 font-semibold hover:underline">
-                                Selesaikan &rarr;
+                                {!! __('app.btn_resolve_arrow') !!}
                             </button>
                             @endif
                         </div>
@@ -675,14 +675,14 @@
                                 <input type="hidden" name="status" value="RESOLVED">
                                 <textarea name="resolution_notes" required rows="2" placeholder="Tuliskan tindakan mitigasi dan penyelesaian..." class="w-full p-2 bg-white border border-slate-300 text-slate-800 rounded-lg text-xs"></textarea>
                                 <button type="submit" class="w-full py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold text-xs transition">
-                                    Tandai Sebagai Selesai
+                                    {{ __('app.btn_mark_resolved') }}
                                 </button>
                             </form>
                         </div>
                         @endif
                     </div>
                     @empty
-                    <div class="text-center py-4 text-xs text-slate-400">Tidak ada gangguan operasional untuk pengiriman ini.</div>
+                    <div class="text-center py-4 text-xs text-slate-400">{{ __('app.no_exceptions_shipment') }}</div>
                     @endforelse
                 </div>
 
@@ -696,7 +696,7 @@
                     <form method="POST" action="{{ route('shipments.exceptions.store', $shipment->id) }}" class="space-y-2.5">
                         @csrf
                         <div>
-                            <label class="block text-xs font-medium text-slate-600 uppercase">Jenis Gangguan</label>
+                            <label class="block text-xs font-medium text-slate-600 uppercase">{{ __('app.exc_type') }}</label>
                             <select name="exception_type" required class="w-full p-2 rounded-lg bg-white border border-slate-300 text-xs text-slate-800">
                                 @foreach(config('cargotrace.exception_types') as $k => $v)
                                 <option value="{{ $k }}">{{ $v }}</option>
@@ -705,22 +705,22 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-medium text-slate-600 uppercase">Tingkat Keparahan</label>
+                            <label class="block text-xs font-medium text-slate-600 uppercase">{{ __('app.exc_severity') }}</label>
                             <select name="severity" required class="w-full p-2 rounded-lg bg-white border border-slate-300 text-xs text-slate-800">
-                                <option value="LOW">Rendah (LOW)</option>
-                                <option value="MEDIUM" selected>Sedang (MEDIUM)</option>
-                                <option value="HIGH">Tinggi (HIGH)</option>
-                                <option value="CRITICAL">Kritis (CRITICAL)</option>
+                                <option value="LOW">{{ __('app.severity_low_opt') }}</option>
+                                <option value="MEDIUM" selected>{{ __('app.severity_medium_opt') }}</option>
+                                <option value="HIGH">{{ __('app.severity_high_opt') }}</option>
+                                <option value="CRITICAL">{{ __('app.severity_critical_opt') }}</option>
                             </select>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-medium text-slate-600 uppercase">Deskripsi Permasalahan</label>
-                            <textarea name="description" required rows="2" placeholder="Rincian permasalahan gangguan operasional..." class="w-full p-2 rounded-lg bg-white border border-slate-300 text-xs text-slate-800"></textarea>
+                            <label class="block text-xs font-medium text-slate-600 uppercase">{{ __('app.exc_description') }}</label>
+                            <textarea name="description" required rows="2" placeholder="{{ __('app.exc_details_placeholder') }}" class="w-full p-2 rounded-lg bg-white border border-slate-300 text-xs text-slate-800"></textarea>
                         </div>
 
                         <button type="submit" class="w-full py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg font-semibold text-xs shadow-sm transition">
-                            Kirim Laporan Gangguan
+                            {{ __('app.btn_submit_exception') }}
                         </button>
                     </form>
                 </div>
@@ -735,7 +735,7 @@
             <!-- Modal Header -->
             <div class="flex items-center justify-between pb-3 border-b border-slate-200">
                 <div>
-                    <h3 class="text-base font-bold text-slate-900">Pembayaran Pengiriman Kargo</h3>
+                    <h3 class="text-base font-bold text-slate-900">{{ __('app.checkout_cargo_payment') }}</h3>
                     <p class="text-xs text-slate-500 font-mono">{{ $shipment->shipment_number }}</p>
                 </div>
                 <button type="button" onclick="closePaymentModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
@@ -746,11 +746,11 @@
             <!-- Amount Banner -->
             <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
                 <div>
-                    <div class="text-xs text-slate-500">Total Tagihan:</div>
+                    <div class="text-xs text-slate-500">{{ __('app.total_billing_label') }}</div>
                     <div class="text-xl font-bold text-slate-900 font-mono mt-0.5">{{ $shipment->formatted_total_cost }}</div>
                 </div>
                 <span class="px-2.5 py-1 rounded text-xs font-medium bg-white text-slate-700 border border-slate-200">
-                    {{ $shipment->isAir() ? 'Jalur Udara' : 'Jalur Laut' }}
+                    {{ $shipment->isAir() ? __('app.transport_mode_air') : __('app.transport_mode_sea') }}
                 </span>
             </div>
 
@@ -759,12 +759,12 @@
                 @csrf
 
                 <div>
-                    <label class="block text-xs font-medium text-slate-700 mb-2">Pilih Metode Pembayaran:</label>
+                    <label class="block text-xs font-medium text-slate-700 mb-2">{{ __('app.select_pay_method_label') }}</label>
                     <div class="grid grid-cols-2 gap-2 text-xs">
                         <label class="payment-option cursor-pointer p-2.5 rounded-lg border border-slate-300 bg-white flex items-center gap-2 hover:bg-slate-50 transition">
                             <input type="radio" name="payment_method" value="QRIS" checked onchange="switchPayMethod('QRIS')" class="text-blue-600 focus:ring-0">
                             <div>
-                                <div class="font-medium text-slate-900">QRIS Instan</div>
+                                <div class="font-medium text-slate-900">{{ __('app.qris_instant') }}</div>
                                 <div class="text-[10px] text-slate-500">BCA, Livin, GoPay, OVO</div>
                             </div>
                         </label>
@@ -772,7 +772,7 @@
                         <label class="payment-option cursor-pointer p-2.5 rounded-lg border border-slate-200 bg-white flex items-center gap-2 hover:bg-slate-50 transition">
                             <input type="radio" name="payment_method" value="VA_BCA" onchange="switchPayMethod('VA_BCA')" class="text-blue-600 focus:ring-0">
                             <div>
-                                <div class="font-medium text-slate-900">BCA Virtual Account</div>
+                                <div class="font-medium text-slate-900">{{ __('app.bca_va') }}</div>
                                 <div class="text-[10px] text-slate-500">Transfer Otomatis</div>
                             </div>
                         </label>
@@ -780,7 +780,7 @@
                         <label class="payment-option cursor-pointer p-2.5 rounded-lg border border-slate-200 bg-white flex items-center gap-2 hover:bg-slate-50 transition">
                             <input type="radio" name="payment_method" value="VA_MANDIRI" onchange="switchPayMethod('VA_MANDIRI')" class="text-blue-600 focus:ring-0">
                             <div>
-                                <div class="font-medium text-slate-900">Mandiri VA</div>
+                                <div class="font-medium text-slate-900">{{ __('app.mandiri_va') }}</div>
                                 <div class="text-[10px] text-slate-500">Livin by Mandiri</div>
                             </div>
                         </label>
@@ -788,7 +788,7 @@
                         <label class="payment-option cursor-pointer p-2.5 rounded-lg border border-slate-200 bg-white flex items-center gap-2 hover:bg-slate-50 transition">
                             <input type="radio" name="payment_method" value="CREDIT_CARD" onchange="switchPayMethod('CREDIT_CARD')" class="text-blue-600 focus:ring-0">
                             <div>
-                                <div class="font-medium text-slate-900">Kartu Debit/Kredit</div>
+                                <div class="font-medium text-slate-900">{{ __('app.credit_card') }}</div>
                                 <div class="text-[10px] text-slate-500">Visa, Mastercard</div>
                             </div>
                         </label>
@@ -798,7 +798,7 @@
                 <!-- Simulation Visual Details -->
                 <div id="payDetailsBox" class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-center space-y-2">
                     <div id="qrisSection">
-                        <div class="text-xs text-slate-600 mb-2">Pindai QRIS untuk menyelesaikan pembayaran:</div>
+                        <div class="text-xs text-slate-600 mb-2">{{ __('app.qris_scan_hint') }}</div>
                         <div class="inline-block p-2 bg-white rounded-lg shadow-sm border border-slate-200">
                             <svg class="w-24 h-24 text-slate-900" viewBox="0 0 100 100" fill="currentColor">
                                 <rect width="100" height="100" fill="white"/>
@@ -816,20 +816,20 @@
                                 <path d="M40 10h10v10h-10zM55 10h10v10h-10zM10 40h10v10h-10zM10 55h10v10h-10zM70 40h10v10h-10zM80 50h10v10h-10zM40 75h10v10h-10zM55 75h10v10h-10z" fill="#0f172a"/>
                             </svg>
                         </div>
-                        <div class="text-[10px] text-slate-500 mt-1">Verifikasi pembayaran otomatis</div>
+                        <div class="text-[10px] text-slate-500 mt-1">{{ __('app.auto_verify_hint') }}</div>
                     </div>
 
                     <div id="vaSection" class="hidden text-left space-y-2">
-                        <div class="text-xs text-slate-500">Nomor Virtual Account:</div>
+                        <div class="text-xs text-slate-500">{{ __('app.va_number_label') }}</div>
                         <div class="flex items-center justify-between p-2.5 rounded bg-white border border-slate-300">
                             <span id="vaNumberText" class="font-mono text-base font-bold text-slate-900">880128912300045</span>
                             <span id="vaBankBadge" class="text-xs font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded">BCA</span>
                         </div>
-                        <p class="text-[11px] text-slate-500">Setelah transfer berhasil, status pembayaran akan langsung terverifikasi.</p>
+                        <p class="text-[11px] text-slate-500">{{ __('app.va_info_hint') }}</p>
                     </div>
 
                     <div id="ccSection" class="hidden text-left space-y-2">
-                        <div class="text-xs text-slate-500">Kartu Kredit / Debit:</div>
+                        <div class="text-xs text-slate-500">{{ __('app.cc_label') }}</div>
                         <div class="p-2.5 rounded bg-white border border-slate-300 font-mono text-xs text-slate-900 flex justify-between">
                             <span>•••• •••• •••• 4242</span>
                             <span class="text-slate-500">12/28</span>
@@ -839,17 +839,17 @@
 
                 <!-- Notice: Direct connection to Operator -->
                 <div class="p-2.5 rounded bg-slate-50 border border-slate-200 text-xs text-slate-600">
-                    <span class="text-slate-800 font-medium">Informasi:</span> Setelah pembayaran dikonfirmasi, pesanan langsung masuk ke sistem operator logistik untuk persiapan keberangkatan.
+                    {{ __('app.notice_operator_info') }}
                 </div>
 
                 <div class="flex items-center gap-2 pt-1">
                     <button type="button" onclick="closePaymentModal()"
                         class="flex-1 py-2 px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs transition">
-                        Batal
+                        {{ __('app.btn_cancel') }}
                     </button>
                     <button type="submit"
                         class="flex-1 py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs transition shadow-sm">
-                        Konfirmasi &amp; Bayar Sekarang &rarr;
+                        {!! __('app.btn_confirm_pay_now') !!}
                     </button>
                 </div>
             </form>
@@ -1429,7 +1429,7 @@
             descEl.innerText = `Kondisi atmosfer dan angin (14.2 km/jam) sangat mendukung navigasi. ${vehicleName} ${vehicleCarrierName} melaju aktif menyusuri lintasan menuju destinasi berikutnya sesuai jadwal.`;
 
             headerPill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-extrabold uppercase tracking-wider shadow-sm bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-            headerText.innerText = isAir ? '✈️ PESAWAT SEDANG TERBANG (EN ROUTE)' : '🚢 KAPAL SEDANG BERLAYAR (UNDERWAY)';
+            headerText.innerText = isAir ? @json(__('app.plane_flying_enroute')) : @json(__('app.ship_sailing_underway'));
 
             // Re-render Leaflet vehicles with Clear to Proceed styling
             setupLeafletMovingVehicles();

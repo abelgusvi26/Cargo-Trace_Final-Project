@@ -15,7 +15,7 @@
         <div class="flex items-center gap-2">
             <a href="{{ route('shipments.create') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs transition shadow-sm">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                <span>{{ auth()->user()->isCustomer() ? 'Pesan Pengiriman Baru' : __('app.btn_create_shipment') }}</span>
+                <span>{{ auth()->user()->isCustomer() ? __('app.btn_order_shipment_new') : __('app.btn_create_shipment') }}</span>
             </a>
             <a href="{{ route('shipments.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs transition border border-slate-300 shadow-sm">
                 <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
@@ -28,10 +28,10 @@
     <div class="p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
             <div class="text-xs font-semibold text-slate-900">
-                Terdapat {{ $metrics['unpaid_count'] }} pesanan menunggu pembayaran Anda
+                {{ __('app.alert_unpaid_count', ['count' => $metrics['unpaid_count']]) }}
             </div>
             <div class="text-xs text-amber-700 mt-0.5">
-                Selesaikan pembayaran agar pesanan dapat segera diproses oleh operator logistik.
+                {{ __('app.alert_unpaid_desc') }}
             </div>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -39,7 +39,7 @@
             <a href="{{ route('shipments.show', $unpaid->id) }}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white border border-amber-300 hover:border-amber-500 text-amber-900 text-xs font-mono transition shadow-sm">
                 <span>{{ $unpaid->shipment_number }}</span>
                 <span class="text-slate-800 font-sans">({{ $unpaid->formatted_total_cost }})</span>
-                <span class="text-blue-600 font-sans">&rarr; Bayar</span>
+                <span class="text-blue-600 font-sans">&rarr; {{ __('app.btn_pay') }}</span>
             </a>
             @endforeach
         </div>
@@ -50,14 +50,14 @@
     <div class="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
             <div class="text-xs font-semibold text-slate-900">
-                {{ $metrics['paid_pending_dispatch'] }} Pesanan Lunas Siap Diberangkatkan Operator
+                {{ __('app.alert_paid_dispatch_count', ['count' => $metrics['paid_pending_dispatch']]) }}
             </div>
             <div class="text-xs text-emerald-700 mt-0.5">
-                Pelanggan telah melunasi pembayaran. Segera jadwalkan keberangkatan armada.
+                {{ __('app.alert_paid_dispatch_desc') }}
             </div>
         </div>
         <a href="{{ route('shipments.index', ['status' => 'CREATED']) }}" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition whitespace-nowrap shadow-sm">
-            Proses Dispatch &rarr;
+            {!! __('app.btn_process_dispatch') !!}
         </a>
     </div>
     @endif
@@ -66,33 +66,33 @@
     <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-sm space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-2 border-b border-slate-200">
             <div>
-                <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Ringkasan Sistem Administrator</h2>
-                <p class="text-xs text-slate-500">Master platform, akses peran pengguna, dan catatan jejak audit</p>
+                <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">{{ __('app.admin_summary_title') }}</h2>
+                <p class="text-xs text-slate-500">{{ __('app.admin_summary_desc') }}</p>
             </div>
             <a href="{{ route('audit-logs.index') }}" class="px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium transition shadow-sm">
-                Lihat Audit Trail &rarr;
+                {!! __('app.btn_view_audit_trail') !!}
             </a>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
             <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                <div class="text-slate-500 text-xs">Total Pengguna</div>
+                <div class="text-slate-500 text-xs">{{ __('app.total_users') }}</div>
                 <div class="text-xl font-bold text-slate-900 font-mono mt-0.5">{{ $metrics['admin_metrics']['total_users'] ?? 0 }}</div>
-                <div class="text-[11px] text-slate-400">Akun terdaftar</div>
+                <div class="text-[11px] text-slate-400">{{ __('app.registered_accounts') }}</div>
             </div>
             <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                <div class="text-slate-500 text-xs">Maskapai &amp; Pelayaran</div>
+                <div class="text-slate-500 text-xs">{{ __('app.carriers_airlines') }}</div>
                 <div class="text-xl font-bold text-slate-900 font-mono mt-0.5">{{ $metrics['admin_metrics']['total_carriers'] ?? 0 }}</div>
-                <div class="text-[11px] text-slate-400">Armada aktif</div>
+                <div class="text-[11px] text-slate-400">{{ __('app.active_fleet') }}</div>
             </div>
             <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                <div class="text-slate-500 text-xs">Pelabuhan &amp; Bandara</div>
+                <div class="text-slate-500 text-xs">{{ __('app.ports_airports') }}</div>
                 <div class="text-xl font-bold text-slate-900 font-mono mt-0.5">{{ $metrics['admin_metrics']['total_locations'] ?? 0 }}</div>
-                <div class="text-[11px] text-slate-400">Titik lokasi</div>
+                <div class="text-[11px] text-slate-400">{{ __('app.location_points') }}</div>
             </div>
             <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                <div class="text-slate-500 text-xs">Pencatatan Audit</div>
-                <div class="text-xl font-bold text-emerald-600 font-mono mt-0.5">Aktif</div>
-                <div class="text-[11px] text-slate-400">Terekam otomatis</div>
+                <div class="text-slate-500 text-xs">{{ __('app.audit_logging') }}</div>
+                <div class="text-xl font-bold text-emerald-600 font-mono mt-0.5">{{ __('app.audit_active') }}</div>
+                <div class="text-[11px] text-slate-400">{{ __('app.recorded_automatically') }}</div>
             </div>
         </div>
     </div>
@@ -102,14 +102,14 @@
     <div class="p-3.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
             <div class="text-xs font-semibold text-slate-900">
-                Terdapat {{ $metrics['shipments_by_status']['CREATED'] }} Pesanan Baru dari Pelanggan Menunggu Konfirmasi!
+                {{ __('app.alert_created_orders', ['count' => $metrics['shipments_by_status']['CREATED']]) }}
             </div>
             <div class="text-xs text-blue-700 mt-0.5">
-                Pelanggan telah mendaftarkan kargo baru. Tinjau dan konfirmasi status ke BOOKED.
+                {{ __('app.alert_created_orders_desc') }}
             </div>
         </div>
         <a href="{{ route('shipments.index', ['status' => 'CREATED']) }}" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium transition whitespace-nowrap self-start sm:self-auto shadow-sm">
-            Tinjau Pesanan &rarr;
+            {!! __('app.btn_review_orders') !!}
         </a>
     </div>
     @endif
@@ -120,35 +120,35 @@
         <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-1 kpi-card cursor-default">
             <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('app.kpi_total') }}</div>
             <div class="text-2xl font-bold text-slate-900">{{ $metrics['total_shipments'] }}</div>
-            <div class="text-[11px] text-slate-400">Unit kargo</div>
+            <div class="text-[11px] text-slate-400">{{ __('app.kpi_unit_cargo') }}</div>
         </div>
 
         <!-- In Transit -->
         <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-1 kpi-card cursor-default">
             <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('app.kpi_in_transit') }}</div>
             <div class="text-2xl font-bold text-blue-600">{{ $metrics['in_transit_count'] }}</div>
-            <div class="text-[11px] text-slate-400">Dalam perjalanan</div>
+            <div class="text-[11px] text-slate-400">{{ __('app.kpi_in_transit_sub') }}</div>
         </div>
 
         <!-- Delivered -->
         <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-1 kpi-card cursor-default">
             <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('app.kpi_delivered') }}</div>
             <div class="text-2xl font-bold text-emerald-600">{{ $metrics['delivered_count'] }}</div>
-            <div class="text-[11px] text-slate-400">Tiba di tujuan</div>
+            <div class="text-[11px] text-slate-400">{{ __('app.kpi_delivered_sub') }}</div>
         </div>
 
         <!-- Delayed -->
         <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-1 kpi-card cursor-default">
             <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('app.kpi_delayed') }}</div>
             <div class="text-2xl font-bold text-amber-600">{{ $metrics['delayed_count'] }}</div>
-            <div class="text-[11px] text-slate-400">Rasio: {{ $metrics['delay_rate'] }}%</div>
+            <div class="text-[11px] text-slate-400">{{ __('app.kpi_ratio') }} {{ $metrics['delay_rate'] }}%</div>
         </div>
 
         <!-- Open Exceptions -->
         <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-1 kpi-card cursor-default">
             <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('app.kpi_exceptions') }}</div>
             <div class="text-2xl font-bold text-rose-600">{{ $metrics['open_exceptions'] }}</div>
-            <div class="text-[11px] text-slate-400">Perlu tindakan</div>
+            <div class="text-[11px] text-slate-400">{{ __('app.kpi_action_needed') }}</div>
         </div>
 
         <!-- On-Time Rate KPI -->
@@ -165,7 +165,7 @@
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
             <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-200">
                 <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">{{ __('app.chart_status') }}</h2>
-                <span class="text-xs text-slate-400">Status kargo</span>
+                <span class="text-xs text-slate-400">{{ __('app.chart_cargo_status') }}</span>
             </div>
             <div class="h-60 flex items-center justify-center">
                 <canvas id="statusChart"></canvas>
@@ -176,7 +176,7 @@
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
             <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-200">
                 <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">{{ __('app.chart_carrier') }}</h2>
-                <span class="text-xs text-slate-400">Alokasi armada</span>
+                <span class="text-xs text-slate-400">{{ __('app.chart_fleet_allocation') }}</span>
             </div>
             <div class="h-60 flex items-center justify-center">
                 <canvas id="carrierChart"></canvas>
@@ -234,7 +234,7 @@
                             <td class="px-3 py-3 font-mono">
                                 @if($s->delay_status === 'DELAYED')
                                 <span class="text-[11px] font-semibold text-rose-600">
-                                    +{{ round($s->delay_duration_minutes / 60, 1) }} jam ({{ $s->delay_severity }})
+                                    +{{ round($s->delay_duration_minutes / 60, 1) }} {{ __('app.hours_abbr') }} ({{ $s->delay_severity }})
                                 </span>
                                 @elseif($s->delay_status === 'EARLY')
                                 <span class="text-blue-600 text-[11px] font-semibold">{{ __('app.ahead_schedule') }}</span>
@@ -250,7 +250,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="5" class="px-4 py-6 text-center text-slate-400">Belum ada pengiriman kargo terdaftar.</td>
+                            <td colspan="5" class="px-4 py-6 text-center text-slate-400">{{ __('app.no_shipments_registered') }}</td>
                         </tr>
                         @endforelse
                     </tbody>
@@ -278,7 +278,7 @@
                         {{ $exc->description }}
                     </div>
                     <div class="pt-1 flex items-center justify-between text-xs text-slate-400 border-t border-slate-200">
-                        <span>Resi: <a href="{{ route('shipments.show', $exc->shipment_id) }}" class="text-blue-600 font-mono">{{ $exc->shipment->shipment_number ?? '-' }}</a></span>
+                        <span>{{ __('app.receipt_abbr') }} <a href="{{ route('shipments.show', $exc->shipment_id) }}" class="text-blue-600 font-mono">{{ $exc->shipment->shipment_number ?? '-' }}</a></span>
                         <span>{{ $exc->detected_at->diffForHumans() }}</span>
                     </div>
                 </div>

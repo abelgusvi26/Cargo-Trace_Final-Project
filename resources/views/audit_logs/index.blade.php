@@ -13,15 +13,15 @@
     <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
         <form method="GET" action="{{ route('audit-logs.index') }}" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
             <div>
-                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Cari Aksi / Entitas</label>
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari berdasarkan aksi atau entitas..."
+                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">{{ __('app.search_action_entity') }}</label>
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="{{ __('app.search_action_placeholder') }}"
                     class="w-full px-3.5 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500">
             </div>
 
             <div>
-                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Filter Jenis Aksi</label>
+                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">{{ __('app.filter_action_type') }}</label>
                 <select name="action" class="w-full px-3.5 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500">
-                    <option value="">-- Semua Aksi Sistem --</option>
+                    <option value="">-- {{ __('app.all_system_actions') }} --</option>
                     <option value="created_shipment" {{ request('action') === 'created_shipment' ? 'selected' : '' }}>created_shipment</option>
                     <option value="transitioned_shipment_status" {{ request('action') === 'transitioned_shipment_status' ? 'selected' : '' }}>transitioned_shipment_status</option>
                     <option value="added_tracking_event" {{ request('action') === 'added_tracking_event' ? 'selected' : '' }}>added_tracking_event</option>
@@ -47,12 +47,12 @@
             <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50 text-slate-500 uppercase font-semibold border-b border-slate-200">
                     <tr>
-                        <th class="px-5 py-3.5">Waktu Kejadian</th>
-                        <th class="px-4 py-3.5">Aktor / Pengguna</th>
-                        <th class="px-4 py-3.5">Aksi Sistem</th>
-                        <th class="px-4 py-3.5">Target Entitas</th>
-                        <th class="px-4 py-3.5">Alamat IP &amp; Client</th>
-                        <th class="px-5 py-3.5">Muatan Payload Forensik</th>
+                        <th class="px-5 py-3.5">{{ __('app.col_timestamp') }}</th>
+                        <th class="px-4 py-3.5">{{ __('app.col_actor') }}</th>
+                        <th class="px-4 py-3.5">{{ __('app.col_action') }}</th>
+                        <th class="px-4 py-3.5">{{ __('app.col_target_entity') }}</th>
+                        <th class="px-4 py-3.5">{{ __('app.col_ip_client') }}</th>
+                        <th class="px-5 py-3.5">{{ __('app.col_payload') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-slate-700 font-mono text-[11px]">
@@ -84,7 +84,7 @@
                         <td class="px-5 py-3 max-w-md font-mono text-[10px]">
                             @if($log->new_values)
                             <details class="cursor-pointer">
-                                <summary class="text-blue-600 hover:text-blue-700 font-sans font-semibold">Inspeksi Data Payload &rarr;</summary>
+                                <summary class="text-blue-600 hover:text-blue-700 font-sans font-semibold">{!! __('app.inspect_payload') !!}</summary>
                                 <pre class="mt-1.5 p-3 bg-slate-50 text-slate-800 rounded-lg border border-slate-200 overflow-x-auto text-[10px] max-h-40">{{ json_encode($log->new_values, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</pre>
                             </details>
                             @else
@@ -94,7 +94,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="px-5 py-8 text-center text-slate-500 font-sans">Belum ada jejak audit tercatat dalam sistem.</td>
+                        <td colspan="6" class="px-5 py-8 text-center text-slate-500 font-sans">{{ __('app.no_audit_logs') }}</td>
                     </tr>
                     @endforelse
                 </tbody>

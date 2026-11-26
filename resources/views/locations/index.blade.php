@@ -11,14 +11,14 @@
                 <span>{{ __('app.locations_title') }}</span>
             </h1>
             <p class="text-xs text-slate-500 mt-0.5">
-                Jaringan pelabuhan peti kemas internasional (Jalur Laut 🚢) dan bandara kargo udara (Jalur Udara ✈️)
+                {{ __('app.locations_subtitle') }}
             </p>
         </div>
         @if(auth()->user()->isAdmin())
         <button type="button" onclick="document.getElementById('addLocModal').classList.toggle('hidden')"
             class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold shadow-sm transition self-start sm:self-auto flex items-center gap-2">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            <span>+ Tambah Hub / Pelabuhan</span>
+            <span>{{ __('app.btn_add_location') }}</span>
         </button>
         @endif
     </div>
@@ -30,22 +30,22 @@
             <div class="flex items-center gap-2.5 flex-wrap">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
                     <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-                    <span>Peta Jaringan Hub Global ({{ count($allLocations) }} Titik)</span>
+                    <span>{{ __('app.global_hub_map_title', ['count' => count($allLocations)]) }}</span>
                 </span>
 
                 <!-- Type Filter Chips -->
                 <div class="flex items-center bg-white p-1 rounded-lg border border-slate-200 text-xs font-medium shadow-2xs">
                     <button type="button" onclick="filterMapLocations('all')" id="btnFilterAll" class="px-2.5 py-1 rounded-md bg-blue-600 text-white transition shadow-xs">
-                        Semua ({{ count($allLocations) }})
+                        {{ __('app.all_locations', ['count' => count($allLocations)]) }}
                     </button>
                     <button type="button" onclick="filterMapLocations('port')" id="btnFilterPort" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition">
-                        🚢 Pelabuhan Laut ({{ $allLocations->where('type', 'port')->count() }})
+                        {{ __('app.maritime_ports', ['count' => $allLocations->where('type', 'port')->count()]) }}
                     </button>
                     <button type="button" onclick="filterMapLocations('airport')" id="btnFilterAirport" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition">
-                        ✈️ Bandara Udara ({{ $allLocations->where('type', 'airport')->count() }})
+                        {{ __('app.airports', ['count' => $allLocations->where('type', 'airport')->count()]) }}
                     </button>
                     <button type="button" onclick="filterMapLocations('hub')" id="btnFilterHub" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition">
-                        ⚓ Koridor Transit ({{ $allLocations->where('type', 'hub')->count() }})
+                        {{ __('app.transit_corridors', ['count' => $allLocations->where('type', 'hub')->count()]) }}
                     </button>
                 </div>
             </div>
@@ -55,17 +55,17 @@
                 <button type="button" id="btnToggleLocRotate" onclick="toggleLocAutoRotate()"
                     class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 transition flex items-center gap-1.5 shadow-xs">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                    <span>Putar Otomatis</span>
+                    <span>{{ __('app.globe_autorotate') }}</span>
                 </button>
 
                 <div class="bg-white p-1 rounded-lg border border-slate-200 flex items-center text-xs font-medium shadow-2xs">
                     <button type="button" onclick="switchLocMapView('3d')" id="btnLocView3D"
                         class="px-3 py-1 rounded-md bg-blue-600 text-white shadow-xs transition">
-                        🌍 Globe 3D
+                        {{ __('app.map_toggle_3d') }}
                     </button>
                     <button type="button" onclick="switchLocMapView('2d')" id="btnLocView2D"
                         class="px-3 py-1 rounded-md text-slate-600 hover:text-slate-900 transition">
-                        🗺️ Peta Taktis 2D
+                        {{ __('app.map_toggle_2d') }}
                     </button>
                 </div>
             </div>
@@ -76,7 +76,7 @@
             <div id="locGlobeViz" class="w-full h-full cursor-grab active:cursor-grabbing flex items-center justify-center"></div>
             <div class="absolute bottom-3 left-4 bg-white/90 backdrop-blur-xs px-3.5 py-2 rounded-lg border border-slate-200 text-[11px] text-slate-600 flex items-center gap-2 shadow-xs pointer-events-none">
                 <svg class="w-4 h-4 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/></svg>
-                <span>Putar globe 360&deg; • Klik titik pelabuhan / bandara untuk melihat informasi &amp; telemetri</span>
+                <span>{{ __('app.globe_hub_hint') }}</span>
             </div>
         </div>
 
@@ -85,26 +85,26 @@
             <!-- 2D Layer Switcher Bar -->
             <div class="px-5 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-slate-500 font-semibold text-xs">Tampilan Peta:</span>
+                    <span class="text-slate-500 font-semibold text-xs">{{ __('app.map_view_label') }}</span>
                     <button type="button" onclick="setLocLeafletLayer('satellite')" id="btnLocLayerSat" class="px-2.5 py-1 rounded-md bg-blue-600 text-white font-medium transition text-xs shadow-xs">
-                        🛰️ Satelit Asli + Label
+                        {{ __('app.layer_sat') }}
                     </button>
                     <button type="button" onclick="setLocLeafletLayer('osm')" id="btnLocLayerOsm" class="px-2.5 py-1 rounded-md bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 font-medium transition text-xs shadow-xs">
-                        🗺️ Detail Wilayah (OSM)
+                        {{ __('app.layer_osm') }}
                     </button>
                     <button type="button" onclick="setLocLeafletLayer('voyager')" id="btnLocLayerVoy" class="px-2.5 py-1 rounded-md bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 font-medium transition text-xs shadow-xs">
-                        🌍 Atlas Kartografi
+                        {{ __('app.layer_voy') }}
                     </button>
                     <button type="button" onclick="setLocLeafletLayer('streets')" id="btnLocLayerStr" class="px-2.5 py-1 rounded-md bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 font-medium transition text-xs shadow-xs">
-                        🏙️ Peta Jalan
+                        {{ __('app.layer_str') }}
                     </button>
                     <button type="button" onclick="setLocLeafletLayer('topo')" id="btnLocLayerTop" class="px-2.5 py-1 rounded-md bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 font-medium transition text-xs shadow-xs">
-                        🏔️ Relief Topografi
+                        {{ __('app.layer_topo') }}
                     </button>
                 </div>
                 <div class="text-[11px] text-emerald-700 font-medium flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    Label nama pelabuhan &amp; bandara aktif
+                    {{ __('app.hub_labels_active') }}
                 </div>
             </div>
             <div id="allLocationsMap" class="w-full h-[480px] z-10"></div>
@@ -115,19 +115,19 @@
             <div class="flex items-center gap-5 flex-wrap">
                 <span class="flex items-center gap-1.5 font-medium text-slate-800">
                     <span class="w-3.5 h-3.5 rounded-full bg-cyan-100 text-cyan-700 flex items-center justify-center text-[9px]">🚢</span>
-                    Pelabuhan Laut (Maritime Port)
+                    {{ __('app.legend_port') }}
                 </span>
                 <span class="flex items-center gap-1.5 font-medium text-slate-800">
                     <span class="w-3.5 h-3.5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-[9px]">✈️</span>
-                    Bandara Kargo Udara (Airport Hub)
+                    {{ __('app.legend_airport') }}
                 </span>
                 <span class="flex items-center gap-1.5 font-medium text-slate-800">
                     <span class="w-3.5 h-3.5 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-[9px]">⚓</span>
-                    Koridor Selat / Transit (Canal Corridor)
+                    {{ __('app.legend_canal') }}
                 </span>
             </div>
             <div class="text-slate-500 font-mono text-xs">
-                Total: <strong class="text-blue-600 font-bold">{{ count($allLocations) }} Hub Global Terdaftar</strong>
+                {{ __('app.total_registered_hubs', ['count' => count($allLocations)]) }}
             </div>
         </div>
     </div>
@@ -136,62 +136,60 @@
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm kpi-card cursor-default">
             <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
-                <span>Pelabuhan Laut</span>
+                <span>{{ __('app.maritime_ports', ['count' => '']) }}</span>
                 <span class="text-base">🚢</span>
             </div>
             <div class="text-2xl font-bold text-slate-900 font-mono mt-1">{{ $allLocations->where('type', 'port')->count() }}</div>
-            <div class="text-[10px] text-slate-400">Terminal Peti Kemas</div>
+            <div class="text-[10px] text-slate-400">{{ __('app.container_terminals') }}</div>
         </div>
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm kpi-card cursor-default">
             <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
-                <span>Bandara Udara</span>
+                <span>{{ __('app.airports', ['count' => '']) }}</span>
                 <span class="text-base">✈️</span>
             </div>
             <div class="text-2xl font-bold text-slate-900 font-mono mt-1">{{ $allLocations->where('type', 'airport')->count() }}</div>
-            <div class="text-[10px] text-slate-400">Terminal Kargo Udara</div>
+            <div class="text-[10px] text-slate-400">{{ __('app.air_cargo_terminals') }}</div>
         </div>
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm kpi-card cursor-default">
             <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
-                <span>Koridor Transit</span>
+                <span>{{ __('app.transit_corridors', ['count' => '']) }}</span>
                 <span class="text-base">⚓</span>
             </div>
             <div class="text-2xl font-bold text-slate-900 font-mono mt-1">{{ $allLocations->where('type', 'hub')->count() }}</div>
-            <div class="text-[10px] text-slate-400">Selat &amp; Kanal Pelayaran</div>
+            <div class="text-[10px] text-slate-400">{{ __('app.straits_canals') }}</div>
         </div>
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm kpi-card cursor-default">
             <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
-                <span>Negara Terkoneksi</span>
+                <span>{{ __('app.strategic_hub_countries') }}</span>
                 <span class="text-base">🌐</span>
             </div>
             <div class="text-2xl font-bold text-slate-900 font-mono mt-1">{{ $allLocations->pluck('country')->unique()->count() }}</div>
-            <div class="text-[10px] text-slate-400">Negara Hub Strategis</div>
+            <div class="text-[10px] text-slate-400">{{ __('app.strategic_hub_countries') }}</div>
         </div>
     </div>
 
     <!-- Admin Add Location Modal -->
     @if(auth()->user()->isAdmin())
     <div id="addLocModal" class="hidden bg-white p-6 rounded-xl border border-slate-200 shadow-lg space-y-4">
-        <h2 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Daftarkan Hub Maritim atau Bandara Baru</h2>
+        <h2 class="text-xs font-bold text-slate-800 uppercase tracking-wider">{{ __('app.add_location_modal_title') }}</h2>
         <form method="POST" action="{{ route('locations.store') }}" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-xs">
             @csrf
             <div>
-                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Nama Hub / Pelabuhan <span class="text-rose-500">*</span></label>
+                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">{{ __('app.col_hub_name') }} <span class="text-rose-500">*</span></label>
                 <input type="text" name="name" required placeholder="Contoh: Port of Antwerp" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500">
             </div>
 
             <div>
-                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Kode Hub <span class="text-rose-500">*</span></label>
+                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">{{ __('app.col_code') }} <span class="text-rose-500">*</span></label>
                 <input type="text" name="code" required placeholder="Contoh: BEANR" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 uppercase font-mono focus:bg-white focus:ring-2 focus:ring-blue-500">
             </div>
 
             <div>
-                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Tipe Fasilitas <span class="text-rose-500">*</span></label>
+                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">{{ __('app.col_facility_type') }} <span class="text-rose-500">*</span></label>
                 <select name="type" required class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500">
-                    <option value="port">Pelabuhan Peti Kemas (Maritime Port)</option>
-                    <option value="airport">Bandara Kargo Udara (Airport)</option>
-                    <option value="hub">Koridor / Selat Transit (Transit Hub)</option>
-                    <option value="warehouse">Gudang Logistik Darat (Warehouse)</option>
-                    <option value="customs">Pos Pemeriksaan Kepabeanan (Customs)</option>
+                    <option value="port">{{ __('app.legend_port') }}</option>
+                    <option value="airport">{{ __('app.legend_airport') }}</option>
+                    <option value="hub">{{ __('app.legend_canal') }}</option>
                 </select>
             </div>
 
@@ -206,7 +204,7 @@
             </div>
 
             <div>
-                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Koordinat (Latitude, Longitude) <span class="text-rose-500">*</span></label>
+                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">{{ __('app.col_coordinates') }} <span class="text-rose-500">*</span></label>
                 <div class="grid grid-cols-2 gap-2">
                     <input type="number" step="0.0001" name="latitude" required placeholder="51.2194" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 font-mono focus:bg-white focus:ring-2 focus:ring-blue-500">
                     <input type="number" step="0.0001" name="longitude" required placeholder="4.4025" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 font-mono focus:bg-white focus:ring-2 focus:ring-blue-500">
@@ -218,7 +216,7 @@
                     {{ __('app.btn_cancel') }}
                 </button>
                 <button type="submit" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs shadow-sm transition">
-                    Simpan Hub
+                    {{ __('app.btn_save_hub') }}
                 </button>
             </div>
         </form>
@@ -229,10 +227,61 @@
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
             <h2 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                <span>Daftar Direktori Hub &amp; Pelabuhan</span>
+                <span>{{ __('app.hub_directory_list') }}</span>
             </h2>
-            <span class="text-[11px] text-slate-500">Klik "Fokuskan di Peta" untuk melihat lokasi seketika</span>
+            <span class="text-[11px] text-slate-500">{{ __('app.focus_hint') }}</span>
         </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-500 uppercase font-semibold border-b border-slate-200">
+                    <tr>
+                        <th class="px-5 py-3.5">{{ __('app.col_hub_name') }}</th>
+                        <th class="px-4 py-3.5">{{ __('app.col_code') }}</th>
+                        <th class="px-4 py-3.5">{{ __('app.col_facility_type') }}</th>
+                        <th class="px-4 py-3.5">{{ __('app.col_city_country') }}</th>
+                        <th class="px-4 py-3.5">{{ __('app.col_coordinates') }}</th>
+                        <th class="px-5 py-3.5 text-right">{{ __('app.col_nav_weather') }}</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-700">
+                    @forelse($locations as $loc)
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="px-5 py-4 font-bold text-slate-900 text-sm">
+                            <a href="{{ route('locations.show', $loc->id) }}" class="text-blue-600 hover:underline flex items-center gap-2">
+                                <span class="text-base">{{ $loc->type === 'port' ? '🚢' : ($loc->type === 'airport' ? '✈️' : '⚓') }}</span>
+                                <span>{{ $loc->name }}</span>
+                            </a>
+                        </td>
+                        <td class="px-4 py-4 font-mono font-bold text-blue-600">{{ $loc->code }}</td>
+                        <td class="px-4 py-4">
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase
+                                {{ $loc->type === 'port' ? 'bg-cyan-50 text-cyan-700 border border-cyan-200' : ($loc->type === 'airport' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-amber-50 text-amber-700 border border-amber-200') }}">
+                                {{ $loc->type === 'port' ? __('app.transport_mode_sea') : ($loc->type === 'airport' ? __('app.transport_mode_air') : __('app.legend_canal')) }}
+                            </span>
+                        </td>
+                        <td class="px-4 py-4 font-medium text-slate-700">{{ $loc->city }}, {{ $loc->country }}</td>
+                        <td class="px-4 py-4 font-mono text-[11px] text-slate-500">
+                            {{ round($loc->latitude, 4) }}&deg;, {{ round($loc->longitude, 4) }}&deg;
+                        </td>
+                        <td class="px-5 py-4 text-right">
+                            <div class="flex items-center justify-end gap-2">
+                                <button type="button" onclick="focusLocationOnMap({{ $loc->latitude }}, {{ $loc->longitude }}, '{{ addslashes($loc->name) }}')"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-medium transition shadow-2xs">
+                                    <span>📍</span> <span>{{ __('app.btn_focus_map') }}</span>
+                                </button>
+                                <a href="{{ route('locations.show', $loc->id) }}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-medium transition">
+                                    <span>{!! __('app.btn_weather') !!}</span>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="6" class="px-5 py-8 text-center text-slate-500">{{ __('app.no_locations_registered') }}</td>
+                    </tr>
+                    @endforelse
+                </tbody>
 
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
@@ -259,7 +308,7 @@
                         <td class="px-4 py-4">
                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase
                                 {{ $loc->type === 'port' ? 'bg-cyan-50 text-cyan-700 border border-cyan-200' : ($loc->type === 'airport' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-amber-50 text-amber-700 border border-amber-200') }}">
-                                {{ $loc->type === 'port' ? 'Pelabuhan Laut' : ($loc->type === 'airport' ? 'Bandara Kargo' : 'Koridor Transit') }}
+                                {{ $loc->type === 'port' ? __('app.facility_port') : ($loc->type === 'airport' ? __('app.facility_airport') : __('app.facility_corridor')) }}
                             </span>
                         </td>
                         <td class="px-4 py-4 font-medium text-slate-700">{{ $loc->city }}, {{ $loc->country }}</td>
@@ -270,17 +319,17 @@
                             <div class="flex items-center justify-end gap-2">
                                 <button type="button" onclick="focusLocationOnMap({{ $loc->latitude }}, {{ $loc->longitude }}, '{{ addslashes($loc->name) }}')"
                                     class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-medium transition shadow-2xs">
-                                    <span>📍</span> <span>Fokuskan di Peta</span>
+                                    <span>📍</span> <span>{{ __('app.btn_focus_map') }}</span>
                                 </button>
                                 <a href="{{ route('locations.show', $loc->id) }}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-medium transition">
-                                    <span>Cuaca &rarr;</span>
+                                    <span>{!! __('app.btn_weather') !!}</span>
                                 </a>
                             </div>
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="px-5 py-8 text-center text-slate-500">Belum ada lokasi hub terdaftar.</td>
+                        <td colspan="6" class="px-5 py-8 text-center text-slate-500">{{ __('app.no_locations_registered') }}</td>
                     </tr>
                     @endforelse
                 </tbody>
@@ -469,12 +518,12 @@
             marker.bindPopup(`
                 <div style="font-size: 11px; font-family: inherit; color: #0f172a; min-width: 170px;">
                     <strong style="color: ${themeColor}; font-size: 12px;">${symbol} ${loc.name}</strong><br/>
-                    <span style="font-weight: 800; font-family: monospace; color: #0284c7;">KODE: ${loc.code}</span><br/>
+                    <span style="font-weight: 800; font-family: monospace; color: #0284c7;">{{ __('app.col_code') }}: ${loc.code}</span><br/>
                     <span style="color: #475569;">${loc.city}, ${loc.country}</span><br/>
                     <span style="font-family: monospace; font-size: 10px; color: #64748b;">${Number(loc.latitude).toFixed(4)}&deg;, ${Number(loc.longitude).toFixed(4)}&deg;</span>
                     <div style="margin-top: 8px; padding-top: 4px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end;">
                         <a href="/locations/${loc.id}" style="font-weight: 700; color: #0284c7; text-decoration: none; font-size: 11px;">
-                            Lihat Telemetri Cuaca &rarr;
+                            {!! __('app.view_weather_telemetry_arrow') !!}
                         </a>
                     </div>
                 </div>

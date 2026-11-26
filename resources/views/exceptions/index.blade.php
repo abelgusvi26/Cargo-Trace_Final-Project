@@ -28,7 +28,7 @@
             <div>
                 <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">{{ __('app.exc_type') }}</label>
                 <select name="type" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500">
-                    <option value="">-- Semua Jenis Gangguan --</option>
+                    <option value="">-- {{ __('app.filter_all_types') }} --</option>
                     @foreach($exceptionTypes as $k => $v)
                     <option value="{{ $k }}" {{ request('type') === $k ? 'selected' : '' }}>{{ $v }}</option>
                     @endforeach
@@ -38,7 +38,7 @@
             <div>
                 <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">{{ __('app.exc_severity') }}</label>
                 <select name="severity" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500">
-                    <option value="">-- Semua Tingkat Keparahan --</option>
+                    <option value="">-- {{ __('app.filter_all_severities') }} --</option>
                     @foreach($severities as $sev)
                     <option value="{{ $sev }}" {{ request('severity') === $sev ? 'selected' : '' }}>
                         {{ __('app.severity_' . strtolower($sev)) ?? $sev }}
@@ -67,7 +67,7 @@
                         <th class="px-5 py-3.5">{{ __('app.col_shipment_no') }}</th>
                         <th class="px-4 py-3.5">{{ __('app.exc_type') }} &amp; {{ __('app.exc_severity') }}</th>
                         <th class="px-4 py-3.5">{{ __('app.exc_description') }}</th>
-                        <th class="px-4 py-3.5">Terdeteksi</th>
+                        <th class="px-4 py-3.5">{{ __('app.detected_at') }}</th>
                         <th class="px-4 py-3.5">{{ __('app.col_status') }}</th>
                         <th class="px-4 py-3.5">{{ __('app.exc_resolution') }}</th>
                         <th class="px-5 py-3.5 text-right">{{ __('app.col_actions') }}</th>
@@ -93,7 +93,7 @@
 
                         <td class="px-4 py-4 max-w-xs">
                             <p class="text-slate-700 text-xs leading-relaxed line-clamp-2">{{ $exc->description }}</p>
-                            <span class="text-[10px] text-slate-400 font-mono">Oleh: {{ $exc->creator->name ?? 'Operator' }}</span>
+                            <span class="text-[10px] text-slate-400 font-mono">{{ __('app.recorded_by') }}: {{ $exc->creator->name ?? 'Operator' }}</span>
                         </td>
 
                         <td class="px-4 py-4 text-slate-600 font-mono">
@@ -114,10 +114,10 @@
                                 {{ $exc->resolution_notes }}
                             </div>
                             <div class="text-[10px] text-slate-400 mt-0.5 font-mono">
-                                Diselesaikan oleh {{ $exc->resolver->name ?? 'Staf' }} pada {{ $exc->resolved_at->format('d M H:i') }}
+                                {{ __('app.resolved_by_info', ['name' => $exc->resolver->name ?? 'Staff', 'time' => $exc->resolved_at->format('d M H:i')]) }}
                             </div>
                             @else
-                            <span class="text-slate-400 italic text-[11px]">Sedang dalam investigasi tim</span>
+                            <span class="text-slate-400 italic text-[11px]">{{ __('app.under_investigation') }}</span>
                             @endif
                         </td>
 
@@ -129,7 +129,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="7" class="px-5 py-8 text-center text-slate-500">Tidak ada gangguan operasional yang sesuai dengan kriteria filter.</td>
+                        <td colspan="7" class="px-5 py-8 text-center text-slate-500">{{ __('app.no_exceptions_found') }}</td>
                     </tr>
                     @endforelse
                 </tbody>

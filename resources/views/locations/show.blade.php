@@ -16,14 +16,14 @@
                 <span>{{ $location->name }}</span>
             </h1>
             <p class="text-xs text-slate-500 mt-0.5">
-                {{ $location->city }}, {{ $location->country }} • Tipe Fasilitas: 
+                {{ $location->city }}, {{ $location->country }} • {{ __('app.col_facility_type') }}: 
                 <span class="uppercase font-semibold text-blue-600">
-                    {{ $location->type === 'port' ? 'Pelabuhan Laut' : ($location->type === 'airport' ? 'Bandara Kargo' : 'Koridor Transit') }}
+                    {{ $location->type === 'port' ? __('app.facility_port') : ($location->type === 'airport' ? __('app.facility_airport') : __('app.facility_corridor')) }}
                 </span>
             </p>
         </div>
         <a href="{{ route('locations.index') }}" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition flex items-center gap-1.5 shadow-2xs">
-            <span>&larr;</span> <span>Kembali ke Direktori Hub</span>
+            <span>&larr;</span> <span>{{ __('app.btn_back_to_hubs') }}</span>
         </a>
     </div>
 
@@ -37,19 +37,19 @@
                 </span>
                 <h2 class="text-xl font-bold text-slate-900 mt-1">{{ $location->name }}</h2>
                 <p class="text-xs text-slate-500 font-mono">
-                    Koordinat: <span class="text-blue-600 font-semibold">{{ $location->latitude }}&deg; N, {{ $location->longitude }}&deg; E</span>
+                    {{ __('app.col_coordinates') }}: <span class="text-blue-600 font-semibold">{{ $location->latitude }}&deg; N, {{ $location->longitude }}&deg; E</span>
                 </p>
             </div>
             <div class="text-right">
                 <div class="text-4xl font-black text-slate-900">{{ $weather['temperature_c'] ?? '--' }} &deg;C</div>
-                <div class="text-xs text-blue-600 font-semibold mt-0.5">{{ $weather['condition'] ?? 'Cuaca Cerah' }}</div>
+                <div class="text-xs text-blue-600 font-semibold mt-0.5">{{ $weather['condition'] ?? __('app.weather_clear') }}</div>
             </div>
         </div>
 
         <div class="grid grid-cols-3 gap-3 pt-4 text-xs">
             <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
                 <div class="text-[10px] text-slate-500 uppercase font-bold">{{ __('app.wind_velocity') }}</div>
-                <div class="font-bold text-slate-900 text-sm mt-0.5">{{ $weather['windspeed_kmh'] ?? '-' }} km/jam</div>
+                <div class="font-bold text-slate-900 text-sm mt-0.5">{{ $weather['windspeed_kmh'] ?? '-' }} km/{{ __('app.hours_abbr') }}</div>
             </div>
             <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
                 <div class="text-[10px] text-slate-500 uppercase font-bold">{{ __('app.service_engine') }}</div>
@@ -66,20 +66,20 @@
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-5 py-3 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-2">
-                <span class="font-semibold text-slate-800 uppercase tracking-wider text-[11px]">Peta Citra Satelit Hub:</span>
+                <span class="font-semibold text-slate-800 uppercase tracking-wider text-[11px]">{{ __('app.hub_satellite_title') }}</span>
                 <button type="button" onclick="setSingleLocLayer('satellite')" id="btnSingleSat" class="px-2.5 py-1 rounded-md bg-blue-600 text-white font-medium transition text-xs shadow-xs">
-                    🛰️ Satelit Asli + Label
+                    {{ __('app.btn_sat_label') }}
                 </button>
                 <button type="button" onclick="setSingleLocLayer('osm')" id="btnSingleOsm" class="px-2.5 py-1 rounded-md bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 font-medium transition text-xs shadow-xs">
-                    🗺️ Detail Jalan (OSM)
+                    {{ __('app.btn_osm_label') }}
                 </button>
                 <button type="button" onclick="setSingleLocLayer('voyager')" id="btnSingleVoy" class="px-2.5 py-1 rounded-md bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 font-medium transition text-xs shadow-xs">
-                    🌍 Atlas Kartografi
+                    {{ __('app.btn_voy_label') }}
                 </button>
             </div>
             <div class="text-[11px] text-emerald-700 font-medium flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                Zoom presisi ke fasilitas terminal
+                {{ __('app.zoom_terminal_hint') }}
             </div>
         </div>
         <div id="singleLocationMap" class="w-full h-96 z-10"></div>
@@ -167,7 +167,7 @@
         marker.bindPopup(`
             <div style="font-size: 12px; font-family: inherit; color: #0f172a; min-width: 160px;">
                 <strong style="color: ${color}; font-size: 13px;">${symbol} {{ $location->name }}</strong><br/>
-                <span style="font-weight: 800; font-family: monospace; color: #0284c7;">KODE: {{ $location->code }}</span><br/>
+                <span style="font-weight: 800; font-family: monospace; color: #0284c7;">{{ __('app.col_code') }}: {{ $location->code }}</span><br/>
                 <span style="color: #475569;">{{ $location->city }}, {{ $location->country }}</span><br/>
                 <span style="font-family: monospace; font-size: 10px; color: #64748b;">${lat.toFixed(4)}&deg;, ${lng.toFixed(4)}&deg;</span>
             </div>
