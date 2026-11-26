@@ -117,42 +117,42 @@
     <!-- Metric KPI Cards -->
     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         <!-- Total Shipments -->
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-1">
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-1 kpi-card cursor-default">
             <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('app.kpi_total') }}</div>
             <div class="text-2xl font-bold text-slate-900">{{ $metrics['total_shipments'] }}</div>
             <div class="text-[11px] text-slate-400">Unit kargo</div>
         </div>
 
         <!-- In Transit -->
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-1">
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-1 kpi-card cursor-default">
             <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('app.kpi_in_transit') }}</div>
             <div class="text-2xl font-bold text-blue-600">{{ $metrics['in_transit_count'] }}</div>
             <div class="text-[11px] text-slate-400">Dalam perjalanan</div>
         </div>
 
         <!-- Delivered -->
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-1">
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-1 kpi-card cursor-default">
             <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('app.kpi_delivered') }}</div>
             <div class="text-2xl font-bold text-emerald-600">{{ $metrics['delivered_count'] }}</div>
             <div class="text-[11px] text-slate-400">Tiba di tujuan</div>
         </div>
 
         <!-- Delayed -->
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-1">
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-1 kpi-card cursor-default">
             <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('app.kpi_delayed') }}</div>
             <div class="text-2xl font-bold text-amber-600">{{ $metrics['delayed_count'] }}</div>
             <div class="text-[11px] text-slate-400">Rasio: {{ $metrics['delay_rate'] }}%</div>
         </div>
 
         <!-- Open Exceptions -->
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-1">
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-1 kpi-card cursor-default">
             <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('app.kpi_exceptions') }}</div>
             <div class="text-2xl font-bold text-rose-600">{{ $metrics['open_exceptions'] }}</div>
             <div class="text-[11px] text-slate-400">Perlu tindakan</div>
         </div>
 
         <!-- On-Time Rate KPI -->
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-1">
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-1 kpi-card cursor-default">
             <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('app.kpi_ontime_rate') }}</div>
             <div class="text-2xl font-bold text-indigo-600">{{ $metrics['on_time_rate'] }}%</div>
             <div class="text-[11px] text-slate-400">{{ __('app.target_sla') }}</div>

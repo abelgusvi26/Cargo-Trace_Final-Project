@@ -134,7 +134,7 @@
 
     <!-- Quick Metrics Row -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm kpi-card cursor-default">
             <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
                 <span>Pelabuhan Laut</span>
                 <span class="text-base">🚢</span>
@@ -142,7 +142,7 @@
             <div class="text-2xl font-bold text-slate-900 font-mono mt-1">{{ $allLocations->where('type', 'port')->count() }}</div>
             <div class="text-[10px] text-slate-400">Terminal Peti Kemas</div>
         </div>
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm kpi-card cursor-default">
             <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
                 <span>Bandara Udara</span>
                 <span class="text-base">✈️</span>
@@ -150,7 +150,7 @@
             <div class="text-2xl font-bold text-slate-900 font-mono mt-1">{{ $allLocations->where('type', 'airport')->count() }}</div>
             <div class="text-[10px] text-slate-400">Terminal Kargo Udara</div>
         </div>
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm kpi-card cursor-default">
             <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
                 <span>Koridor Transit</span>
                 <span class="text-base">⚓</span>
@@ -158,7 +158,7 @@
             <div class="text-2xl font-bold text-slate-900 font-mono mt-1">{{ $allLocations->where('type', 'hub')->count() }}</div>
             <div class="text-[10px] text-slate-400">Selat &amp; Kanal Pelayaran</div>
         </div>
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm kpi-card cursor-default">
             <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
                 <span>Negara Terkoneksi</span>
                 <span class="text-base">🌐</span>

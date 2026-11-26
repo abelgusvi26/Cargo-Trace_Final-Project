@@ -137,6 +137,98 @@
         ::-webkit-scrollbar-track { background: #f8fafc; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* ============================================================
+           EFEK MENGAMBANG (FLOATING MICRO-INTERACTIONS) PADA ELEMEN KLIK
+           ============================================================ */
+
+        /* 1. Tombol (button), input aksi, portal tabs, dan link tombol */
+        button:not(:disabled):not([class*="leaflet"]),
+        a[class*="rounded"]:not([class*="leaflet"]):not([class*="line"]):not([class*="sr-only"]):not(nav[role="navigation"] a),
+        input[type="submit"],
+        input[type="button"],
+        .portal-tab,
+        .btn-float {
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+            will-change: transform, box-shadow;
+        }
+
+        /* Saat kursor diarahkan ke tombol / elemen yang mau ditekan: MENGAMBANG KE ATAS */
+        button:not(:disabled):not([class*="leaflet"]):hover,
+        a[class*="rounded"]:not([class*="leaflet"]):not([class*="line"]):not([class*="sr-only"]):not(nav[role="navigation"] a):hover,
+        input[type="submit"]:hover,
+        input[type="button"]:hover,
+        .portal-tab:hover,
+        .btn-float:hover {
+            transform: translateY(-3px) scale(1.015);
+            box-shadow: 0 10px 22px -3px rgba(15, 23, 42, 0.15), 0 4px 8px -2px rgba(15, 23, 42, 0.08);
+        }
+
+        /* Saat tombol diklik / ditekan (active): Efek membal taktil */
+        button:not(:disabled):not([class*="leaflet"]):active,
+        a[class*="rounded"]:not([class*="leaflet"]):not([class*="line"]):not([class*="sr-only"]):not(nav[role="navigation"] a):active,
+        input[type="submit"]:active,
+        input[type="button"]:active,
+        .portal-tab:active,
+        .btn-float:active {
+            transform: translateY(0px) scale(0.98);
+            box-shadow: 0 2px 4px -1px rgba(15, 23, 42, 0.10);
+        }
+
+        /* 2. Kartu KPI & Kartu Metrik Mengambang */
+        .kpi-card,
+        .metric-card,
+        .float-card {
+            transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease !important;
+            will-change: transform, box-shadow;
+        }
+        .kpi-card:hover,
+        .metric-card:hover,
+        .float-card:hover {
+            transform: translateY(-4px) !important;
+            box-shadow: 0 14px 26px -4px rgba(15, 23, 42, 0.12), 0 6px 12px -2px rgba(15, 23, 42, 0.05) !important;
+            border-color: #93c5fd !important;
+        }
+
+        /* 3. Kartu Pilihan Mode Jalur Pengiriman (Laut vs Udara) */
+        label.cursor-pointer > div {
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.15s ease;
+            will-change: transform, box-shadow;
+        }
+        label.cursor-pointer:hover > div {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px -4px rgba(15, 23, 42, 0.12);
+        }
+        label.cursor-pointer:active > div {
+            transform: translateY(0px) scale(0.98);
+        }
+
+        /* 4. Link Navigasi Sidebar */
+        aside nav a {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease, color 0.15s ease, box-shadow 0.2s ease;
+        }
+        aside nav a:hover {
+            transform: translateX(4px) translateY(-1px);
+            box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+        }
+        aside nav a:active {
+            transform: translateX(2px) scale(0.99);
+        }
+
+        /* 5. Input Field saat fokus -> efek terangkat halus */
+        input:not([type="checkbox"]):not([type="radio"]):focus,
+        select:focus,
+        textarea:focus {
+            box-shadow: 0 4px 14px -1px rgba(59, 130, 246, 0.20), 0 0 0 1px rgba(59, 130, 246, 0.5) !important;
+        }
+
+        /* 6. Baris Tabel Pengiriman & Log */
+        tbody tr {
+            transition: background-color 0.15s ease;
+        }
+        tbody tr:hover {
+            background-color: #f8fafc !important;
+        }
     </style>
 </head>
 <body class="h-full {{ $roleTheme['body_class'] }} text-slate-800 antialiased" style="{{ $roleTheme['bg_color'] }}">
