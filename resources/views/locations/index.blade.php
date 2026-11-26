@@ -4,19 +4,19 @@
 <div class="space-y-6">
 
     <!-- Header Banner -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-3 border-b border-slate-800">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-3 border-b border-slate-200">
         <div>
-            <h1 class="text-2xl font-black text-white tracking-tight flex items-center gap-2.5">
-                <span class="inline-block w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2.5">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-blue-500"></span>
                 <span>{{ __('app.locations_title') }}</span>
             </h1>
-            <p class="text-xs text-slate-400 mt-0.5">
+            <p class="text-xs text-slate-500 mt-0.5">
                 Jaringan pelabuhan peti kemas internasional (Jalur Laut 🚢) dan bandara kargo udara (Jalur Udara ✈️)
             </p>
         </div>
         @if(auth()->user()->isAdmin())
         <button type="button" onclick="document.getElementById('addLocModal').classList.toggle('hidden')"
-            class="px-4 py-2.5 bg-gradient-to-r from-sky-600 to-cyan-600 hover:from-sky-500 hover:to-cyan-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-sky-500/20 transition self-start sm:self-auto flex items-center gap-2">
+            class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold shadow-sm transition self-start sm:self-auto flex items-center gap-2">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
             <span>+ Tambah Hub / Pelabuhan</span>
         </button>
@@ -24,27 +24,27 @@
     </div>
 
     <!-- 1. HERO INTERACTIVE GLOBAL HUB MAP (3D Globe & 2D Tactical Satellite Map) -->
-    <div class="glass-panel rounded-2xl shadow-2xl overflow-hidden border border-slate-800 w-full">
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-slate-200 w-full">
         <!-- Map Header Controls -->
-        <div class="px-5 py-3.5 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3 bg-slate-900/80">
+        <div class="px-5 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50">
             <div class="flex items-center gap-2.5 flex-wrap">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-black uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-500/40">
-                    <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                    <span class="w-2 h-2 rounded-full bg-blue-500"></span>
                     <span>Peta Jaringan Hub Global ({{ count($allLocations) }} Titik)</span>
                 </span>
 
                 <!-- Type Filter Chips -->
-                <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 text-[11px] font-bold">
-                    <button type="button" onclick="filterMapLocations('all')" id="btnFilterAll" class="px-2.5 py-0.5 rounded-lg bg-sky-600 text-white transition shadow-sm">
+                <div class="flex items-center bg-white p-1 rounded-lg border border-slate-200 text-xs font-medium shadow-2xs">
+                    <button type="button" onclick="filterMapLocations('all')" id="btnFilterAll" class="px-2.5 py-1 rounded-md bg-blue-600 text-white transition shadow-xs">
                         Semua ({{ count($allLocations) }})
                     </button>
-                    <button type="button" onclick="filterMapLocations('port')" id="btnFilterPort" class="px-2.5 py-0.5 rounded-lg text-slate-400 hover:text-white transition">
+                    <button type="button" onclick="filterMapLocations('port')" id="btnFilterPort" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition">
                         🚢 Pelabuhan Laut ({{ $allLocations->where('type', 'port')->count() }})
                     </button>
-                    <button type="button" onclick="filterMapLocations('airport')" id="btnFilterAirport" class="px-2.5 py-0.5 rounded-lg text-slate-400 hover:text-white transition">
+                    <button type="button" onclick="filterMapLocations('airport')" id="btnFilterAirport" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition">
                         ✈️ Bandara Udara ({{ $allLocations->where('type', 'airport')->count() }})
                     </button>
-                    <button type="button" onclick="filterMapLocations('hub')" id="btnFilterHub" class="px-2.5 py-0.5 rounded-lg text-slate-400 hover:text-white transition">
+                    <button type="button" onclick="filterMapLocations('hub')" id="btnFilterHub" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition">
                         ⚓ Koridor Transit ({{ $allLocations->where('type', 'hub')->count() }})
                     </button>
                 </div>
@@ -53,18 +53,18 @@
             <!-- 3D vs 2D Toggle -->
             <div class="flex items-center gap-2">
                 <button type="button" id="btnToggleLocRotate" onclick="toggleLocAutoRotate()"
-                    class="px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-800 text-xs font-bold text-cyan-400 hover:text-white transition flex items-center gap-1.5 shadow-sm">
-                    <svg class="w-3.5 h-3.5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 transition flex items-center gap-1.5 shadow-xs">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                     <span>Putar Otomatis</span>
                 </button>
 
-                <div class="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center text-xs font-bold shadow-inner">
+                <div class="bg-white p-1 rounded-lg border border-slate-200 flex items-center text-xs font-medium shadow-2xs">
                     <button type="button" onclick="switchLocMapView('3d')" id="btnLocView3D"
-                        class="px-3 py-1 rounded-lg bg-sky-600 text-white shadow-sm transition">
+                        class="px-3 py-1 rounded-md bg-blue-600 text-white shadow-xs transition">
                         🌍 Globe 3D
                     </button>
                     <button type="button" onclick="switchLocMapView('2d')" id="btnLocView2D"
-                        class="px-3 py-1 rounded-lg text-slate-400 hover:text-white transition">
+                        class="px-3 py-1 rounded-md text-slate-600 hover:text-slate-900 transition">
                         🗺️ Peta Taktis 2D
                     </button>
                 </div>
@@ -74,119 +74,119 @@
         <!-- 3D Globe Container -->
         <div id="locGlobe3DContainer" class="globe-container relative" style="height: 480px;">
             <div id="locGlobeViz" class="w-full h-full cursor-grab active:cursor-grabbing flex items-center justify-center"></div>
-            <div class="absolute bottom-3 left-4 bg-slate-950/85 backdrop-blur-md px-3.5 py-2 rounded-xl border border-slate-800 text-[11px] text-slate-300 flex items-center gap-2 shadow-lg pointer-events-none">
-                <svg class="w-4 h-4 text-sky-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/></svg>
-                <span>Putar globe 360&deg; • Klik titik pelabuhan / bandara untuk melihat informasi & telemetri</span>
+            <div class="absolute bottom-3 left-4 bg-white/90 backdrop-blur-xs px-3.5 py-2 rounded-lg border border-slate-200 text-[11px] text-slate-600 flex items-center gap-2 shadow-xs pointer-events-none">
+                <svg class="w-4 h-4 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/></svg>
+                <span>Putar globe 360&deg; • Klik titik pelabuhan / bandara untuk melihat informasi &amp; telemetri</span>
             </div>
         </div>
 
         <!-- 2D Leaflet Tactical Map Container (Hidden by default, toggleable) -->
         <div id="locLeaflet2DContainer" class="hidden w-full relative">
             <!-- 2D Layer Switcher Bar -->
-            <div class="px-5 py-2.5 bg-slate-950/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="px-5 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-slate-400 font-bold text-[11px]">Tampilan Peta:</span>
-                    <button type="button" onclick="setLocLeafletLayer('satellite')" id="btnLocLayerSat" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-bold transition text-[11px] shadow-sm">
-                        🛰️ Satelit Asli + Label Negara & Kota
+                    <span class="text-slate-500 font-semibold text-xs">Tampilan Peta:</span>
+                    <button type="button" onclick="setLocLeafletLayer('satellite')" id="btnLocLayerSat" class="px-2.5 py-1 rounded-md bg-blue-600 text-white font-medium transition text-xs shadow-xs">
+                        🛰️ Satelit Asli + Label
                     </button>
-                    <button type="button" onclick="setLocLeafletLayer('osm')" id="btnLocLayerOsm" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold transition text-[11px]">
-                        🗺️ Detail Wilayah, Kota & Desa (OSM)
+                    <button type="button" onclick="setLocLeafletLayer('osm')" id="btnLocLayerOsm" class="px-2.5 py-1 rounded-md bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 font-medium transition text-xs shadow-xs">
+                        🗺️ Detail Wilayah (OSM)
                     </button>
-                    <button type="button" onclick="setLocLeafletLayer('voyager')" id="btnLocLayerVoy" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold transition text-[11px]">
-                        🌍 Atlas Kartografi Dunia (CartoDB)
+                    <button type="button" onclick="setLocLeafletLayer('voyager')" id="btnLocLayerVoy" class="px-2.5 py-1 rounded-md bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 font-medium transition text-xs shadow-xs">
+                        🌍 Atlas Kartografi
                     </button>
-                    <button type="button" onclick="setLocLeafletLayer('streets')" id="btnLocLayerStr" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold transition text-[11px]">
-                        🏙️ Peta Jalan & Navigasi
+                    <button type="button" onclick="setLocLeafletLayer('streets')" id="btnLocLayerStr" class="px-2.5 py-1 rounded-md bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 font-medium transition text-xs shadow-xs">
+                        🏙️ Peta Jalan
                     </button>
-                    <button type="button" onclick="setLocLeafletLayer('topo')" id="btnLocLayerTop" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold transition text-[11px]">
-                        🏔️ Relief Topografi 3D
+                    <button type="button" onclick="setLocLeafletLayer('topo')" id="btnLocLayerTop" class="px-2.5 py-1 rounded-md bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 font-medium transition text-xs shadow-xs">
+                        🏔️ Relief Topografi
                     </button>
                 </div>
-                <div class="text-[11px] text-emerald-400 font-mono font-bold flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                    Label nama pelabuhan & bandara aktif
+                <div class="text-[11px] text-emerald-700 font-medium flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    Label nama pelabuhan &amp; bandara aktif
                 </div>
             </div>
             <div id="allLocationsMap" class="w-full h-[480px] z-10"></div>
         </div>
 
         <!-- Hub Legend Bar -->
-        <div class="px-5 py-3 bg-slate-950/95 text-xs text-slate-400 flex flex-wrap items-center justify-between border-t border-slate-800">
+        <div class="px-5 py-3 bg-white text-xs text-slate-600 flex flex-wrap items-center justify-between border-t border-slate-200">
             <div class="flex items-center gap-5 flex-wrap">
-                <span class="flex items-center gap-1.5 font-bold text-white">
-                    <span class="w-3.5 h-3.5 rounded-full bg-cyan-500/20 border border-cyan-400 text-cyan-300 flex items-center justify-center text-[9px]">🚢</span>
+                <span class="flex items-center gap-1.5 font-medium text-slate-800">
+                    <span class="w-3.5 h-3.5 rounded-full bg-cyan-100 text-cyan-700 flex items-center justify-center text-[9px]">🚢</span>
                     Pelabuhan Laut (Maritime Port)
                 </span>
-                <span class="flex items-center gap-1.5 font-bold text-white">
-                    <span class="w-3.5 h-3.5 rounded-full bg-sky-500/20 border border-sky-400 text-sky-300 flex items-center justify-center text-[9px]">✈️</span>
+                <span class="flex items-center gap-1.5 font-medium text-slate-800">
+                    <span class="w-3.5 h-3.5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-[9px]">✈️</span>
                     Bandara Kargo Udara (Airport Hub)
                 </span>
-                <span class="flex items-center gap-1.5 font-bold text-white">
-                    <span class="w-3.5 h-3.5 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 flex items-center justify-center text-[9px]">⚓</span>
+                <span class="flex items-center gap-1.5 font-medium text-slate-800">
+                    <span class="w-3.5 h-3.5 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-[9px]">⚓</span>
                     Koridor Selat / Transit (Canal Corridor)
                 </span>
             </div>
-            <div class="text-slate-400 font-mono text-[11px]">
-                Total: <strong class="text-sky-400">{{ count($allLocations) }} Hub Global Terdaftar</strong>
+            <div class="text-slate-500 font-mono text-xs">
+                Total: <strong class="text-blue-600 font-bold">{{ count($allLocations) }} Hub Global Terdaftar</strong>
             </div>
         </div>
     </div>
 
     <!-- Quick Metrics Row -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div class="glass-panel p-4 rounded-2xl border border-slate-800 shadow-lg">
-            <div class="flex items-center justify-between text-slate-400 text-xs font-bold">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
                 <span>Pelabuhan Laut</span>
-                <span class="text-cyan-400 text-base">🚢</span>
+                <span class="text-base">🚢</span>
             </div>
-            <div class="text-2xl font-black text-cyan-300 font-mono mt-1">{{ $allLocations->where('type', 'port')->count() }}</div>
-            <div class="text-[10px] text-slate-500">Terminal Peti Kemas</div>
+            <div class="text-2xl font-bold text-slate-900 font-mono mt-1">{{ $allLocations->where('type', 'port')->count() }}</div>
+            <div class="text-[10px] text-slate-400">Terminal Peti Kemas</div>
         </div>
-        <div class="glass-panel p-4 rounded-2xl border border-slate-800 shadow-lg">
-            <div class="flex items-center justify-between text-slate-400 text-xs font-bold">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
                 <span>Bandara Udara</span>
-                <span class="text-sky-400 text-base">✈️</span>
+                <span class="text-base">✈️</span>
             </div>
-            <div class="text-2xl font-black text-sky-300 font-mono mt-1">{{ $allLocations->where('type', 'airport')->count() }}</div>
-            <div class="text-[10px] text-slate-500">Terminal Kargo Udara</div>
+            <div class="text-2xl font-bold text-slate-900 font-mono mt-1">{{ $allLocations->where('type', 'airport')->count() }}</div>
+            <div class="text-[10px] text-slate-400">Terminal Kargo Udara</div>
         </div>
-        <div class="glass-panel p-4 rounded-2xl border border-slate-800 shadow-lg">
-            <div class="flex items-center justify-between text-slate-400 text-xs font-bold">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
                 <span>Koridor Transit</span>
-                <span class="text-amber-400 text-base">⚓</span>
+                <span class="text-base">⚓</span>
             </div>
-            <div class="text-2xl font-black text-amber-300 font-mono mt-1">{{ $allLocations->where('type', 'hub')->count() }}</div>
-            <div class="text-[10px] text-slate-500">Selat & Kanal Pelayaran</div>
+            <div class="text-2xl font-bold text-slate-900 font-mono mt-1">{{ $allLocations->where('type', 'hub')->count() }}</div>
+            <div class="text-[10px] text-slate-400">Selat &amp; Kanal Pelayaran</div>
         </div>
-        <div class="glass-panel p-4 rounded-2xl border border-slate-800 shadow-lg">
-            <div class="flex items-center justify-between text-slate-400 text-xs font-bold">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
                 <span>Negara Terkoneksi</span>
-                <span class="text-emerald-400 text-base">🌐</span>
+                <span class="text-base">🌐</span>
             </div>
-            <div class="text-2xl font-black text-emerald-300 font-mono mt-1">{{ $allLocations->pluck('country')->unique()->count() }}</div>
-            <div class="text-[10px] text-slate-500">Negara Hub Strategis</div>
+            <div class="text-2xl font-bold text-slate-900 font-mono mt-1">{{ $allLocations->pluck('country')->unique()->count() }}</div>
+            <div class="text-[10px] text-slate-400">Negara Hub Strategis</div>
         </div>
     </div>
 
     <!-- Admin Add Location Modal -->
     @if(auth()->user()->isAdmin())
-    <div id="addLocModal" class="hidden glass-panel p-6 rounded-2xl border border-sky-500/30 shadow-2xl space-y-4">
-        <h2 class="text-xs font-extrabold text-sky-400 uppercase tracking-wider">Daftarkan Hub Maritim atau Bandara Baru</h2>
+    <div id="addLocModal" class="hidden bg-white p-6 rounded-xl border border-slate-200 shadow-lg space-y-4">
+        <h2 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Daftarkan Hub Maritim atau Bandara Baru</h2>
         <form method="POST" action="{{ route('locations.store') }}" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-xs">
             @csrf
             <div>
-                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Nama Hub / Pelabuhan <span class="text-rose-400">*</span></label>
-                <input type="text" name="name" required placeholder="Contoh: Port of Antwerp" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Nama Hub / Pelabuhan <span class="text-rose-500">*</span></label>
+                <input type="text" name="name" required placeholder="Contoh: Port of Antwerp" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500">
             </div>
 
             <div>
-                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Kode Hub <span class="text-rose-400">*</span></label>
-                <input type="text" name="code" required placeholder="Contoh: BEANR" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white uppercase font-mono">
+                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Kode Hub <span class="text-rose-500">*</span></label>
+                <input type="text" name="code" required placeholder="Contoh: BEANR" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 uppercase font-mono focus:bg-white focus:ring-2 focus:ring-blue-500">
             </div>
 
             <div>
-                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Tipe Fasilitas <span class="text-rose-400">*</span></label>
-                <select name="type" required class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Tipe Fasilitas <span class="text-rose-500">*</span></label>
+                <select name="type" required class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500">
                     <option value="port">Pelabuhan Peti Kemas (Maritime Port)</option>
                     <option value="airport">Bandara Kargo Udara (Airport)</option>
                     <option value="hub">Koridor / Selat Transit (Transit Hub)</option>
@@ -196,28 +196,28 @@
             </div>
 
             <div>
-                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Kota <span class="text-rose-400">*</span></label>
-                <input type="text" name="city" required placeholder="Contoh: Antwerp" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Kota <span class="text-rose-500">*</span></label>
+                <input type="text" name="city" required placeholder="Contoh: Antwerp" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500">
             </div>
 
             <div>
-                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Negara <span class="text-rose-400">*</span></label>
-                <input type="text" name="country" required placeholder="Contoh: Belgium" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Negara <span class="text-rose-500">*</span></label>
+                <input type="text" name="country" required placeholder="Contoh: Belgium" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500">
             </div>
 
             <div>
-                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Koordinat (Latitude, Longitude) <span class="text-rose-400">*</span></label>
+                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Koordinat (Latitude, Longitude) <span class="text-rose-500">*</span></label>
                 <div class="grid grid-cols-2 gap-2">
-                    <input type="number" step="0.0001" name="latitude" required placeholder="51.2194" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-mono">
-                    <input type="number" step="0.0001" name="longitude" required placeholder="4.4025" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-mono">
+                    <input type="number" step="0.0001" name="latitude" required placeholder="51.2194" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 font-mono focus:bg-white focus:ring-2 focus:ring-blue-500">
+                    <input type="number" step="0.0001" name="longitude" required placeholder="4.4025" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 font-mono focus:bg-white focus:ring-2 focus:ring-blue-500">
                 </div>
             </div>
 
-            <div class="sm:col-span-2 md:col-span-3 flex justify-end gap-2 pt-2 border-t border-slate-800">
-                <button type="button" onclick="document.getElementById('addLocModal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 text-xs font-bold transition">
+            <div class="sm:col-span-2 md:col-span-3 flex justify-end gap-2 pt-2 border-t border-slate-200">
+                <button type="button" onclick="document.getElementById('addLocModal').classList.add('hidden')" class="px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold transition shadow-xs">
                     {{ __('app.btn_cancel') }}
                 </button>
-                <button type="submit" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shadow-md transition">
+                <button type="submit" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs shadow-sm transition">
                     Simpan Hub
                 </button>
             </div>
@@ -226,53 +226,53 @@
     @endif
 
     <!-- 2. DATA TABLE OF LOCATIONS -->
-    <div class="glass-panel rounded-2xl border border-slate-800 shadow-xl overflow-hidden">
-        <div class="px-5 py-3.5 border-b border-slate-800 bg-slate-900/60 flex items-center justify-between">
-            <h2 class="text-xs font-extrabold text-white uppercase tracking-wider flex items-center gap-2">
-                <span>Daftar Direktori Hub & Pelabuhan</span>
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+            <h2 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                <span>Daftar Direktori Hub &amp; Pelabuhan</span>
             </h2>
-            <span class="text-[11px] text-slate-400">Klik "Fokuskan di Peta" untuk melihat lokasi seketika</span>
+            <span class="text-[11px] text-slate-500">Klik "Fokuskan di Peta" untuk melihat lokasi seketika</span>
         </div>
 
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-                <thead class="bg-slate-900/90 text-slate-400 uppercase font-semibold border-b border-slate-800">
+                <thead class="bg-slate-50 text-slate-500 uppercase font-semibold border-b border-slate-200">
                     <tr>
                         <th class="px-5 py-3.5">Nama Hub</th>
                         <th class="px-4 py-3.5">Kode</th>
                         <th class="px-4 py-3.5">Tipe Fasilitas</th>
-                        <th class="px-4 py-3.5">Kota & Negara</th>
+                        <th class="px-4 py-3.5">Kota &amp; Negara</th>
                         <th class="px-4 py-3.5">Koordinat</th>
-                        <th class="px-5 py-3.5 text-right">Navigasi Peta & Cuaca</th>
+                        <th class="px-5 py-3.5 text-right">Navigasi Peta &amp; Cuaca</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-800 text-slate-300">
+                <tbody class="divide-y divide-slate-100 text-slate-700">
                     @forelse($locations as $loc)
-                    <tr class="hover:bg-slate-900/40 transition">
-                        <td class="px-5 py-4 font-bold text-white text-sm">
-                            <a href="{{ route('locations.show', $loc->id) }}" class="text-sky-400 hover:underline flex items-center gap-2">
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="px-5 py-4 font-bold text-slate-900 text-sm">
+                            <a href="{{ route('locations.show', $loc->id) }}" class="text-blue-600 hover:underline flex items-center gap-2">
                                 <span class="text-base">{{ $loc->type === 'port' ? '🚢' : ($loc->type === 'airport' ? '✈️' : '⚓') }}</span>
                                 <span>{{ $loc->name }}</span>
                             </a>
                         </td>
-                        <td class="px-4 py-4 font-mono font-bold text-sky-400">{{ $loc->code }}</td>
+                        <td class="px-4 py-4 font-mono font-bold text-blue-600">{{ $loc->code }}</td>
                         <td class="px-4 py-4">
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase
-                                {{ $loc->type === 'port' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : ($loc->type === 'airport' ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'bg-amber-500/20 text-amber-300 border border-amber-500/40') }}">
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase
+                                {{ $loc->type === 'port' ? 'bg-cyan-50 text-cyan-700 border border-cyan-200' : ($loc->type === 'airport' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-amber-50 text-amber-700 border border-amber-200') }}">
                                 {{ $loc->type === 'port' ? 'Pelabuhan Laut' : ($loc->type === 'airport' ? 'Bandara Kargo' : 'Koridor Transit') }}
                             </span>
                         </td>
-                        <td class="px-4 py-4 font-medium text-slate-200">{{ $loc->city }}, {{ $loc->country }}</td>
-                        <td class="px-4 py-4 font-mono text-[11px] text-slate-400">
+                        <td class="px-4 py-4 font-medium text-slate-700">{{ $loc->city }}, {{ $loc->country }}</td>
+                        <td class="px-4 py-4 font-mono text-[11px] text-slate-500">
                             {{ round($loc->latitude, 4) }}&deg;, {{ round($loc->longitude, 4) }}&deg;
                         </td>
                         <td class="px-5 py-4 text-right">
                             <div class="flex items-center justify-end gap-2">
                                 <button type="button" onclick="focusLocationOnMap({{ $loc->latitude }}, {{ $loc->longitude }}, '{{ addslashes($loc->name) }}')"
-                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-600 text-slate-300 hover:text-white text-[11px] font-bold transition">
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-medium transition shadow-2xs">
                                     <span>📍</span> <span>Fokuskan di Peta</span>
                                 </button>
-                                <a href="{{ route('locations.show', $loc->id) }}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 hover:text-sky-300 text-[11px] font-bold transition">
+                                <a href="{{ route('locations.show', $loc->id) }}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-medium transition">
                                     <span>Cuaca &rarr;</span>
                                 </a>
                             </div>
@@ -280,14 +280,14 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="px-5 py-8 text-center text-slate-400">Belum ada lokasi hub terdaftar.</td>
+                        <td colspan="6" class="px-5 py-8 text-center text-slate-500">Belum ada lokasi hub terdaftar.</td>
                     </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
 
-        <div class="px-5 py-3 border-t border-slate-800 bg-slate-900/60">
+        <div class="px-5 py-3 border-t border-slate-200 bg-slate-50">
             {{ $locations->links() }}
         </div>
     </div>
@@ -315,13 +315,13 @@
         if (mode === '3d') {
             globeC.classList.remove('hidden');
             leafletC.classList.add('hidden');
-            btn3D.className = 'px-3 py-1 rounded-lg bg-sky-600 text-white shadow-sm transition';
-            btn2D.className = 'px-3 py-1 rounded-lg text-slate-400 hover:text-white transition';
+            btn3D.className = 'px-3 py-1 rounded-md bg-blue-600 text-white shadow-xs transition';
+            btn2D.className = 'px-3 py-1 rounded-md text-slate-600 hover:text-slate-900 transition';
         } else {
             globeC.classList.add('hidden');
             leafletC.classList.remove('hidden');
-            btn2D.className = 'px-3 py-1 rounded-lg bg-sky-600 text-white shadow-sm transition';
-            btn3D.className = 'px-3 py-1 rounded-lg text-slate-400 hover:text-white transition';
+            btn2D.className = 'px-3 py-1 rounded-md bg-blue-600 text-white shadow-xs transition';
+            btn3D.className = 'px-3 py-1 rounded-md text-slate-600 hover:text-slate-900 transition';
 
             setTimeout(function() {
                 initLocLeafletMap();
@@ -336,10 +336,10 @@
         locGlobeInstance.controls().autoRotate = locAutoRotating;
         const btn = document.getElementById('btnToggleLocRotate');
         if (locAutoRotating) {
-            btn.classList.add('text-cyan-400');
+            btn.classList.add('text-blue-600');
             btn.classList.remove('text-slate-400');
         } else {
-            btn.classList.remove('text-cyan-400');
+            btn.classList.remove('text-blue-600');
             btn.classList.add('text-slate-400');
         }
     }
@@ -366,9 +366,9 @@
             const btn = document.getElementById(btnMap[k]);
             if (btn) {
                 if (k === layerKey) {
-                    btn.className = 'px-2.5 py-1 rounded-lg bg-sky-600 text-white font-bold transition text-[11px] shadow-sm';
+                    btn.className = 'px-2.5 py-1 rounded-md bg-blue-600 text-white font-medium transition text-xs shadow-xs';
                 } else {
-                    btn.className = 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold transition text-[11px]';
+                    btn.className = 'px-2.5 py-1 rounded-md bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 font-medium transition text-xs shadow-xs';
                 }
             }
         });
@@ -456,7 +456,7 @@
                 html: `
                     <div style="position: relative; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
                         <div style="position: absolute; width: 38px; height: 38px; border-radius: 50%; background: ${themeColor}; opacity: 0.35; animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;"></div>
-                        <div style="position: relative; width: 28px; height: 28px; border-radius: 50%; background: #0f172a; border: 2.5px solid ${themeColor}; box-shadow: 0 0 12px ${themeColor}; display: flex; align-items: center; justify-content: center; font-size: 13px;">
+                        <div style="position: relative; width: 28px; height: 28px; border-radius: 50%; background: #ffffff; border: 2.5px solid ${themeColor}; box-shadow: 0 0 10px rgba(0,0,0,0.15); display: flex; align-items: center; justify-content: center; font-size: 13px;">
                             ${symbol}
                         </div>
                     </div>
@@ -472,8 +472,8 @@
                     <span style="font-weight: 800; font-family: monospace; color: #0284c7;">KODE: ${loc.code}</span><br/>
                     <span style="color: #475569;">${loc.city}, ${loc.country}</span><br/>
                     <span style="font-family: monospace; font-size: 10px; color: #64748b;">${Number(loc.latitude).toFixed(4)}&deg;, ${Number(loc.longitude).toFixed(4)}&deg;</span>
-                    <div style="margin-top: 8px; pt: 4px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end;">
-                        <a href="/locations/${loc.id}" style="font-weight: 800; color: #0284c7; text-decoration: none; font-size: 11px;">
+                    <div style="margin-top: 8px; padding-top: 4px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end;">
+                        <a href="/locations/${loc.id}" style="font-weight: 700; color: #0284c7; text-decoration: none; font-size: 11px;">
                             Lihat Telemetri Cuaca &rarr;
                         </a>
                     </div>
@@ -490,9 +490,9 @@
             const btn = document.getElementById('btnFilter' + k);
             if (btn) {
                 if (k.toLowerCase() === type || (k === 'All' && type === 'all')) {
-                    btn.className = 'px-2.5 py-0.5 rounded-lg bg-sky-600 text-white transition shadow-sm';
+                    btn.className = 'px-2.5 py-1 rounded-md bg-blue-600 text-white transition shadow-xs';
                 } else {
-                    btn.className = 'px-2.5 py-0.5 rounded-lg text-slate-400 hover:text-white transition';
+                    btn.className = 'px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition';
                 }
             }
         });

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full bg-slate-950 text-slate-100">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full bg-slate-50 text-slate-800">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,58 +11,58 @@
         $roleTheme = match($currentRole) {
             'admin' => [
                 'body_class' => 'theme-admin',
-                'bg_color' => 'background-color: #0b1120;',
-                'border_color' => 'border-slate-800',
+                'bg_color' => 'background-color: #f8fafc;',
+                'border_color' => 'border-slate-200',
                 'badge_title' => 'Administrator',
                 'badge_desc' => 'Tata Kelola Sistem, Master Carrier & Hub, serta Audit Trail',
-                'badge_pill' => 'bg-purple-900/40 text-purple-300 border border-purple-700/60',
+                'badge_pill' => 'bg-purple-100 text-purple-800 border border-purple-200',
                 'brand_tag' => 'ADMIN',
-                'brand_color' => 'text-purple-400',
-                'active_nav' => 'bg-slate-800 text-white border-l-2 border-purple-500 font-medium',
-                'active_svg' => 'text-purple-400',
-                'primary_btn' => 'bg-purple-600 hover:bg-purple-500 text-white shadow-sm',
+                'brand_color' => 'text-purple-600',
+                'active_nav' => 'bg-purple-50 text-purple-900 border-l-4 border-purple-600 font-semibold',
+                'active_svg' => 'text-purple-600',
+                'primary_btn' => 'bg-purple-600 hover:bg-purple-700 text-white shadow-sm',
                 'portal_switch_link' => route('login.portal', 'admin'),
             ],
             'operator' => [
                 'body_class' => 'theme-operator',
-                'bg_color' => 'background-color: #0b1120;',
-                'border_color' => 'border-slate-800',
+                'bg_color' => 'background-color: #f8fafc;',
+                'border_color' => 'border-slate-200',
                 'badge_title' => 'Operator Logistik',
                 'badge_desc' => 'Operasional Armada Laut & Udara, Checkpoint & Dispatch',
-                'badge_pill' => 'bg-teal-900/40 text-teal-300 border border-teal-700/60',
+                'badge_pill' => 'bg-teal-100 text-teal-800 border border-teal-200',
                 'brand_tag' => 'OPERATOR',
-                'brand_color' => 'text-teal-400',
-                'active_nav' => 'bg-slate-800 text-white border-l-2 border-teal-500 font-medium',
-                'active_svg' => 'text-teal-400',
-                'primary_btn' => 'bg-teal-600 hover:bg-teal-500 text-white shadow-sm',
+                'brand_color' => 'text-teal-600',
+                'active_nav' => 'bg-teal-50 text-teal-900 border-l-4 border-teal-600 font-semibold',
+                'active_svg' => 'text-teal-600',
+                'primary_btn' => 'bg-teal-600 hover:bg-teal-700 text-white shadow-sm',
                 'portal_switch_link' => route('login.portal', 'operator'),
             ],
             'customer' => [
                 'body_class' => 'theme-customer',
-                'bg_color' => 'background-color: #0b1120;',
-                'border_color' => 'border-slate-800',
+                'bg_color' => 'background-color: #f8fafc;',
+                'border_color' => 'border-slate-200',
                 'badge_title' => 'Pelanggan',
                 'badge_desc' => 'Pemesanan Kargo Laut & Udara, Tagihan Online, & Pelacakan Resi',
-                'badge_pill' => 'bg-blue-900/40 text-blue-300 border border-blue-700/60',
+                'badge_pill' => 'bg-blue-100 text-blue-800 border border-blue-200',
                 'brand_tag' => 'PELANGGAN',
-                'brand_color' => 'text-blue-400',
-                'active_nav' => 'bg-slate-800 text-white border-l-2 border-blue-500 font-medium',
-                'active_svg' => 'text-blue-400',
-                'primary_btn' => 'bg-blue-600 hover:bg-blue-500 text-white shadow-sm',
+                'brand_color' => 'text-blue-600',
+                'active_nav' => 'bg-blue-50 text-blue-900 border-l-4 border-blue-600 font-semibold',
+                'active_svg' => 'text-blue-600',
+                'primary_btn' => 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm',
                 'portal_switch_link' => route('login.portal', 'customer'),
             ],
             default => [
                 'body_class' => 'theme-guest',
-                'bg_color' => 'background-color: #0b1120;',
-                'border_color' => 'border-slate-800',
+                'bg_color' => 'background-color: #f8fafc;',
+                'border_color' => 'border-slate-200',
                 'badge_title' => 'Pelacakan Publik',
                 'badge_desc' => 'Pelacakan Konsinyasi Kargo Maritim & Udara',
-                'badge_pill' => 'bg-slate-800 text-slate-300 border border-slate-700',
+                'badge_pill' => 'bg-slate-100 text-slate-700 border border-slate-200',
                 'brand_tag' => 'PUBLIK',
-                'brand_color' => 'text-slate-400',
-                'active_nav' => 'bg-slate-800 text-white border-l-2 border-blue-500 font-medium',
-                'active_svg' => 'text-blue-400',
-                'primary_btn' => 'bg-blue-600 hover:bg-blue-500 text-white shadow-sm',
+                'brand_color' => 'text-slate-600',
+                'active_nav' => 'bg-blue-50 text-blue-900 border-l-4 border-blue-600 font-semibold',
+                'active_svg' => 'text-blue-600',
+                'primary_btn' => 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm',
                 'portal_switch_link' => route('login'),
             ]
         };
@@ -77,7 +77,6 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
-            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
@@ -115,77 +114,78 @@
     <style>
         .leaflet-container { font-family: inherit; }
         .glass-panel {
-            background-color: #0f172a;
-            border: 1px solid #1e293b;
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.05);
         }
         .globe-container {
             width: 100%;
             height: 520px;
             position: relative;
-            background: #020617;
-            border-radius: 0.75rem;
+            background: #090d16;
+            border-radius: 0.5rem;
             overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
             margin-left: auto;
             margin-right: auto;
-            border: 1px solid #1e293b;
+            border: 1px solid #e2e8f0;
         }
         /* Custom scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #0b0f19; }
-        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: #334155; }
+        ::-webkit-scrollbar-track { background: #f8fafc; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     </style>
 </head>
-<body class="h-full {{ $roleTheme['body_class'] }} text-slate-100 antialiased" style="{{ $roleTheme['bg_color'] }}">
+<body class="h-full {{ $roleTheme['body_class'] }} text-slate-800 antialiased" style="{{ $roleTheme['bg_color'] }}">
 
     <div class="min-h-screen flex flex-col md:flex-row">
 
         <!-- Mobile Top Navbar (Visible only on mobile screens) -->
-        <div class="md:hidden bg-slate-900 border-b border-slate-800 sticky top-0 z-40 px-4 py-3 flex items-center justify-between">
+        <div class="md:hidden bg-white border-b border-slate-200 sticky top-0 z-40 px-4 py-3 flex items-center justify-between">
             <a href="{{ route('home') }}" class="flex items-center gap-2.5">
                 <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-blue-600 text-white font-bold">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
                 </span>
-                <span class="text-white text-base font-bold tracking-tight">CargoTrace</span>
+                <span class="text-slate-900 text-base font-bold tracking-tight">CargoTrace</span>
             </a>
 
             <div class="flex items-center gap-2">
                 <!-- Mobile Language Switcher Pill -->
-                <div class="flex items-center bg-slate-950 border border-slate-800 rounded-lg p-0.5 text-xs font-semibold">
-                    <a href="{{ route('locale.switch', 'id') }}" class="px-2 py-0.5 rounded {{ app()->getLocale() === 'id' ? 'bg-blue-600 text-white' : 'text-slate-400' }}">ID</a>
-                    <a href="{{ route('locale.switch', 'en') }}" class="px-2 py-0.5 rounded {{ app()->getLocale() === 'en' ? 'bg-blue-600 text-white' : 'text-slate-400' }}">EN</a>
+                <div class="flex items-center bg-slate-100 border border-slate-200 rounded-lg p-0.5 text-xs font-semibold">
+                    <a href="{{ route('locale.switch', 'id') }}" class="px-2 py-0.5 rounded {{ app()->getLocale() === 'id' ? 'bg-blue-600 text-white' : 'text-slate-600' }}">ID</a>
+                    <a href="{{ route('locale.switch', 'en') }}" class="px-2 py-0.5 rounded {{ app()->getLocale() === 'en' ? 'bg-blue-600 text-white' : 'text-slate-600' }}">EN</a>
                 </div>
 
                 <!-- Hamburger Button -->
-                <button type="button" onclick="toggleSidebar()" class="p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white focus:outline-none" aria-label="Toggle Navigation">
+                <button type="button" onclick="toggleSidebar()" class="p-2 rounded-lg bg-slate-100 text-slate-600 hover:text-slate-900 focus:outline-none" aria-label="Toggle Navigation">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
             </div>
         </div>
 
         <!-- Sidebar Overlay (Mobile backdrop) -->
-        <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-950/70 z-40 hidden md:hidden transition-opacity"></div>
+        <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/40 z-40 hidden md:hidden transition-opacity"></div>
 
         <!-- SIDEBAR DASHBOARD -->
-        <aside id="appSidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 border-r border-slate-800 flex flex-col transition-transform duration-300 transform -translate-x-full md:translate-x-0 md:static md:h-screen md:sticky md:top-0 flex-shrink-0">
+        <aside id="appSidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 flex flex-col transition-transform duration-300 transform -translate-x-full md:translate-x-0 md:static md:h-screen md:sticky md:top-0 flex-shrink-0">
 
             <!-- Sidebar Header / Brand Logo -->
-            <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+            <div class="p-4 border-b border-slate-200 flex items-center justify-between">
                 <a href="{{ route('home') }}" class="flex items-center gap-2.5">
                     <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-blue-600 text-white font-bold">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
                     </span>
                     <div>
-                        <span class="text-white text-base font-bold tracking-tight">CargoTrace</span>
-                        <div class="text-[10px] text-slate-400 font-medium">Portal {{ $roleTheme['badge_title'] }}</div>
+                        <span class="text-slate-900 text-base font-bold tracking-tight">CargoTrace</span>
+                        <div class="text-[10px] text-slate-500 font-medium">Portal {{ $roleTheme['badge_title'] }}</div>
                     </div>
                 </a>
 
                 <!-- Mobile Close (X) Button -->
-                <button type="button" onclick="toggleSidebar()" class="md:hidden text-slate-400 hover:text-white p-1 rounded-lg">
+                <button type="button" onclick="toggleSidebar()" class="md:hidden text-slate-400 hover:text-slate-700 p-1 rounded-lg">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
@@ -215,19 +215,19 @@
 
                     @auth
                     <!-- Dashboard -->
-                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition {{ request()->routeIs('dashboard') ? $roleTheme['active_nav'] : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition {{ request()->routeIs('dashboard') ? $roleTheme['active_nav'] : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
                         <svg class="w-4 h-4 {{ request()->routeIs('dashboard') ? $roleTheme['active_svg'] : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
                         <span>{{ __('app.nav_dashboard') }}</span>
                     </a>
 
                     <!-- Shipments -->
-                    <a href="{{ route('shipments.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition {{ request()->routeIs('shipments.*') ? $roleTheme['active_nav'] : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                    <a href="{{ route('shipments.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition {{ request()->routeIs('shipments.*') ? $roleTheme['active_nav'] : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
                         <svg class="w-4 h-4 {{ request()->routeIs('shipments.*') ? $roleTheme['active_svg'] : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
                         <span>{{ __('app.nav_shipments') }}</span>
                     </a>
 
                     <!-- Exceptions -->
-                    <a href="{{ route('exceptions.index') }}" class="flex items-center justify-between px-2.5 py-2 rounded-lg text-xs transition {{ request()->routeIs('exceptions.*') ? $roleTheme['active_nav'] : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                    <a href="{{ route('exceptions.index') }}" class="flex items-center justify-between px-2.5 py-2 rounded-lg text-xs transition {{ request()->routeIs('exceptions.*') ? $roleTheme['active_nav'] : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
                         <div class="flex items-center gap-2.5">
                             <svg class="w-4 h-4 {{ request()->routeIs('exceptions.*') ? $roleTheme['active_svg'] : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                             <span>{{ __('app.nav_exceptions') }}</span>
@@ -245,19 +245,19 @@
                     </div>
 
                     <!-- Carriers -->
-                    <a href="{{ route('carriers.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition {{ request()->routeIs('carriers.*') ? $roleTheme['active_nav'] : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                    <a href="{{ route('carriers.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition {{ request()->routeIs('carriers.*') ? $roleTheme['active_nav'] : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
                         <svg class="w-4 h-4 {{ request()->routeIs('carriers.*') ? $roleTheme['active_svg'] : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
                         <span>{{ __('app.nav_carriers') }}</span>
                     </a>
 
                     <!-- Locations -->
-                    <a href="{{ route('locations.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition {{ request()->routeIs('locations.*') ? $roleTheme['active_nav'] : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                    <a href="{{ route('locations.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition {{ request()->routeIs('locations.*') ? $roleTheme['active_nav'] : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
                         <svg class="w-4 h-4 {{ request()->routeIs('locations.*') ? $roleTheme['active_svg'] : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         <span>{{ __('app.nav_locations') }}</span>
                     </a>
 
                     <!-- Audit Logs -->
-                    <a href="{{ route('audit-logs.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition {{ request()->routeIs('audit-logs.*') ? $roleTheme['active_nav'] : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                    <a href="{{ route('audit-logs.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition {{ request()->routeIs('audit-logs.*') ? $roleTheme['active_nav'] : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
                         <svg class="w-4 h-4 {{ request()->routeIs('audit-logs.*') ? $roleTheme['active_svg'] : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                         <span>{{ __('app.nav_audit') }}</span>
                     </a>
@@ -272,13 +272,13 @@
                     </div>
 
                     <!-- Public Tracking -->
-                    <a href="{{ route('track.public') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition {{ request()->routeIs('track.public') ? 'bg-slate-800 text-white font-medium' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                    <a href="{{ route('track.public') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition {{ request()->routeIs('track.public') ? 'bg-slate-100 text-slate-900 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
                         <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                         <span>{{ __('app.nav_public_track') }}</span>
                     </a>
 
                     <!-- REST API Explorer & Docs -->
-                    <a href="{{ route('api.docs') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition {{ request()->routeIs('api.docs') ? 'bg-slate-800 text-white font-medium' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                    <a href="{{ route('api.docs') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition {{ request()->routeIs('api.docs') ? 'bg-slate-100 text-slate-900 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
                         <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
                         <span>REST API &amp; Postman</span>
                     </a>
@@ -287,19 +287,19 @@
             </div>
 
             <!-- Sidebar Bottom: Language Pill + Notifications + User Card -->
-            <div class="p-3 border-t border-slate-800 bg-slate-900/90 space-y-2.5">
+            <div class="p-3 border-t border-slate-200 bg-white space-y-2.5">
 
                 <!-- Language Switcher & Notification Controls -->
                 <div class="flex items-center justify-between gap-2 px-1">
                     <!-- Language Switcher Pill (ID / EN) -->
-                    <div class="flex items-center bg-slate-950 border border-slate-800 rounded-lg p-0.5 text-xs font-semibold">
+                    <div class="flex items-center bg-slate-100 border border-slate-200 rounded-lg p-0.5 text-xs font-semibold">
                         <a href="{{ route('locale.switch', 'id') }}"
-                           class="flex items-center gap-1 px-2 py-0.5 rounded transition {{ app()->getLocale() === 'id' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white' }}"
+                           class="flex items-center gap-1 px-2 py-0.5 rounded transition {{ app()->getLocale() === 'id' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:text-slate-900' }}"
                            title="Bahasa Indonesia">
                             <span class="text-[11px] font-semibold">ID</span>
                         </a>
                         <a href="{{ route('locale.switch', 'en') }}"
-                           class="flex items-center gap-1 px-2 py-0.5 rounded transition {{ app()->getLocale() === 'en' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white' }}"
+                           class="flex items-center gap-1 px-2 py-0.5 rounded transition {{ app()->getLocale() === 'en' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:text-slate-900' }}"
                            title="English">
                             <span class="text-[11px] font-semibold">EN</span>
                         </a>
@@ -310,7 +310,7 @@
                     @php
                         $unreadCount = auth()->user()->unreadNotifications()->count();
                     @endphp
-                    <a href="{{ route('notifications.index') }}" class="relative p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition" title="Notifikasi">
+                    <a href="{{ route('notifications.index') }}" class="relative p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition" title="Notifikasi">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
                         @if($unreadCount > 0)
                         <span class="absolute top-0 right-0 inline-flex items-center justify-center px-1.5 py-0.5 text-[9px] font-bold text-white bg-red-600 rounded-full">
@@ -323,28 +323,28 @@
 
                 <!-- User Profile Card -->
                 @auth
-                <div class="p-2 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">
+                <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0">
-                        <div class="w-7 h-7 rounded bg-slate-800 border border-slate-700 flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
+                        <div class="w-7 h-7 rounded bg-white border border-slate-300 flex items-center justify-center text-slate-700 text-xs font-semibold flex-shrink-0">
                             {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
                         </div>
                         <div class="min-w-0">
-                            <div class="text-xs font-semibold text-white truncate">{{ auth()->user()->name }}</div>
-                            <div class="text-[10px] text-slate-400 capitalize truncate">{{ auth()->user()->role }}</div>
+                            <div class="text-xs font-semibold text-slate-900 truncate">{{ auth()->user()->name }}</div>
+                            <div class="text-[10px] text-slate-500 capitalize truncate">{{ auth()->user()->role }}</div>
                         </div>
                     </div>
 
                     <!-- Logout Button -->
                     <form method="POST" action="{{ route('logout') }}" class="flex-shrink-0">
                         @csrf
-                        <button type="submit" class="p-1.5 rounded text-slate-400 hover:text-red-400 hover:bg-slate-800 transition" title="{{ __('app.nav_logout') }}">
+                        <button type="submit" class="p-1.5 rounded text-slate-400 hover:text-red-600 hover:bg-slate-100 transition" title="{{ __('app.nav_logout') }}">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                         </button>
                     </form>
                 </div>
                 @else
                 <div class="flex items-center gap-2">
-                    <a href="{{ route('login') }}" class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800 transition">{{ __('app.nav_login') }}</a>
+                    <a href="{{ route('login') }}" class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:text-slate-900 bg-slate-100 transition">{{ __('app.nav_login') }}</a>
                     <a href="{{ route('register') }}" class="flex-1 text-center py-1.5 rounded-lg text-xs font-medium text-white bg-blue-600 hover:bg-blue-500 transition">{{ __('app.nav_register') }}</a>
                 </div>
                 @endauth
@@ -361,18 +361,18 @@
 
                 @auth
                 <!-- Simple Role Session Bar -->
-                <div class="mb-5 px-3.5 py-2 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between text-xs text-slate-400 shadow-sm">
+                <div class="mb-5 px-3.5 py-2 rounded-lg bg-white border border-slate-200 flex items-center justify-between text-xs text-slate-600 shadow-sm">
                     <div class="flex items-center gap-2 min-w-0">
                         <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold {{ $roleTheme['badge_pill'] }}">
                             {{ $roleTheme['badge_title'] }}
                         </span>
-                        <span class="text-slate-600 hidden sm:inline">•</span>
-                        <span class="text-slate-400 hidden sm:inline text-xs truncate">{{ $roleTheme['badge_desc'] }}</span>
+                        <span class="text-slate-300 hidden sm:inline">•</span>
+                        <span class="text-slate-500 hidden sm:inline text-xs truncate">{{ $roleTheme['badge_desc'] }}</span>
                     </div>
                     <div class="flex items-center gap-3 flex-shrink-0">
-                        <span class="text-xs text-slate-400 hidden md:inline">Pengguna: <strong class="text-slate-200">{{ auth()->user()->name }}</strong></span>
+                        <span class="text-xs text-slate-600 hidden md:inline">Pengguna: <strong class="text-slate-900">{{ auth()->user()->name }}</strong></span>
                         <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('topRoleLogoutForm').submit();"
-                           class="px-2.5 py-1 rounded border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition">
+                           class="px-2.5 py-1 rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-medium transition">
                             Keluar
                         </a>
                         <form id="topRoleLogoutForm" action="{{ route('logout') }}" method="POST" class="hidden">@csrf</form>
@@ -382,23 +382,23 @@
 
                 <!-- Flash Alerts -->
                 @if(session('success'))
-                <div class="mb-4 p-3.5 rounded-lg bg-emerald-950/60 border border-emerald-700 text-emerald-200 flex items-start gap-2.5">
-                    <svg class="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <div class="mb-4 p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-start gap-2.5">
+                    <svg class="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     <div class="text-xs font-medium">{{ session('success') }}</div>
                 </div>
                 @endif
 
                 @if(session('warning'))
-                <div class="mb-4 p-3.5 rounded-lg bg-amber-950/60 border border-amber-700 text-amber-200 flex items-start gap-2.5">
-                    <svg class="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                <div class="mb-4 p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 flex items-start gap-2.5">
+                    <svg class="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                     <div class="text-xs font-medium">{{ session('warning') }}</div>
                 </div>
                 @endif
 
                 @if($errors->any())
-                <div class="mb-4 p-3.5 rounded-lg bg-rose-950/60 border border-rose-700 text-rose-200">
+                <div class="mb-4 p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800">
                     <div class="flex items-center gap-2 font-semibold text-xs mb-1">
-                        <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         Mohon periksa isian formulir:
                     </div>
                     <ul class="list-disc list-inside text-xs space-y-0.5">
@@ -413,7 +413,7 @@
             </main>
 
             <!-- Clean Standard Footer -->
-            <footer class="border-t border-slate-800 bg-slate-950 py-4 text-xs text-slate-500 mt-auto">
+            <footer class="border-t border-slate-200 bg-white py-4 text-xs text-slate-500 mt-auto">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
                     <div class="flex items-center gap-2">
                         <span><strong>CargoTrace</strong> — Platform Pelacakan Kargo Laut &amp; Udara</span>
