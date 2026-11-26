@@ -89,37 +89,36 @@
     </div>
 
     <!-- 1. CENTERED FULL-WIDTH 3D REALISTIC GLOBE / 2D TACTICAL MAP HERO -->
-    <div class="glass-panel rounded-2xl shadow-2xl overflow-hidden border border-slate-800 w-full">
-        <div class="px-5 py-4 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3 bg-slate-900/70">
-            <div class="flex items-center gap-3 flex-wrap">
-                <!-- Transport Mode Badge (Laut vs Udara) -->
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-black uppercase tracking-wider shadow-sm {{ $shipment->isAir() ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' }}">
-                    <span class="text-base">{{ $shipment->getTransportIcon() }}</span>
+    <div class="bg-slate-900 rounded-lg overflow-hidden border border-slate-800 w-full shadow-sm">
+        <div class="px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-950">
+            <div class="flex items-center gap-2.5 flex-wrap">
+                <!-- Transport Mode Badge -->
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold {{ $shipment->isAir() ? 'bg-blue-950 text-blue-300 border border-blue-800' : 'bg-teal-950 text-teal-300 border border-teal-800' }}">
+                    <span>{{ $shipment->getTransportIcon() }}</span>
                     <span>{{ $shipment->getTransportModeLabel() }}</span>
                 </span>
 
-                <!-- Realtime Moving Vehicle Status Indicator -->
-                <span id="vehicleStatusPill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-extrabold uppercase tracking-wider shadow-sm {{ $shipment->isWeatherHold() ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' }}">
-                    <span class="w-2 h-2 rounded-full {{ $shipment->isWeatherHold() ? 'bg-amber-400' : 'bg-emerald-400 animate-ping' }}"></span>
-                    <span id="vehicleStatusText">{{ $shipment->isWeatherHold() ? '⏸️ PERJALANAN DITUNDA (PENDING CUACA)' : ($shipment->isAir() ? '✈️ PESAWAT SEDANG TERBANG (EN ROUTE)' : '🚢 KAPAL SEDANG BERLAYAR (UNDERWAY)') }}</span>
+                <!-- Vehicle Status Indicator -->
+                <span id="vehicleStatusPill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium {{ $shipment->isWeatherHold() ? 'bg-amber-950 text-amber-300 border border-amber-800' : 'bg-emerald-950 text-emerald-300 border border-emerald-800' }}">
+                    <span class="w-2 h-2 rounded-full {{ $shipment->isWeatherHold() ? 'bg-amber-400' : 'bg-emerald-400' }}"></span>
+                    <span id="vehicleStatusText">{{ $shipment->isWeatherHold() ? 'Perjalanan Ditunda (Cuaca Buruk)' : ($shipment->isAir() ? 'Pesawat Sedang Mengudara' : 'Kapal Sedang Berlayar') }}</span>
                 </span>
             </div>
 
             <!-- View Mode Toggle: 3D Globe vs 2D Tactical Map -->
-            <div class="flex items-center gap-2.5">
+            <div class="flex items-center gap-2">
                 <button type="button" id="btnToggleAutoRotate" onclick="toggleAutoRotate()"
-                    class="px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-800 text-xs font-bold text-cyan-400 hover:text-white transition flex items-center gap-1.5 shadow-sm">
-                    <svg class="w-3.5 h-3.5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    class="px-2.5 py-1 rounded border border-slate-700 bg-slate-800 text-xs font-medium text-slate-300 hover:text-white transition flex items-center gap-1.5">
                     <span>{{ __('app.globe_autorotate') }}</span>
                 </button>
 
-                <div class="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center text-xs font-bold shadow-inner">
+                <div class="bg-slate-900 p-0.5 rounded border border-slate-800 flex items-center text-xs">
                     <button type="button" onclick="switchMapView('3d')" id="btnView3D"
-                        class="px-3.5 py-1 rounded-lg bg-sky-600 text-white shadow-sm transition">
+                        class="px-2.5 py-1 rounded bg-blue-600 text-white font-medium transition">
                         {{ __('app.map_toggle_3d') }}
                     </button>
                     <button type="button" onclick="switchMapView('2d')" id="btnView2D"
-                        class="px-3.5 py-1 rounded-lg text-slate-400 hover:text-white transition">
+                        class="px-2.5 py-1 rounded text-slate-400 hover:text-white font-medium transition">
                         {{ __('app.map_toggle_2d') }}
                     </button>
                 </div>
@@ -128,6 +127,12 @@
 
         <!-- 3D Globe Container (Centered with responsive height) -->
         <div id="globe3DContainer" class="globe-container relative">
+            <div id="globeViz" class="w-full h-full cursor-grab active:cursor-grabbing flex items-center justify-center"></div>
+            <!-- 3D Controls Overlay Hint -->
+            <div class="absolute bottom-3 left-4 bg-slate-950/90 px-3 py-1.5 rounded border border-slate-800 text-xs text-slate-400 flex items-center gap-2 pointer-events-none">
+                <span>Putar globe 360&deg; bebas • Titik bergerak mensimulasikan {{ $shipment->isAir() ? 'penerbangan armada' : 'pelayaran kapal' }}</span>
+            </div>
+        </div>
             <div id="globeViz" class="w-full h-full cursor-grab active:cursor-grabbing flex items-center justify-center"></div>
             <!-- 3D Controls Overlay Hint -->
             <div class="absolute bottom-3 left-4 bg-slate-950/85 backdrop-blur-md px-3.5 py-2 rounded-xl border border-slate-800 text-[11px] text-slate-300 flex items-center gap-2 shadow-lg pointer-events-none">
@@ -185,85 +190,74 @@
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         <!-- Left Column: Cuaca, Kronologi Perjalanan, Manifest Barang -->
         <div class="space-y-6">
-            <!-- Weather Forecast & Travel Safety Decision Engine Card -->
-            <div class="rounded-2xl p-5 glass-panel border border-white/[0.08] bg-slate-900/50 shadow-sm relative overflow-hidden">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-white/[0.06] relative z-10">
+            <!-- Weather & Travel Status Card -->
+            <div class="rounded-lg p-4 bg-slate-900 border border-slate-800 shadow-sm space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-800">
                     <div>
-                        <div class="text-[10px] font-bold uppercase tracking-widest text-sky-400 flex items-center gap-1.5">
-                            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
-                            Telemetri Cuaca & Keselamatan Rute (Open-Meteo)
+                        <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                            Informasi Cuaca &amp; Rute
                         </div>
-                        <h3 class="text-xl font-bold text-white mt-1">{{ $shipment->currentLocation->name ?? $shipment->origin->name }}</h3>
+                        <h3 class="text-base font-bold text-white mt-0.5">{{ $shipment->currentLocation->name ?? $shipment->origin->name }}</h3>
                         <p class="text-xs text-slate-400">{{ $shipment->currentLocation->city ?? $shipment->origin->city }}, {{ $shipment->currentLocation->country ?? $shipment->origin->country }}</p>
                     </div>
                     <div class="text-right">
-                        <div id="weatherTempText" class="text-3xl font-bold text-white font-mono">
+                        <div id="weatherTempText" class="text-2xl font-bold text-white font-mono">
                             {{ $weatherData['temperature_c'] ?? '28' }} &deg;C
                         </div>
-                        <div id="weatherConditionText" class="text-xs font-medium text-slate-400 mt-0.5">
+                        <div id="weatherConditionText" class="text-xs text-slate-400 mt-0.5">
                             {{ $weatherData['condition'] ?? 'Cuaca Cerah' }}
                         </div>
                     </div>
                 </div>
 
-                <!-- Dynamic Safety Decision Banner (Pending vs Lanjut) -->
-                <div id="weatherSafetyBanner" class="mt-4 p-3.5 rounded-xl border relative z-10 transition-all duration-300 {{ $shipment->isWeatherHold() ? 'bg-amber-500/10 border-amber-500/30 text-amber-200' : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200' }}">
-                    <div class="flex items-start gap-3">
-                        <span id="weatherSafetyIcon" class="text-2xl flex-shrink-0 mt-0.5">{{ $shipment->isWeatherHold() ? '⚠️' : '🟢' }}</span>
+                <!-- Safety Decision Banner (Pending vs Lanjut) -->
+                <div id="weatherSafetyBanner" class="p-3 rounded-lg border text-xs transition-colors {{ $shipment->isWeatherHold() ? 'bg-amber-950/40 border-amber-800 text-amber-200' : 'bg-emerald-950/40 border-emerald-800 text-emerald-200' }}">
+                    <div class="flex items-start gap-2.5">
+                        <span id="weatherSafetyIcon" class="text-base flex-shrink-0 mt-0.5">{{ $shipment->isWeatherHold() ? '⚠️' : '🟢' }}</span>
                         <div class="flex-1">
                             <div class="flex items-center justify-between flex-wrap gap-2">
-                                <span id="weatherSafetyTitle" class="text-xs font-bold uppercase tracking-wider">
-                                    {{ $shipment->isWeatherHold() ? 'STATUS: PERJALANAN DITUNDA SEMENTARA (PENDING CUACA EKSTREM)' : 'STATUS: CUACA AMAN — PERJALANAN DILANJUTKAN' }}
+                                <span id="weatherSafetyTitle" class="font-semibold uppercase tracking-wider text-[11px]">
+                                    {{ $shipment->isWeatherHold() ? 'Status: Perjalanan Ditunda Sementara (Cuaca Ekstrem)' : 'Status: Cuaca Aman — Perjalanan Berlanjut' }}
                                 </span>
-                                <span class="text-[10px] px-2 py-0.5 rounded font-mono font-medium bg-slate-950/80 text-slate-300 border border-white/[0.08]">
-                                    Mode: {{ $shipment->isAir() ? 'Jalur Udara ✈️' : 'Jalur Laut 🚢' }}
+                                <span class="text-[11px] px-2 py-0.5 rounded bg-slate-950 text-slate-300 border border-slate-800">
+                                    {{ $shipment->isAir() ? 'Jalur Udara' : 'Jalur Laut' }}
                                 </span>
                             </div>
-                            <p id="weatherSafetyDesc" class="text-xs mt-1.5 opacity-90 leading-relaxed text-slate-300">
-                                {{ $shipment->weather_note ?? ($shipment->isWeatherHold() ? 'Peringatan cuaca buruk: angin kencang / badai terdeteksi. Perjalanan di-pending sementara di pelabuhan/bandara aman demi keselamatan kargo dan awak.' : 'Kondisi cuaca mendukung perjalanan. Kapal / Pesawat melaju aktif menuju checkpoint berikutnya sesuai jadwal.') }}
+                            <p id="weatherSafetyDesc" class="mt-1 text-slate-300 leading-relaxed text-xs">
+                                {{ $shipment->weather_note ?? ($shipment->isWeatherHold() ? 'Peringatan cuaca buruk: angin kencang / badai terdeteksi. Perjalanan di-pending sementara demi keselamatan kargo dan armada.' : 'Kondisi cuaca mendukung perjalanan. Armada melaju aktif menuju checkpoint berikutnya sesuai jadwal.') }}
                             </p>
                         </div>
                     </div>
                 </div>
 
                 <!-- Weather Telemetry Data Grid -->
-                <div class="grid grid-cols-3 gap-2.5 pt-4 text-xs relative z-10">
-                    <div class="bg-slate-950/60 p-3 rounded-xl border border-white/[0.06]">
-                        <div class="text-slate-400 text-[10px] uppercase font-medium">Kecepatan Angin</div>
-                        <div id="weatherWindText" class="font-bold text-white text-sm font-mono mt-0.5">{{ $weatherData['windspeed_kmh'] ?? '14' }} km/jam</div>
+                <div class="grid grid-cols-3 gap-2 text-xs">
+                    <div class="bg-slate-950 p-2.5 rounded border border-slate-800">
+                        <div class="text-slate-400 text-[11px]">Kecepatan Angin</div>
+                        <div id="weatherWindText" class="font-bold text-white text-sm mt-0.5">{{ $weatherData['windspeed_kmh'] ?? '14' }} km/jam</div>
                     </div>
-                    <div class="bg-slate-950/60 p-3 rounded-xl border border-white/[0.06]">
-                        <div class="text-slate-400 text-[10px] uppercase font-medium">Toleransi Aman</div>
-                        <div class="font-bold text-slate-300 text-sm font-mono mt-0.5">&le; {{ $shipment->isAir() ? '50' : '45' }} km/jam</div>
+                    <div class="bg-slate-950 p-2.5 rounded border border-slate-800">
+                        <div class="text-slate-400 text-[11px]">Batas Aman</div>
+                        <div class="font-bold text-slate-300 text-sm mt-0.5">&le; {{ $shipment->isAir() ? '50' : '45' }} km/jam</div>
                     </div>
-                    <div class="bg-slate-950/60 p-3 rounded-xl border border-white/[0.06]">
-                        <div class="text-slate-400 text-[10px] uppercase font-medium">Status Sensor</div>
+                    <div class="bg-slate-950 p-2.5 rounded border border-slate-800">
+                        <div class="text-slate-400 text-[11px]">Data Cuaca</div>
                         <div id="weatherSensorText" class="font-bold text-emerald-400 text-sm mt-0.5">{{ ($weatherData['status'] ?? '') === 'success' ? 'Live Satelit' : 'Model Prediksi' }}</div>
                     </div>
                 </div>
-                    </div>
-                    <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800">
-                        <div class="text-slate-400 text-[10px] uppercase font-bold">Toleransi Aman</div>
-                        <div class="font-extrabold text-slate-300 text-sm mt-0.5">&le; {{ $shipment->isAir() ? '50' : '45' }} km/jam</div>
-                    </div>
-                    <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800">
-                        <div class="text-slate-400 text-[10px] uppercase font-bold">Status Sensor</div>
-                        <div id="weatherSensorText" class="font-extrabold text-emerald-400 text-sm mt-0.5">{{ ($weatherData['status'] ?? '') === 'success' ? 'Live Satelit' : 'Model Prediksi' }}</div>
-                    </div>
-                </div>
 
-                <!-- Weather Simulation & Interactive Decision Buttons (UAS Showcase) -->
-                <div class="mt-4 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs relative z-10">
-                    <span class="text-[11px] font-bold text-slate-400">Simulasi Kondisi Cuaca:</span>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <button type="button" onclick="simulateWeather('clear')" class="px-3 py-1.5 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 text-white font-bold transition flex items-center gap-1 shadow-sm">
-                            <span>☀️</span> Cuaca Bagus (Lanjut)
+                <!-- Weather Simulation Buttons -->
+                <div class="pt-2.5 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="text-xs text-slate-400">Simulasi Cuaca:</span>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="simulateWeather('clear')" class="px-2.5 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-medium transition">
+                            Cuaca Cerah
                         </button>
-                        <button type="button" onclick="simulateWeather('storm')" class="px-3 py-1.5 rounded-lg bg-amber-600/80 hover:bg-amber-500 text-white font-bold transition flex items-center gap-1 shadow-sm">
-                            <span>⛈️</span> Badai Buruk (Pending)
+                        <button type="button" onclick="simulateWeather('storm')" class="px-2.5 py-1 rounded bg-amber-700 hover:bg-amber-600 text-white text-xs font-medium transition">
+                            Badai Buruk
                         </button>
-                        <button type="button" onclick="simulateWeather('live')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold transition flex items-center gap-1">
-                            <span>🔄</span> Live Satelit
+                        <button type="button" onclick="simulateWeather('live')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition border border-slate-700">
+                            Reset Live
                         </button>
                     </div>
                 </div>
@@ -367,24 +361,21 @@
         <div class="space-y-6">
 
             <!-- Tagihan & Status Pembayaran Kargo (Terhubung Langsung ke Operator) -->
-            <div class="glass-panel p-5 rounded-2xl border border-white/[0.08] bg-slate-900/50 shadow-sm space-y-4">
-                <div class="flex items-center justify-between pb-2 border-b border-white/[0.06]">
-                    <div class="flex items-center gap-2">
-                        <span class="text-base">{{ $shipment->isPaid() ? '✅' : '💳' }}</span>
-                        <h2 class="text-xs font-bold text-white uppercase tracking-wider">Tagihan & Pembayaran</h2>
-                    </div>
+            <div class="p-4 rounded-lg bg-slate-900 border border-slate-800 shadow-sm space-y-3">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                    <h2 class="text-xs font-bold text-white uppercase tracking-wider">Tagihan &amp; Pembayaran</h2>
                     {!! $shipment->payment_status_badge !!}
                 </div>
 
-                <div class="space-y-3 text-xs">
+                <div class="space-y-2.5 text-xs">
                     <div class="flex items-baseline justify-between">
-                        <span class="text-slate-400 font-medium">Total Biaya Pengiriman:</span>
+                        <span class="text-slate-400">Total Biaya Pengiriman:</span>
                         <span class="text-lg font-bold text-white font-mono">{{ $shipment->formatted_total_cost }}</span>
                     </div>
 
-                    <div class="p-3 rounded-xl bg-slate-950/60 border border-white/[0.06] text-[11px] space-y-1">
+                    <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 text-[11px] space-y-1">
                         <div class="flex justify-between text-slate-400">
-                            <span>Jalur Angkutan:</span>
+                            <span>Jalur Pengiriman:</span>
                             <span class="font-medium text-white">{{ $shipment->isAir() ? 'Udara (Rp 85.000/kg)' : 'Laut (Rp 25.000/kg)' }}</span>
                         </div>
                         <div class="flex justify-between text-slate-400">
@@ -392,13 +383,13 @@
                             <span class="font-medium text-white font-mono">{{ number_format($shipment->weight, 2) }} kg</span>
                         </div>
                         @if($shipment->isPaid())
-                        <div class="flex justify-between text-emerald-400 pt-1 border-t border-white/[0.06]">
+                        <div class="flex justify-between text-emerald-400 pt-1 border-t border-slate-800">
                             <span>Metode Pembayaran:</span>
-                            <span class="font-bold">{{ $shipment->payment_method }}</span>
+                            <span class="font-semibold">{{ $shipment->payment_method }}</span>
                         </div>
                         <div class="flex justify-between text-slate-400">
                             <span>No. Referensi:</span>
-                            <span class="font-mono text-slate-300 font-medium">{{ $shipment->payment_reference ?? '-' }}</span>
+                            <span class="font-mono text-slate-300">{{ $shipment->payment_reference ?? '-' }}</span>
                         </div>
                         <div class="flex justify-between text-slate-400">
                             <span>Waktu Pembayaran:</span>
@@ -408,31 +399,25 @@
                     </div>
 
                     @if($shipment->isPaid())
-                    <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-[11px] flex items-start gap-2.5">
-                        <span class="text-sm flex-shrink-0">⚡</span>
-                        <div>
-                            <b class="text-emerald-200">Terhubung Langsung ke Operator:</b>
-                            <p class="text-emerald-300/80 mt-0.5">Pembayaran Anda telah lunas dan otomatis diteruskan ke Operator Logistik untuk persiapan keberangkatan armada.</p>
-                        </div>
+                    <div class="p-3 rounded-lg bg-emerald-950/40 border border-emerald-800 text-emerald-200 text-xs">
+                        <b class="text-emerald-100">Pembayaran Terkonfirmasi:</b>
+                        <p class="text-emerald-200/80 mt-0.5">Pesanan Anda telah diteruskan ke sistem operator untuk jadwal keberangkatan.</p>
                     </div>
                     @else
-                    <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 text-[11px] flex items-start gap-2.5">
-                        <span class="text-sm flex-shrink-0">⚠️</span>
-                        <div>
-                            <b class="text-amber-200">Menunggu Pembayaran Pelanggan:</b>
-                            <p class="text-amber-300/80 mt-0.5">Selesaikan pembayaran sekarang agar pesanan langsung masuk ke sistem operator dan siap diberangkatkan.</p>
-                        </div>
+                    <div class="p-3 rounded-lg bg-amber-950/40 border border-amber-800 text-amber-200 text-xs">
+                        <b class="text-amber-100">Menunggu Pembayaran:</b>
+                        <p class="text-amber-200/80 mt-0.5">Silakan selesaikan pembayaran agar pesanan dapat langsung diproses.</p>
                     </div>
 
                     @auth
                     <button type="button" onclick="openPaymentModal()"
-                        class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-sm transition active:scale-[0.99] flex items-center justify-center gap-2">
-                        <span>💳</span>
-                        <span>Bayar Sekarang ({{ $shipment->formatted_total_cost }})</span>
+                        class="w-full py-2 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs transition">
+                        Bayar Sekarang ({{ $shipment->formatted_total_cost }})
                     </button>
                     @endauth
                     @endif
                 </div>
+            </div>
             </div>
 
             <!-- Consignment Summary Card -->
@@ -750,19 +735,14 @@
                 @endif
             </div>
         </div>
-    <!-- Interactive Payment Checkout Modal (Customer to Operator) -->
-    <div id="paymentModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-        <div class="glass-panel p-6 sm:p-8 rounded-3xl border border-amber-500/50 shadow-2xl max-w-lg w-full bg-slate-900/95 space-y-5">
+    <!-- Payment Checkout Modal (Customer to Operator) -->
+    <div id="paymentModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="p-6 rounded-xl border border-slate-800 shadow-xl max-w-lg w-full bg-slate-900 space-y-4">
             <!-- Modal Header -->
             <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-                <div class="flex items-center gap-3">
-                    <span class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center justify-center text-xl">
-                        💳
-                    </span>
-                    <div>
-                        <h3 class="text-base font-black text-white">Pembayaran Pengiriman Kargo</h3>
-                        <p class="text-xs text-slate-400 font-mono">{{ $shipment->shipment_number }}</p>
-                    </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Pembayaran Pengiriman Kargo</h3>
+                    <p class="text-xs text-slate-400 font-mono">{{ $shipment->shipment_number }}</p>
                 </div>
                 <button type="button" onclick="closePaymentModal()" class="text-slate-400 hover:text-white p-1 rounded-lg">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -770,13 +750,13 @@
             </div>
 
             <!-- Amount Banner -->
-            <div class="p-4 rounded-2xl bg-gradient-to-r from-amber-950/60 via-slate-950 to-slate-900 border border-amber-500/30 flex items-center justify-between">
+            <div class="p-3.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between">
                 <div>
-                    <div class="text-[10px] uppercase font-bold text-slate-400">Total Tagihan Ongkos Kirim</div>
-                    <div class="text-2xl font-black text-amber-300 font-mono mt-0.5">{{ $shipment->formatted_total_cost }}</div>
+                    <div class="text-[11px] text-slate-400">Total Tagihan:</div>
+                    <div class="text-xl font-bold text-white font-mono mt-0.5">{{ $shipment->formatted_total_cost }}</div>
                 </div>
-                <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                    {{ $shipment->isAir() ? '✈️ Jalur Udara' : '🚢 Jalur Laut' }}
+                <span class="px-2.5 py-1 rounded text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                    {{ $shipment->isAir() ? 'Jalur Udara' : 'Jalur Laut' }}
                 </span>
             </div>
 
@@ -785,48 +765,48 @@
                 @csrf
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-300 uppercase mb-2">Pilih Saluran Pembayaran:</label>
+                    <label class="block text-xs font-medium text-slate-300 mb-2">Pilih Metode Pembayaran:</label>
                     <div class="grid grid-cols-2 gap-2 text-xs">
-                        <label class="payment-option cursor-pointer p-3 rounded-xl border border-amber-500/50 bg-amber-950/30 flex items-center gap-2.5 hover:bg-slate-800 transition">
-                            <input type="radio" name="payment_method" value="QRIS" checked onchange="switchPayMethod('QRIS')" class="text-amber-500 focus:ring-amber-500">
+                        <label class="payment-option cursor-pointer p-2.5 rounded-lg border border-slate-700 bg-slate-950 flex items-center gap-2 hover:bg-slate-800 transition">
+                            <input type="radio" name="payment_method" value="QRIS" checked onchange="switchPayMethod('QRIS')" class="text-blue-600 focus:ring-0">
                             <div>
-                                <div class="font-bold text-white">QRIS Instan</div>
+                                <div class="font-medium text-white">QRIS Instan</div>
                                 <div class="text-[10px] text-slate-400">BCA, Livin, GoPay, OVO</div>
                             </div>
                         </label>
 
-                        <label class="payment-option cursor-pointer p-3 rounded-xl border border-slate-800 bg-slate-950/60 flex items-center gap-2.5 hover:bg-slate-800 transition">
-                            <input type="radio" name="payment_method" value="VA_BCA" onchange="switchPayMethod('VA_BCA')" class="text-amber-500 focus:ring-amber-500">
+                        <label class="payment-option cursor-pointer p-2.5 rounded-lg border border-slate-800 bg-slate-950 flex items-center gap-2 hover:bg-slate-800 transition">
+                            <input type="radio" name="payment_method" value="VA_BCA" onchange="switchPayMethod('VA_BCA')" class="text-blue-600 focus:ring-0">
                             <div>
-                                <div class="font-bold text-white">BCA Virtual Account</div>
+                                <div class="font-medium text-white">BCA Virtual Account</div>
                                 <div class="text-[10px] text-slate-400">Transfer Otomatis</div>
                             </div>
                         </label>
 
-                        <label class="payment-option cursor-pointer p-3 rounded-xl border border-slate-800 bg-slate-950/60 flex items-center gap-2.5 hover:bg-slate-800 transition">
-                            <input type="radio" name="payment_method" value="VA_MANDIRI" onchange="switchPayMethod('VA_MANDIRI')" class="text-amber-500 focus:ring-amber-500">
+                        <label class="payment-option cursor-pointer p-2.5 rounded-lg border border-slate-800 bg-slate-950 flex items-center gap-2 hover:bg-slate-800 transition">
+                            <input type="radio" name="payment_method" value="VA_MANDIRI" onchange="switchPayMethod('VA_MANDIRI')" class="text-blue-600 focus:ring-0">
                             <div>
-                                <div class="font-bold text-white">Mandiri VA</div>
+                                <div class="font-medium text-white">Mandiri VA</div>
                                 <div class="text-[10px] text-slate-400">Livin by Mandiri</div>
                             </div>
                         </label>
 
-                        <label class="payment-option cursor-pointer p-3 rounded-xl border border-slate-800 bg-slate-950/60 flex items-center gap-2.5 hover:bg-slate-800 transition">
-                            <input type="radio" name="payment_method" value="CREDIT_CARD" onchange="switchPayMethod('CREDIT_CARD')" class="text-amber-500 focus:ring-amber-500">
+                        <label class="payment-option cursor-pointer p-2.5 rounded-lg border border-slate-800 bg-slate-950 flex items-center gap-2 hover:bg-slate-800 transition">
+                            <input type="radio" name="payment_method" value="CREDIT_CARD" onchange="switchPayMethod('CREDIT_CARD')" class="text-blue-600 focus:ring-0">
                             <div>
-                                <div class="font-bold text-white">Kartu Debit/Kredit</div>
-                                <div class="text-[10px] text-slate-400">Visa, Mastercard, JCB</div>
+                                <div class="font-medium text-white">Kartu Debit/Kredit</div>
+                                <div class="text-[10px] text-slate-400">Visa, Mastercard</div>
                             </div>
                         </label>
                     </div>
                 </div>
 
                 <!-- Simulation Visual Details -->
-                <div id="payDetailsBox" class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-center space-y-2">
+                <div id="payDetailsBox" class="p-3.5 rounded-lg bg-slate-950 border border-slate-800 text-center space-y-2">
                     <div id="qrisSection">
-                        <div class="text-[11px] font-bold text-slate-300 mb-2">Pindai Kode QRIS untuk Menyelesaikan Pembayaran:</div>
-                        <div class="inline-block p-2 bg-white rounded-xl shadow-md">
-                            <svg class="w-28 h-28 text-slate-950" viewBox="0 0 100 100" fill="currentColor">
+                        <div class="text-xs text-slate-300 mb-2">Pindai QRIS untuk menyelesaikan pembayaran:</div>
+                        <div class="inline-block p-2 bg-white rounded-lg shadow-sm">
+                            <svg class="w-24 h-24 text-slate-950" viewBox="0 0 100 100" fill="currentColor">
                                 <rect width="100" height="100" fill="white"/>
                                 <rect x="5" y="5" width="25" height="25" fill="#0f172a"/>
                                 <rect x="10" y="10" width="15" height="15" fill="white"/>
@@ -842,42 +822,40 @@
                                 <path d="M40 10h10v10h-10zM55 10h10v10h-10zM10 40h10v10h-10zM10 55h10v10h-10zM70 40h10v10h-10zM80 50h10v10h-10zM40 75h10v10h-10zM55 75h10v10h-10z" fill="#0f172a"/>
                             </svg>
                         </div>
-                        <div class="text-[10px] text-slate-400 mt-2 font-mono">Kode QR Statis & Dinamis Terverifikasi Otomatis</div>
+                        <div class="text-[10px] text-slate-400 mt-1">Verifikasi pembayaran otomatis</div>
                     </div>
 
                     <div id="vaSection" class="hidden text-left space-y-2">
-                        <div class="text-[11px] text-slate-400">Nomor Virtual Account Pembayaran:</div>
-                        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-700">
-                            <span id="vaNumberText" class="font-mono text-base font-black text-amber-300">880128912300045</span>
-                            <span id="vaBankBadge" class="text-[10px] font-bold text-slate-300 bg-slate-800 px-2 py-1 rounded">BCA</span>
+                        <div class="text-xs text-slate-400">Nomor Virtual Account:</div>
+                        <div class="flex items-center justify-between p-2.5 rounded bg-slate-900 border border-slate-700">
+                            <span id="vaNumberText" class="font-mono text-base font-bold text-white">880128912300045</span>
+                            <span id="vaBankBadge" class="text-xs font-medium text-slate-300 bg-slate-800 px-2 py-0.5 rounded">BCA</span>
                         </div>
-                        <p class="text-[10px] text-slate-400">Setelah transfer berhasil, status pembayaran akan langsung terverifikasi seketika.</p>
+                        <p class="text-[11px] text-slate-400">Setelah transfer berhasil, status pembayaran akan langsung terverifikasi.</p>
                     </div>
 
                     <div id="ccSection" class="hidden text-left space-y-2">
-                        <div class="text-[11px] text-slate-400">Simulasi Kartu Kredit / Debit Online:</div>
-                        <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 font-mono text-xs text-white flex justify-between">
+                        <div class="text-xs text-slate-400">Kartu Kredit / Debit:</div>
+                        <div class="p-2.5 rounded bg-slate-900 border border-slate-700 font-mono text-xs text-white flex justify-between">
                             <span>•••• •••• •••• 4242</span>
-                            <span class="text-amber-400">12/28</span>
+                            <span class="text-slate-400">12/28</span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Notice: Direct connection to Operator -->
-                <div class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2">
-                    <span class="text-lg flex-shrink-0">⚡</span>
-                    <span><b>Otomatis & Terhubung ke Operator:</b> Begitu dikonfirmasi, pesanan Anda langsung masuk ke konsol Operator Logistik untuk persiapan keberangkatan.</span>
+                <div class="p-2.5 rounded bg-slate-950 border border-slate-800 text-xs text-slate-300">
+                    <span class="text-slate-400 font-medium">Informasi:</span> Setelah pembayaran dikonfirmasi, pesanan langsung masuk ke sistem operator logistik untuk persiapan keberangkatan.
                 </div>
 
-                <div class="flex items-center gap-3 pt-2">
+                <div class="flex items-center gap-2 pt-1">
                     <button type="button" onclick="closePaymentModal()"
-                        class="flex-1 py-2.5 px-4 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
+                        class="flex-1 py-2 px-3 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium text-xs transition">
                         Batal
                     </button>
                     <button type="submit"
-                        class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 via-emerald-500 to-cyan-500 hover:from-emerald-500 hover:to-cyan-400 text-white font-black text-xs shadow-lg shadow-emerald-500/25 transition flex items-center justify-center gap-1.5">
-                        <span>Konfirmasi & Bayar Sekarang</span>
-                        <span>&rarr;</span>
+                        class="flex-1 py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs transition">
+                        Konfirmasi &amp; Bayar Sekarang &rarr;
                     </button>
                 </div>
             </form>

@@ -4,11 +4,11 @@
 <div class="max-w-4xl mx-auto space-y-8 my-4">
     <!-- Hero & Search Box -->
     <div class="text-center space-y-4 max-w-2xl mx-auto">
-        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-black tracking-wide bg-sky-500/10 text-sky-400 border border-sky-500/30">
-            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+            <span class="w-2 h-2 rounded-full bg-blue-500"></span>
             {{ __('app.public_hero_badge') }}
         </span>
-        <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
+        <h1 class="text-2xl sm:text-4xl font-bold text-white tracking-tight">
             {{ __('app.public_hero_title') }}
         </h1>
         <p class="text-xs sm:text-sm text-slate-400">
@@ -17,13 +17,13 @@
 
         <!-- Search Bar -->
         <form method="GET" action="{{ route('track.public') }}" class="relative max-w-xl mx-auto">
-            <div class="flex items-center rounded-2xl border-2 border-sky-500/70 bg-slate-900/90 p-1.5 shadow-2xl shadow-sky-500/10 focus-within:ring-4 focus-within:ring-sky-500/20 transition">
-                <div class="pl-3.5 text-sky-400">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <div class="flex items-center rounded-lg border border-slate-700 bg-slate-900 p-1 focus-within:border-blue-500 transition">
+                <div class="pl-3 text-slate-400">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                 </div>
                 <input type="text" name="number" value="{{ $number }}" required placeholder="Masukkan nomor resi (contoh: CT-202611-A8912)"
-                    class="w-full px-3 py-2.5 text-sm font-bold text-white placeholder-slate-500 bg-transparent focus:outline-none uppercase font-mono">
-                <button type="submit" class="px-6 py-2.5 bg-gradient-to-r from-sky-600 to-cyan-600 hover:from-sky-500 hover:to-cyan-500 text-white font-black text-xs rounded-xl shadow-lg transition">
+                    class="w-full px-3 py-2 text-sm font-semibold text-white placeholder-slate-500 bg-transparent focus:outline-none uppercase font-mono">
+                <button type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-md transition">
                     {{ __('app.public_search_btn') }}
                 </button>
             </div>
@@ -72,27 +72,26 @@
 
                 <div class="flex flex-wrap items-center gap-2">
                     <!-- Status Perjalanan Cuaca -->
-                    <span class="px-3 py-1 rounded-full text-xs font-extrabold flex items-center gap-1.5 shadow-sm {{ $shipment->isWeatherHold() ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' }}">
-                        <span>{{ $shipment->isWeatherHold() ? '⚠️' : '🟢' }}</span>
-                        <span>{{ $shipment->isWeatherHold() ? 'DITUNDA (PENDING CUACA)' : 'DILANJUTKAN (CUACA AMAN)' }}</span>
+                    <span class="px-2.5 py-1 rounded text-xs font-semibold flex items-center gap-1.5 {{ $shipment->isWeatherHold() ? 'bg-amber-950/60 text-amber-300 border border-amber-800' : 'bg-emerald-950/60 text-emerald-300 border border-emerald-800' }}">
+                        <span class="w-2 h-2 rounded-full {{ $shipment->isWeatherHold() ? 'bg-amber-400' : 'bg-emerald-400' }}"></span>
+                        <span>{{ $shipment->isWeatherHold() ? 'Ditunda (Cuaca Buruk)' : 'Berjalan Normal' }}</span>
                     </span>
 
-                    <span class="px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider
-                        @if($shipment->current_status === 'DELIVERED') bg-emerald-500/20 text-emerald-300 border border-emerald-500/40
-                        @elseif($shipment->current_status === 'IN_TRANSIT') bg-sky-500/20 text-sky-300 border border-sky-500/40
-                        @elseif($shipment->current_status === 'PICKED_UP') bg-indigo-500/20 text-indigo-300 border border-indigo-500/40
-                        @elseif($shipment->current_status === 'BOOKED') bg-blue-500/20 text-blue-300 border border-blue-500/40
+                    <span class="px-2.5 py-1 rounded text-xs font-semibold uppercase tracking-wide
+                        @if($shipment->current_status === 'DELIVERED') bg-emerald-950/60 text-emerald-300 border border-emerald-800
+                        @elseif($shipment->current_status === 'IN_TRANSIT') bg-blue-950/60 text-blue-300 border border-blue-800
+                        @elseif($shipment->current_status === 'PICKED_UP') bg-indigo-950/60 text-indigo-300 border border-indigo-800
+                        @elseif($shipment->current_status === 'BOOKED') bg-slate-800 text-slate-300 border border-slate-700
                         @else bg-slate-800 text-slate-300 border border-slate-700 @endif">
                         {{ __('app.status_' . strtolower($shipment->current_status)) ?? str_replace('_', ' ', $shipment->current_status) }}
                     </span>
 
                     @if($shipment->delay_status === 'DELAYED')
-                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 flex items-center gap-1.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
-                        TERLAMBAT (+{{ round($shipment->delay_duration_minutes / 60, 1) }} jam)
+                    <span class="px-2.5 py-1 rounded text-xs font-semibold bg-rose-950/60 text-rose-300 border border-rose-800">
+                        Terlambat (+{{ round($shipment->delay_duration_minutes / 60, 1) }} jam)
                     </span>
                     @else
-                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                    <span class="px-2.5 py-1 rounded text-xs font-semibold bg-emerald-950/60 text-emerald-300 border border-emerald-800">
                         {{ __('app.on_schedule') }}
                     </span>
                     @endif
@@ -130,20 +129,20 @@
         </div>
 
         <!-- 3D Realistic Globe / 2D Tactical Map Card -->
-        <div class="glass-panel rounded-2xl shadow-2xl overflow-hidden border border-slate-800">
-            <div class="px-5 py-3 border-b border-slate-800 flex items-center justify-between bg-slate-900/80">
+        <div class="glass-panel rounded-xl overflow-hidden border border-slate-800">
+            <div class="px-4 py-2.5 border-b border-slate-800 flex items-center justify-between bg-slate-900">
                 <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-                    <span class="text-xs font-bold uppercase tracking-wider text-white" id="pubMapTitle">{{ __('app.globe_title') }}</span>
-                    <span class="text-[10px] px-2 py-0.5 rounded font-black {{ $shipment->isAir() ? 'bg-sky-500/20 text-sky-300' : 'bg-cyan-500/20 text-cyan-300' }}">
-                        {{ $shipment->isAir() ? '✈️ Jalur Udara' : '🚢 Jalur Laut' }}
+                    <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-white" id="pubMapTitle">{{ __('app.globe_title') }}</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded font-semibold {{ $shipment->isAir() ? 'bg-blue-950 text-blue-300 border border-blue-800' : 'bg-cyan-950 text-cyan-300 border border-cyan-800' }}">
+                        {{ $shipment->isAir() ? 'Jalur Udara' : 'Jalur Laut' }}
                     </span>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="pubSwitchMap('3d')" id="pubBtn3D" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-[11px] font-bold shadow-sm">
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="pubSwitchMap('3d')" id="pubBtn3D" class="px-2.5 py-1 rounded bg-blue-600 text-white text-xs font-medium">
                         {{ __('app.map_toggle_3d') }}
                     </button>
-                    <button type="button" onclick="pubSwitchMap('2d')" id="pubBtn2D" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white text-[11px] font-bold">
+                    <button type="button" onclick="pubSwitchMap('2d')" id="pubBtn2D" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-medium">
                         {{ __('app.map_toggle_2d') }}
                     </button>
                 </div>
@@ -152,25 +151,25 @@
             <!-- 3D Globe -->
             <div id="pubGlobeContainer" class="globe-container relative">
                 <div id="pubGlobeViz" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
-                <div class="absolute bottom-3 left-3 bg-slate-950/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-800 text-[10px] text-slate-400 pointer-events-none">
-                    {{ __('app.globe_rotate_hint') }} • Animasi objek bergerak {{ $shipment->isAir() ? 'pesawat kargo' : 'kapal peti kemas' }}
+                <div class="absolute bottom-3 left-3 bg-slate-900/90 px-3 py-1.5 rounded-lg border border-slate-800 text-[10px] text-slate-400 pointer-events-none">
+                    {{ __('app.globe_rotate_hint') }} • Animasi rute {{ $shipment->isAir() ? 'pesawat kargo' : 'kapal kontainer' }}
                 </div>
             </div>
 
             <!-- 2D Leaflet Map -->
             <div id="pubLeafletContainer" class="hidden w-full relative">
                 <!-- 2D Layer Switcher Bar -->
-                <div class="px-4 py-2 bg-slate-950/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="px-4 py-2 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div class="flex items-center gap-2">
-                        <span class="text-slate-400 font-bold text-[11px]">Tampilan Peta:</span>
-                        <button type="button" onclick="setPubLeafletLayer('satellite')" id="btnPubSat" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-bold transition text-[11px]">
-                            🛰️ Satelit Asli
+                        <span class="text-slate-400 font-medium text-xs">Peta:</span>
+                        <button type="button" onclick="setPubLeafletLayer('satellite')" id="btnPubSat" class="px-2.5 py-1 rounded bg-blue-600 text-white font-medium text-xs">
+                            Satelit
                         </button>
-                        <button type="button" onclick="setPubLeafletLayer('osm')" id="btnPubOsm" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold transition text-[11px]">
-                            🗺️ Wilayah & Desa Detail
+                        <button type="button" onclick="setPubLeafletLayer('osm')" id="btnPubOsm" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:text-white font-medium text-xs">
+                            Wilayah & Desa
                         </button>
-                        <button type="button" onclick="setPubLeafletLayer('streets')" id="btnPubStr" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold transition text-[11px]">
-                            🏙️ Jalan Global
+                        <button type="button" onclick="setPubLeafletLayer('streets')" id="btnPubStr" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:text-white font-medium text-xs">
+                            Jalan Global
                         </button>
                     </div>
                 </div>
@@ -180,25 +179,25 @@
 
         <!-- Weather Telemetry & Travel Safety Card -->
         @if($weatherData)
-        <div class="p-5 rounded-2xl glass-panel border border-sky-500/30 bg-gradient-to-br from-slate-900 to-slate-950 text-xs shadow-xl space-y-3">
-            <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+        <div class="p-5 rounded-xl glass-panel border border-slate-800 text-xs space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                 <div>
-                    <span class="text-[10px] uppercase font-bold text-sky-400">{{ __('app.weather_telemetry') }} • Satelit Open-Meteo</span>
-                    <div class="text-base font-extrabold text-white">{{ $shipment->currentLocation->name ?? $shipment->origin->name }}</div>
-                    <div class="text-sky-300 text-[11px]">{{ $weatherData['condition'] }} • Angin: {{ $weatherData['windspeed_kmh'] }} km/jam</div>
+                    <span class="text-[11px] uppercase font-semibold text-slate-400">Informasi Cuaca • Open-Meteo</span>
+                    <div class="text-base font-bold text-white mt-0.5">{{ $shipment->currentLocation->name ?? $shipment->origin->name }}</div>
+                    <div class="text-slate-400 text-xs">{{ $weatherData['condition'] }} • Angin: {{ $weatherData['windspeed_kmh'] }} km/jam</div>
                 </div>
-                <div class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-sky-300 to-cyan-300">
+                <div class="text-2xl font-bold text-white">
                     {{ $weatherData['temperature_c'] }} &deg;C
                 </div>
             </div>
 
             <!-- Dynamic Decision Banner -->
-            <div class="p-3.5 rounded-xl border {{ $shipment->isWeatherHold() ? 'bg-amber-950/40 border-amber-500/40 text-amber-200' : 'bg-emerald-950/40 border-emerald-500/40 text-emerald-200' }}">
-                <div class="flex items-center gap-2 font-bold text-xs uppercase">
-                    <span>{{ $shipment->isWeatherHold() ? '⚠️' : '🟢' }}</span>
-                    <span>{{ $shipment->isWeatherHold() ? 'PERJALANAN DITUNDA SEMENTARA (PENDING CUACA)' : 'KONDISI AMAN — PERJALANAN DILANJUTKAN' }}</span>
+            <div class="p-3.5 rounded-lg border {{ $shipment->isWeatherHold() ? 'bg-amber-950/40 border-amber-800 text-amber-200' : 'bg-emerald-950/40 border-emerald-800 text-emerald-200' }}">
+                <div class="flex items-center gap-2 font-semibold text-xs">
+                    <span class="w-2 h-2 rounded-full {{ $shipment->isWeatherHold() ? 'bg-amber-400' : 'bg-emerald-400' }}"></span>
+                    <span>{{ $shipment->isWeatherHold() ? 'Perjalanan Ditunda Sementara (Peringatan Cuaca Buruk)' : 'Kondisi Cuaca Aman — Perjalanan Dilanjutkan' }}</span>
                 </div>
-                <p class="text-[11px] mt-1 text-slate-300 leading-relaxed">
+                <p class="text-xs mt-1 text-slate-300 leading-relaxed">
                     {{ $shipment->weather_note ?? ($shipment->isWeatherHold() ? 'Peringatan cuaca buruk: perjalanan di-pending sementara demi keselamatan kargo.' : 'Kondisi cuaca mendukung perjalanan sesuai rute terjadwal.') }}
                 </p>
             </div>

@@ -28,7 +28,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <label class="cursor-pointer">
                         <input type="radio" name="transport_mode" id="radioModeSea" value="SEA" onchange="syncTransportMode('SEA')" class="peer sr-only" {{ old('transport_mode', 'SEA') === 'SEA' ? 'checked' : '' }}>
-                        <div class="p-3.5 rounded-xl border border-slate-700 bg-slate-900/90 peer-checked:border-cyan-400 peer-checked:bg-cyan-950/40 peer-checked:ring-2 peer-checked:ring-cyan-400/40 transition flex items-center gap-3">
+                        <div class="p-3.5 rounded-xl border border-slate-700 bg-slate-900/90 peer-checked:border-blue-500 peer-checked:bg-blue-950/30 transition flex items-center gap-3">
                             <span class="text-3xl">🚢</span>
                             <div>
                                 <div class="text-xs font-black text-white">JALUR LAUT (Sea Freight)</div>
@@ -39,7 +39,7 @@
 
                     <label class="cursor-pointer">
                         <input type="radio" name="transport_mode" id="radioModeAir" value="AIR" onchange="syncTransportMode('AIR')" class="peer sr-only" {{ old('transport_mode') === 'AIR' ? 'checked' : '' }}>
-                        <div class="p-3.5 rounded-xl border border-slate-700 bg-slate-900/90 peer-checked:border-sky-400 peer-checked:bg-sky-950/40 peer-checked:ring-2 peer-checked:ring-sky-400/40 transition flex items-center gap-3">
+                        <div class="p-3.5 rounded-xl border border-slate-700 bg-slate-900/90 peer-checked:border-blue-500 peer-checked:bg-blue-950/30 transition flex items-center gap-3">
                             <span class="text-3xl">✈️</span>
                             <div>
                                 <div class="text-xs font-black text-white">JALUR UDARA (Air Freight)</div>
@@ -145,19 +145,16 @@
             </div>
 
             <!-- Live Estimated Billing Preview Box -->
-            <div class="p-4 rounded-xl bg-slate-900/90 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                <div class="flex items-center gap-2.5">
-                    <span class="text-xl flex-shrink-0">💳</span>
-                    <div>
-                        <div class="text-slate-400 text-[10px] uppercase font-bold">Perkiraan Biaya Pengiriman (Ongkir)</div>
-                        <div class="text-[11px] text-slate-300">
-                            Tarif Standar: <span id="rateRuleText" class="font-bold text-sky-300">Rp 25.000 / kg (Jalur Laut)</span>
-                        </div>
+            <div class="p-3.5 rounded-lg bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <div>
+                    <div class="text-slate-400 text-xs">Perkiraan Biaya Pengiriman (Ongkir)</div>
+                    <div class="text-[11px] text-slate-300 mt-0.5">
+                        Tarif: <span id="rateRuleText" class="font-medium text-blue-400">Rp 25.000 / kg (Jalur Laut)</span>
                     </div>
                 </div>
                 <div class="text-left sm:text-right">
-                    <div class="text-xl font-black text-amber-300 font-mono" id="estCostText">Rp 0</div>
-                    <div class="text-[10px] text-slate-400">Pembayaran online dapat dilakukan langsung setelah pemesanan</div>
+                    <div class="text-lg font-bold text-white font-mono" id="estCostText">Rp 0</div>
+                    <div class="text-[11px] text-slate-400">Dapat dibayar langsung setelah pemesanan</div>
                 </div>
             </div>
         </div>

@@ -16,31 +16,31 @@
         </a>
     </div>
 
-    <!-- Search & Filter Panel (Slide 10) -->
-    <div class="glass-panel p-5 rounded-2xl border border-slate-800 shadow-xl space-y-4">
-        <form method="GET" action="{{ route('shipments.index') }}" class="space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+    <!-- Search & Filter Panel -->
+    <div class="bg-slate-900 p-4 rounded-lg border border-slate-800 space-y-3">
+        <form method="GET" action="{{ route('shipments.index') }}" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5">
                 <!-- Search Keyword -->
                 <div class="lg:col-span-2">
-                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Cari Resi / Jenis Kargo</label>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Cari Resi / Jenis Kargo</label>
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="{{ __('app.search_cargo_placeholder') }}"
-                        class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:ring-2 focus:ring-sky-500 focus:border-sky-500">
+                        class="w-full px-3 py-1.5 rounded bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
                 </div>
 
                 <!-- Transport Mode Filter -->
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Jalur Pengiriman</label>
-                    <select name="transport_mode" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 focus:ring-2 focus:ring-sky-500">
-                        <option value="">-- Semua Jalur (Laut & Udara) --</option>
-                        <option value="SEA" {{ request('transport_mode') === 'SEA' ? 'selected' : '' }}>🚢 Jalur Laut (Sea Freight)</option>
-                        <option value="AIR" {{ request('transport_mode') === 'AIR' ? 'selected' : '' }}>✈️ Jalur Udara (Air Freight)</option>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Jalur Pengiriman</label>
+                    <select name="transport_mode" class="w-full px-3 py-1.5 rounded bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:border-blue-500">
+                        <option value="">Semua Jalur (Laut &amp; Udara)</option>
+                        <option value="SEA" {{ request('transport_mode') === 'SEA' ? 'selected' : '' }}>🚢 Jalur Laut</option>
+                        <option value="AIR" {{ request('transport_mode') === 'AIR' ? 'selected' : '' }}>✈️ Jalur Udara</option>
                     </select>
                 </div>
 
                 <!-- Status Filter -->
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">{{ __('app.col_status') }}</label>
-                    <select name="status" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 focus:ring-2 focus:ring-sky-500">
+                    <label class="block text-xs font-medium text-slate-400 mb-1">{{ __('app.col_status') }}</label>
+                    <select name="status" class="w-full px-3 py-1.5 rounded bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:border-blue-500">
                         <option value="">-- {{ __('app.filter_all_status') }} --</option>
                         @foreach(config('cargotrace.statuses', []) as $key => $lbl)
                         <option value="{{ $key }}" {{ request('status') === $key ? 'selected' : '' }}>
@@ -52,8 +52,8 @@
 
                 <!-- Carrier Filter -->
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">{{ __('app.col_carrier') }}</label>
-                    <select name="carrier_id" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 focus:ring-2 focus:ring-sky-500">
+                    <label class="block text-xs font-medium text-slate-400 mb-1">{{ __('app.col_carrier') }}</label>
+                    <select name="carrier_id" class="w-full px-3 py-1.5 rounded bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:border-blue-500">
                         <option value="">-- {{ __('app.filter_all_carriers') }} --</option>
                         @foreach($carriers as $carrier)
                         <option value="{{ $carrier->id }}" {{ request('carrier_id') == $carrier->id ? 'selected' : '' }}>{{ $carrier->name }}</option>
@@ -63,9 +63,9 @@
 
                 <!-- Delay Status Filter -->
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">{{ __('app.col_delay_risk') }}</label>
-                    <select name="delay_status" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 focus:ring-2 focus:ring-sky-500">
-                        <option value="">-- Semua Jadwal --</option>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">{{ __('app.col_delay_risk') }}</label>
+                    <select name="delay_status" class="w-full px-3 py-1.5 rounded bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:border-blue-500">
+                        <option value="">Semua Jadwal</option>
                         <option value="ON_TIME" {{ request('delay_status') === 'ON_TIME' ? 'selected' : '' }}>{{ __('app.on_schedule') }}</option>
                         <option value="DELAYED" {{ request('delay_status') === 'DELAYED' ? 'selected' : '' }}>{{ __('app.delayed') }}</option>
                         <option value="EARLY" {{ request('delay_status') === 'EARLY' ? 'selected' : '' }}>{{ __('app.ahead_schedule') }}</option>
@@ -74,8 +74,8 @@
 
                 <!-- Origin Hub -->
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">{{ __('app.origin_hub') }}</label>
-                    <select name="origin_id" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 focus:ring-2 focus:ring-sky-500">
+                    <label class="block text-xs font-medium text-slate-400 mb-1">{{ __('app.origin_hub') }}</label>
+                    <select name="origin_id" class="w-full px-3 py-1.5 rounded bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:border-blue-500">
                         <option value="">-- {{ __('app.filter_all_origins') }} --</option>
                         @foreach($locations as $loc)
                         <option value="{{ $loc->id }}" {{ request('origin_id') == $loc->id ? 'selected' : '' }}>{{ $loc->city }} ({{ $loc->code }})</option>
@@ -84,27 +84,27 @@
                 </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-slate-800 text-xs">
                 <div class="flex items-center gap-2">
                     <span class="text-slate-400">Urutkan:</span>
-                    <select name="sort_by" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200">
+                    <select name="sort_by" class="px-2.5 py-1 rounded bg-slate-950 border border-slate-700 text-xs text-slate-200">
                         <option value="created_at" {{ request('sort_by') === 'created_at' ? 'selected' : '' }}>Tanggal Dibuat</option>
                         <option value="expected_departure" {{ request('sort_by') === 'expected_departure' ? 'selected' : '' }}>Jadwal Berangkat</option>
                         <option value="expected_arrival" {{ request('sort_by') === 'expected_arrival' ? 'selected' : '' }}>Jadwal Tiba</option>
                         <option value="shipment_number" {{ request('sort_by') === 'shipment_number' ? 'selected' : '' }}>Nomor Resi</option>
                     </select>
-                    <select name="sort_dir" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200">
-                        <option value="desc" {{ request('sort_dir', 'desc') === 'desc' ? 'selected' : '' }}>Terbaru / Menurun</option>
-                        <option value="asc" {{ request('sort_dir') === 'asc' ? 'selected' : '' }}>Terlama / Menaik</option>
+                    <select name="sort_dir" class="px-2.5 py-1 rounded bg-slate-950 border border-slate-700 text-xs text-slate-200">
+                        <option value="desc" {{ request('sort_dir', 'desc') === 'desc' ? 'selected' : '' }}>Terbaru</option>
+                        <option value="asc" {{ request('sort_dir') === 'asc' ? 'selected' : '' }}>Terlama</option>
                     </select>
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <a href="{{ route('shipments.index') }}" class="px-3.5 py-1.5 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 text-xs font-bold transition">
-                        {{ __('app.btn_reset') }}
+                    <a href="{{ route('shipments.index') }}" class="px-3 py-1 rounded border border-slate-700 text-slate-300 hover:bg-slate-800 text-xs font-medium transition">
+                        Reset
                     </a>
-                    <button type="submit" class="px-5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs shadow-md transition">
-                        {{ __('app.btn_apply_filter') }}
+                    <button type="submit" class="px-4 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs transition">
+                        Terapkan Filter
                     </button>
                 </div>
             </div>
@@ -112,20 +112,20 @@
     </div>
 
     <!-- Table of Shipments -->
-    <div class="glass-panel rounded-2xl border border-slate-800 shadow-2xl overflow-hidden">
+    <div class="bg-slate-900 rounded-lg border border-slate-800 overflow-hidden shadow-sm">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-                <thead class="bg-slate-900 text-slate-400 uppercase font-semibold border-b border-slate-800">
+                <thead class="bg-slate-950 text-slate-400 uppercase font-medium border-b border-slate-800">
                     <tr>
-                        <th class="px-5 py-3.5">{{ __('app.col_shipment_no') }}</th>
-                        <th class="px-4 py-3.5">{{ __('app.col_customer') }}</th>
-                        <th class="px-4 py-3.5">{{ __('app.col_carrier') }}</th>
-                        <th class="px-4 py-3.5">{{ __('app.col_route') }}</th>
-                        <th class="px-4 py-3.5">{{ __('app.col_schedule_eta') }}</th>
-                        <th class="px-4 py-3.5">{{ __('app.col_status') }}</th>
-                        <th class="px-4 py-3.5">Pembayaran</th>
-                        <th class="px-4 py-3.5">{{ __('app.col_delay_risk') }}</th>
-                        <th class="px-5 py-3.5 text-right">{{ __('app.col_actions') }}</th>
+                        <th class="px-4 py-3">{{ __('app.col_shipment_no') }}</th>
+                        <th class="px-3 py-3">{{ __('app.col_customer') }}</th>
+                        <th class="px-3 py-3">{{ __('app.col_carrier') }}</th>
+                        <th class="px-3 py-3">{{ __('app.col_route') }}</th>
+                        <th class="px-3 py-3">{{ __('app.col_schedule_eta') }}</th>
+                        <th class="px-3 py-3">{{ __('app.col_status') }}</th>
+                        <th class="px-3 py-3">Pembayaran</th>
+                        <th class="px-3 py-3">{{ __('app.col_delay_risk') }}</th>
+                        <th class="px-4 py-3 text-right">{{ __('app.col_actions') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-800 text-slate-300">
