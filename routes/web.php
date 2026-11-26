@@ -62,6 +62,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/shipments/create', [ShipmentController::class, 'create'])->name('shipments.create');
     Route::post('/shipments', [ShipmentController::class, 'store'])->name('shipments.store');
     Route::get('/shipments/{id}', [ShipmentController::class, 'show'])->name('shipments.show');
+    Route::get('/shipments/{id}/print', [ShipmentController::class, 'printWaybill'])->name('shipments.print');
     Route::get('/shipments/{id}/edit', [ShipmentController::class, 'edit'])->name('shipments.edit');
     Route::put('/shipments/{id}', [ShipmentController::class, 'update'])->name('shipments.update');
     Route::post('/shipments/{id}/pay', [ShipmentController::class, 'processPayment'])->name('shipments.pay');

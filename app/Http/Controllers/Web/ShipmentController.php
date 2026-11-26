@@ -107,6 +107,21 @@ class ShipmentController extends Controller
     }
 
     /**
+     * Print official waybill / surat jalan for shipment.
+     */
+    public function printWaybill(Request $request, string $id): View
+    {
+        $shipment = Shipment::with([
+            'customer', 'carrier', 'origin', 'destination', 'currentLocation',
+            'items', 'trackingEvents'
+        ])->findOrFail($id);
+
+        $this->authorize('view', $shipment);
+
+        return view('shipments.print', compact('shipment'));
+    }
+
+    /**
      * Update weather safety status (Hold / Proceed).
      */
     public function updateWeatherStatus(Request $request, string $id): RedirectResponse

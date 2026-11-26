@@ -346,11 +346,11 @@
         const isAir = document.getElementById('radioModeAir')?.checked;
 
         if (isAir) {
-            if (rateText) rateText.innerText = @json(__('app.rate_air'));
+            if (rateText) rateText.innerText = 'Rp 85.000 / kg (Jalur Udara - Min Rp 150.000)';
             const cost = weight > 0 ? Math.max(150000, Math.round(weight * 85000)) : 0;
             costText.innerText = 'Rp ' + cost.toLocaleString('id-ID');
         } else {
-            if (rateText) rateText.innerText = @json(__('app.rate_sea'));
+            if (rateText) rateText.innerText = 'Rp 25.000 / kg (Jalur Laut - Min Rp 50.000)';
             const cost = weight > 0 ? Math.max(50000, Math.round(weight * 25000)) : 0;
             costText.innerText = 'Rp ' + cost.toLocaleString('id-ID');
         }

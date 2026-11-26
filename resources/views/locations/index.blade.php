@@ -308,7 +308,7 @@
                         <td class="px-4 py-4">
                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase
                                 {{ $loc->type === 'port' ? 'bg-cyan-50 text-cyan-700 border border-cyan-200' : ($loc->type === 'airport' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-amber-50 text-amber-700 border border-amber-200') }}">
-                                {{ $loc->type === 'port' ? __('app.facility_port') : ($loc->type === 'airport' ? __('app.facility_airport') : __('app.facility_corridor')) }}
+                                {{ $loc->type === 'port' ? 'Pelabuhan Laut' : ($loc->type === 'airport' ? 'Bandara Kargo' : 'Koridor Transit') }}
                             </span>
                         </td>
                         <td class="px-4 py-4 font-medium text-slate-700">{{ $loc->city }}, {{ $loc->country }}</td>
@@ -319,17 +319,17 @@
                             <div class="flex items-center justify-end gap-2">
                                 <button type="button" onclick="focusLocationOnMap({{ $loc->latitude }}, {{ $loc->longitude }}, '{{ addslashes($loc->name) }}')"
                                     class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-medium transition shadow-2xs">
-                                    <span>📍</span> <span>{{ __('app.btn_focus_map') }}</span>
+                                    <span>📍</span> <span>Fokuskan di Peta</span>
                                 </button>
                                 <a href="{{ route('locations.show', $loc->id) }}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-medium transition">
-                                    <span>{!! __('app.btn_weather') !!}</span>
+                                    <span>Cuaca &rarr;</span>
                                 </a>
                             </div>
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="px-5 py-8 text-center text-slate-500">{{ __('app.no_locations_registered') }}</td>
+                        <td colspan="6" class="px-5 py-8 text-center text-slate-500">Belum ada lokasi hub terdaftar.</td>
                     </tr>
                     @endforelse
                 </tbody>
@@ -518,12 +518,12 @@
             marker.bindPopup(`
                 <div style="font-size: 11px; font-family: inherit; color: #0f172a; min-width: 170px;">
                     <strong style="color: ${themeColor}; font-size: 12px;">${symbol} ${loc.name}</strong><br/>
-                    <span style="font-weight: 800; font-family: monospace; color: #0284c7;">{{ __('app.col_code') }}: ${loc.code}</span><br/>
+                    <span style="font-weight: 800; font-family: monospace; color: #0284c7;">KODE: ${loc.code}</span><br/>
                     <span style="color: #475569;">${loc.city}, ${loc.country}</span><br/>
                     <span style="font-family: monospace; font-size: 10px; color: #64748b;">${Number(loc.latitude).toFixed(4)}&deg;, ${Number(loc.longitude).toFixed(4)}&deg;</span>
                     <div style="margin-top: 8px; padding-top: 4px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end;">
                         <a href="/locations/${loc.id}" style="font-weight: 700; color: #0284c7; text-decoration: none; font-size: 11px;">
-                            {!! __('app.view_weather_telemetry_arrow') !!}
+                            Lihat Telemetri Cuaca &rarr;
                         </a>
                     </div>
                 </div>

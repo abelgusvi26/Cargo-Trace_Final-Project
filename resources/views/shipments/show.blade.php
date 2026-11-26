@@ -44,6 +44,10 @@
 
         <!-- Action Buttons -->
         <div class="flex items-center gap-2">
+            <a href="{{ route('shipments.print', $shipment->id) }}" target="_blank" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition shadow-sm flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                <span>{{ __('app.btn_print_waybill') }}</span>
+            </a>
             @if(auth()->user()->canManageShipments())
             <a href="{{ route('shipments.edit', $shipment->id) }}" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition shadow-sm">
                 {{ __('app.btn_edit') }}
@@ -409,6 +413,12 @@
                     </button>
                     @endauth
                     @endif
+
+                    <a href="{{ route('shipments.print', $shipment->id) }}" target="_blank"
+                        class="w-full py-2 px-3 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-2xs mt-2">
+                        <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        <span>{{ __('app.btn_print_waybill') }}</span>
+                    </a>
                 </div>
             </div>
 
@@ -544,7 +554,7 @@
                                 @forelse($allowedTransitions as $nextStatus)
                                 <option value="{{ $nextStatus }}">&rarr; {{ __('app.status_' . strtolower($nextStatus)) ?? str_replace('_', ' ', $nextStatus) }}</option>
                                 @empty
-                                <option disabled>{{ __('app.no_valid_transitions') }}</option>
+                                <option disabled>Tidak ada transisi lanjutan yang valid</option>
                                 @endforelse
                             </select>
                         </div>
@@ -576,7 +586,7 @@
                 </div>
                 @else
                 <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-500 text-xs text-center font-medium">
-                    {!! __('app.terminal_status_locked', ['status' => '<strong>' . $shipment->current_status . '</strong>']) !!}
+                    Pengiriman berada pada status terminal (<strong>{{ $shipment->current_status }}</strong>). Siklus hidup telah terkunci permanen.
                 </div>
                 @endif
 
@@ -619,12 +629,12 @@
                             </div>
 
                             <div>
-                                <label class="block text-xs font-medium text-slate-500 uppercase">{{ __('app.checkpoint_notes') }}</label>
-                                <textarea name="description" required rows="2" placeholder="{{ __('app.checkpoint_notes_placeholder') }}" class="w-full p-2 rounded-lg bg-white border border-slate-300 text-xs text-slate-800"></textarea>
+                                <label class="block text-xs font-medium text-slate-500 uppercase">Catatan Checkpoint</label>
+                                <textarea name="description" required rows="2" placeholder="Keterangan kondisi kargo di checkpoint ini..." class="w-full p-2 rounded-lg bg-white border border-slate-300 text-xs text-slate-800"></textarea>
                             </div>
 
                             <button type="submit" class="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold text-xs transition">
-                                {{ __('app.btn_save_checkpoint') }}
+                                Simpan Checkpoint
                             </button>
                         </form>
                     </div>
@@ -696,7 +706,7 @@
                     <form method="POST" action="{{ route('shipments.exceptions.store', $shipment->id) }}" class="space-y-2.5">
                         @csrf
                         <div>
-                            <label class="block text-xs font-medium text-slate-600 uppercase">{{ __('app.exc_type') }}</label>
+                            <label class="block text-xs font-medium text-slate-600 uppercase">Jenis Gangguan</label>
                             <select name="exception_type" required class="w-full p-2 rounded-lg bg-white border border-slate-300 text-xs text-slate-800">
                                 @foreach(config('cargotrace.exception_types') as $k => $v)
                                 <option value="{{ $k }}">{{ $v }}</option>
@@ -705,18 +715,18 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-medium text-slate-600 uppercase">{{ __('app.exc_severity') }}</label>
+                            <label class="block text-xs font-medium text-slate-600 uppercase">Tingkat Keparahan</label>
                             <select name="severity" required class="w-full p-2 rounded-lg bg-white border border-slate-300 text-xs text-slate-800">
-                                <option value="LOW">{{ __('app.severity_low_opt') }}</option>
-                                <option value="MEDIUM" selected>{{ __('app.severity_medium_opt') }}</option>
-                                <option value="HIGH">{{ __('app.severity_high_opt') }}</option>
-                                <option value="CRITICAL">{{ __('app.severity_critical_opt') }}</option>
+                                <option value="LOW">Rendah (LOW)</option>
+                                <option value="MEDIUM" selected>Sedang (MEDIUM)</option>
+                                <option value="HIGH">Tinggi (HIGH)</option>
+                                <option value="CRITICAL">Kritis (CRITICAL)</option>
                             </select>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-medium text-slate-600 uppercase">{{ __('app.exc_description') }}</label>
-                            <textarea name="description" required rows="2" placeholder="{{ __('app.exc_details_placeholder') }}" class="w-full p-2 rounded-lg bg-white border border-slate-300 text-xs text-slate-800"></textarea>
+                            <label class="block text-xs font-medium text-slate-600 uppercase">Deskripsi Permasalahan</label>
+                            <textarea name="description" required rows="2" placeholder="Rincian permasalahan gangguan operasional..." class="w-full p-2 rounded-lg bg-white border border-slate-300 text-xs text-slate-800"></textarea>
                         </div>
 
                         <button type="submit" class="w-full py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg font-semibold text-xs shadow-sm transition">
@@ -1429,7 +1439,7 @@
             descEl.innerText = `Kondisi atmosfer dan angin (14.2 km/jam) sangat mendukung navigasi. ${vehicleName} ${vehicleCarrierName} melaju aktif menyusuri lintasan menuju destinasi berikutnya sesuai jadwal.`;
 
             headerPill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-extrabold uppercase tracking-wider shadow-sm bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-            headerText.innerText = isAir ? @json(__('app.plane_flying_enroute')) : @json(__('app.ship_sailing_underway'));
+            headerText.innerText = isAir ? '✈️ PESAWAT SEDANG TERBANG (EN ROUTE)' : '🚢 KAPAL SEDANG BERLAYAR (UNDERWAY)';
 
             // Re-render Leaflet vehicles with Clear to Proceed styling
             setupLeafletMovingVehicles();

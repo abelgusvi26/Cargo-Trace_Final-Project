@@ -14,7 +14,7 @@
                 'bg_color' => 'background-color: #f8fafc;',
                 'border_color' => 'border-slate-200',
                 'badge_title' => __('app.role_admin_label'),
-                'badge_desc' => __('app.role_admin_badge_desc'),
+                'badge_desc' => 'Master Platform, Pengguna, Armada, & Jejak Audit',
                 'badge_pill' => 'bg-purple-100 text-purple-800 border border-purple-200',
                 'brand_tag' => __('app.role_admin_tag'),
                 'brand_color' => 'text-purple-600',
@@ -28,7 +28,7 @@
                 'bg_color' => 'background-color: #f8fafc;',
                 'border_color' => 'border-slate-200',
                 'badge_title' => __('app.role_operator_label'),
-                'badge_desc' => __('app.role_operator_badge_desc'),
+                'badge_desc' => 'Operasional Armada Laut & Udara, Checkpoint & Dispatch',
                 'badge_pill' => 'bg-teal-100 text-teal-800 border border-teal-200',
                 'brand_tag' => __('app.role_operator_tag'),
                 'brand_color' => 'text-teal-600',
@@ -42,7 +42,7 @@
                 'bg_color' => 'background-color: #f8fafc;',
                 'border_color' => 'border-slate-200',
                 'badge_title' => __('app.role_customer_label'),
-                'badge_desc' => __('app.role_customer_badge_desc'),
+                'badge_desc' => 'Pemesanan Kargo Laut & Udara, Tagihan Online, & Pelacakan Resi',
                 'badge_pill' => 'bg-blue-100 text-blue-800 border border-blue-200',
                 'brand_tag' => __('app.role_customer_tag'),
                 'brand_color' => 'text-blue-600',
@@ -56,7 +56,7 @@
                 'bg_color' => 'background-color: #f8fafc;',
                 'border_color' => 'border-slate-200',
                 'badge_title' => __('app.role_guest_label'),
-                'badge_desc' => __('app.role_guest_badge_desc'),
+                'badge_desc' => 'Pelacakan Konsinyasi Kargo Maritim & Udara',
                 'badge_pill' => 'bg-slate-100 text-slate-700 border border-slate-200',
                 'brand_tag' => __('app.role_guest_tag'),
                 'brand_color' => 'text-slate-600',
@@ -397,20 +397,29 @@
                         </a>
                     </div>
 
-                    @auth
-                    <!-- Notifications Pill -->
-                    @php
-                        $unreadCount = auth()->user()->unreadNotifications()->count();
-                    @endphp
-                    <a href="{{ route('notifications.index') }}" class="relative p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition" title="{{ __('app.nav_notifications') }}">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                        @if($unreadCount > 0)
-                        <span class="absolute top-0 right-0 inline-flex items-center justify-center px-1.5 py-0.5 text-[9px] font-bold text-white bg-red-600 rounded-full">
-                            {{ $unreadCount }}
-                        </span>
-                        @endif
-                    </a>
-                    @endauth
+                    <div class="flex items-center gap-1">
+                        <!-- Audio Chime Test Button -->
+                        <button type="button" onclick="playNotificationChime('success'); showAudioToast();" 
+                            class="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition flex items-center justify-center" 
+                            title="{{ __('app.audio_chime_test') }}">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                        </button>
+
+                        @auth
+                        <!-- Notifications Pill -->
+                        @php
+                            $unreadCount = auth()->user()->unreadNotifications()->count();
+                        @endphp
+                        <a href="{{ route('notifications.index') }}" class="relative p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition" title="{{ __('app.nav_notifications') }}">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                            @if($unreadCount > 0)
+                            <span class="absolute top-0 right-0 inline-flex items-center justify-center px-1.5 py-0.5 text-[9px] font-bold text-white bg-red-600 rounded-full">
+                                {{ $unreadCount }}
+                            </span>
+                            @endif
+                        </a>
+                        @endauth
+                    </div>
                 </div>
 
                 <!-- User Profile Card -->
@@ -544,6 +553,76 @@
                 }
             }
         }
+
+        // Web Audio API: Airport & Dispatch Terminal Dual-Tone Chime
+        window.playNotificationChime = function(type = 'success') {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+
+                if (ctx.state === 'suspended') {
+                    ctx.resume();
+                }
+
+                const now = ctx.currentTime;
+                const osc1 = ctx.createOscillator();
+                const osc2 = ctx.createOscillator();
+                const gain = ctx.createGain();
+
+                osc1.type = 'sine';
+                osc2.type = 'triangle';
+
+                if (type === 'warning' || type === 'exception') {
+                    // Alert tone (F5 -> D5)
+                    osc1.frequency.setValueAtTime(698.46, now);
+                    osc1.frequency.setValueAtTime(587.33, now + 0.14);
+                    osc2.frequency.setValueAtTime(349.23, now);
+                    osc2.frequency.setValueAtTime(293.66, now + 0.14);
+                } else {
+                    // Pleasant two-tone dispatch chime (D5 -> A5)
+                    osc1.frequency.setValueAtTime(587.33, now);
+                    osc1.frequency.setValueAtTime(880.00, now + 0.12);
+                    osc2.frequency.setValueAtTime(440.00, now);
+                    osc2.frequency.setValueAtTime(659.25, now + 0.12);
+                }
+
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.linearRampToValueAtTime(0.2, now + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.58);
+
+                osc1.connect(gain);
+                osc2.connect(gain);
+                gain.connect(ctx.destination);
+
+                osc1.start(now);
+                osc2.start(now);
+                osc1.stop(now + 0.59);
+                osc2.stop(now + 0.59);
+            } catch (err) {
+                console.log('Audio autoplay policy note:', err);
+            }
+        };
+
+        function showAudioToast() {
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-lg shadow-lg flex items-center gap-2 transition-all transform duration-300';
+            toast.innerHTML = '<span>🔊</span> <span>{{ __('app.audio_chime_played') }}</span>';
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 2000);
+        }
+
+        // Auto trigger chime when flash messages are present
+        document.addEventListener('DOMContentLoaded', function() {
+            @if(session('success'))
+                setTimeout(() => window.playNotificationChime('success'), 350);
+            @elseif(session('warning'))
+                setTimeout(() => window.playNotificationChime('warning'), 350);
+            @endif
+        });
     </script>
 
     @stack('scripts')

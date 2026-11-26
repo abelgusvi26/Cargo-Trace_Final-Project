@@ -335,4 +335,17 @@ class WebRoutesTest extends TestCase
         $payRes->assertStatus(403);
         $this->assertEquals('UNPAID', $shipment->fresh()->payment_status);
     }
+
+    public function test_customer_and_operator_can_view_printable_waybill(): void
+    {
+        // Operator can view waybill
+        $resOp = $this->actingAs($this->operator)->get("/shipments/{$this->shipment->id}/print");
+        $resOp->assertStatus(200);
+        $resOp->assertSee($this->shipment->shipment_number);
+
+        // Owner customer can view waybill
+        $resCust = $this->actingAs($this->customer)->get("/shipments/{$this->shipment->id}/print");
+        $resCust->assertStatus(200);
+        $resCust->assertSee($this->shipment->shipment_number);
+    }
 }
