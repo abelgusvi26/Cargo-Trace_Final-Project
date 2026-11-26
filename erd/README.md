@@ -1,6 +1,6 @@
-# CargoTrace - Entity Relationship Diagram (ERD) & Database Schema
+# Entity Relationship Diagram (ERD) - CargoTrace
 
-Dokumen ini berisi kode dan diagram **Entity Relationship Diagram (Mermaid ERD)**, relasi foreign key, kardinalitas, serta spesifikasi tabel dan kolom database sistem pelacakan kargo **CargoTrace**.
+Dokumentasi lengkap skema basis data dan Entity Relationship Diagram untuk platform **CargoTrace**.
 
 ---
 
@@ -28,7 +28,7 @@ erDiagram
     users {
         bigint id PK
         string name
-        string email UK "Unique indexed"
+        string email UK
         enum role "admin, operator, customer"
         string password
         string phone
@@ -39,8 +39,7 @@ erDiagram
     carriers {
         bigint id PK
         string name
-        string code UK "e.g. MAEU, GIA, SIA"
-        string transport_mode "SEA, AIR"
+        string code UK
         string contact_email
         string contact_phone
         string website
@@ -51,7 +50,7 @@ erDiagram
     locations {
         bigint id PK
         string name
-        string code UK "e.g. IDTPP, CGK, NLRTM, SIN"
+        string code UK
         enum type "port, airport, warehouse, hub, customs"
         string city
         string country
@@ -62,123 +61,139 @@ erDiagram
 
     shipments {
         bigint id PK
-        string shipment_number UK "CT-YYYYMM-XXXXX (Indexed)"
-        bigint customer_id FK "References users.id"
-        bigint carrier_id FK "References carriers.id"
-        bigint origin_id FK "References locations.id"
-        bigint destination_id FK "References locations.id"
-        bigint current_location_id FK "References locations.id"
-        string cargo_type "General Cargo, Electronics, etc."
-        string transport_mode "SEA (Jalur Laut), AIR (Jalur Udara)"
-        decimal weight "Berat dalam kg"
-        decimal volume "Volume dalam m3"
-        decimal total_cost "Total biaya ongkir dalam IDR"
+        string shipment_number UK "Indexed"
+        bigint customer_id FK
+        bigint carrier_id FK
+        bigint origin_id FK
+        bigint destination_id FK
+        bigint current_location_id FK
+        string cargo_type
+        string transport_mode "SEA, AIR"
+        decimal weight "in kg"
+        decimal volume "in m3"
+        decimal total_cost "Biaya ongkir IDR"
         string payment_status "UNPAID, PAID, WAITING_VERIFICATION"
         string payment_method "QRIS, VA_BCA, VA_MANDIRI, CREDIT_CARD"
-        string payment_reference "Nomor referensi / VA transaksi"
-        timestamp paid_at "Waktu verifikasi pembayaran"
-        datetime expected_departure "Jadwal rencana berangkat"
-        datetime expected_arrival "Jadwal rencana tiba"
-        datetime actual_departure "Realisasi berangkat"
-        datetime actual_arrival "Realisasi tiba"
-        datetime estimated_arrival "Estimasi kedatangan dinamis (ETA)"
+        string payment_reference "Reference / invoice number"
+        timestamp paid_at "Payment verification timestamp"
+        datetime expected_departure
+        datetime expected_arrival
+        datetime actual_departure
+        datetime actual_arrival
+        datetime estimated_arrival
         string current_status "CREATED, BOOKED, PICKED_UP, IN_TRANSIT, DELIVERED, CANCELLED"
         string delay_status "ON_TIME, DELAYED, EARLY"
         string delay_severity "LOW, MEDIUM, HIGH"
-        int delay_duration_minutes "Durasi keterlambatan (menit)"
-        text delay_reason "Alasan analisa keterlambatan"
+        int delay_duration_minutes
+        text delay_reason
         string weather_safety_status "CLEAR_TO_PROCEED, WEATHER_HOLD"
-        text weather_note "Catatan keselamatan sensor cuaca"
-        decimal current_latitude "Koordinat lintang terkini"
-        decimal current_longitude "Koordinat bujur terkini"
-        text notes "Catatan manifest kargo"
+        text weather_note "Alasan cuaca (misal badai siklon / typhoon)"
+        decimal current_latitude
+        decimal current_longitude
+        text notes
         timestamp deleted_at "Soft deletes"
     }
 
     shipment_items {
         bigint id PK
-        bigint shipment_id FK "References shipments.id"
-        string item_name "Nama barang muatan"
-        string hs_code "Harmonized System Code"
-        int quantity "Jumlah unit"
-        decimal weight "Berat barang (kg)"
-        decimal volume "Volume barang (m3)"
-        string dimensions "Dimensi PxLxT (cm)"
-        text description "Keterangan spesifikasi"
+        bigint shipment_id FK
+        string item_name
+        string hs_code
+        int quantity
+        decimal weight
+        decimal volume
+        string dimensions
+        text description
     }
 
     tracking_events {
         bigint id PK
-        bigint shipment_id FK "References shipments.id"
-        string event_type "CREATED, PAYMENT_RECEIVED, STATUS_CHANGE, CHECKPOINT"
-        string status "Status operasional saat event"
-        datetime event_time "Waktu checkpoint tercatat"
-        string location_name "Nama lokasi/hub checkpoint"
-        bigint location_id FK "References locations.id"
-        decimal latitude "Koordinat lintang checkpoint"
-        decimal longitude "Koordinat bujur checkpoint"
-        text description "Uraian kronologis"
-        boolean is_exception "Penanda insiden operasional"
-        bigint created_by FK "References users.id"
+        bigint shipment_id FK
+        string event_type
+        string status
+        datetime event_time "Indexed"
+        string location_name
+        bigint location_id FK
+        decimal latitude
+        decimal longitude
+        text description
+        boolean is_exception
+        bigint created_by FK
     }
 
     shipment_exceptions {
         bigint id PK
-        bigint shipment_id FK "References shipments.id"
-        string exception_type "WEATHER_DELAY, CUSTOMS_HOLD, PORT_CONGESTION, MECHANICAL_FAILURE"
+        bigint shipment_id FK
+        string exception_type "CUSTOMS_HOLD, WEATHER_DELAY, TECHNICAL_FAILURE"
         string severity "LOW, MEDIUM, HIGH, CRITICAL"
         string status "OPEN, INVESTIGATING, RESOLVED"
-        text description "Rincian kendala rute"
-        datetime detected_at "Waktu kendala terdeteksi"
-        datetime resolved_at "Waktu kendala diselesaikan"
-        text resolution_notes "Catatan penyelesaian kendala"
-        bigint created_by FK "References users.id"
-        bigint resolved_by FK "References users.id"
+        text description
+        datetime detected_at
+        datetime resolved_at
+        text resolution_notes
+        bigint created_by FK
+        bigint resolved_by FK
     }
 
     notifications {
         bigint id PK
-        bigint user_id FK "References users.id"
-        string title "Judul notifikasi"
-        text message "Isi pesan notifikasi"
-        string type "payment_received, shipment_created, exception_alert"
-        string link "URL tujuan notifikasi"
-        timestamp read_at "Waktu dibaca"
+        bigint user_id FK
+        string title
+        text message
+        string type
+        string link
+        timestamp read_at
         timestamp created_at
     }
 
     audit_logs {
         bigint id PK
-        bigint user_id FK "References users.id"
-        string action "created_shipment, paid_shipment, transitioned_status"
-        string auditable_type "Model target audit"
-        bigint auditable_id "ID target audit"
-        json old_values "Data sebelum diubah"
-        json new_values "Data sesudah diubah"
-        string ip_address "IP address pengguna"
+        bigint user_id FK
+        string action
+        string auditable_type
+        bigint auditable_id
+        json old_values
+        json new_values
+        string ip_address
+        string user_agent
         timestamp created_at
     }
 ```
 
 ---
 
-## 2. Kamus Data & Relasi Antar Tabel
+## 2. Kamus Data & Penjelasan Tabel
 
-| No | Nama Tabel | Primary Key | Foreign Keys | Deskripsi Fungsional & Bisnis |
-|:---:|---|---|---|---|
-| 1 | `users` | `id` | - | Menyimpan kredensial pengguna dan hak akses peran (*Role-Based Access Control*: `admin`, `operator`, `customer`). |
-| 2 | `carriers` | `id` | - | Data master perusahaan pelayaran kapal kargo dan maskapai kargo udara dengan atribut `transport_mode` (`SEA` atau `AIR`). |
-| 3 | `locations` | `id` | - | Data master pelabuhan laut internasional dan bandara internasional beserta titik koordinat geografis GIS (`latitude`, `longitude`). |
-| 4 | `shipments` | `id` | `customer_id`, `carrier_id`, `origin_id`, `destination_id`, `current_location_id` | Tabel utama pengiriman kargo dengan atribut moda transport (`transport_mode`), total ongkir (`total_cost`), status pembayaran (`payment_status`), dan evaluasi cuaca (`weather_safety_status`). |
-| 5 | `shipment_items` | `id` | `shipment_id` | Rincian manifes barang konsinyasi dalam peti kemas / kargo udara dengan kode HS, jumlah, berat, dan dimensi. |
-| 6 | `tracking_events` | `id` | `shipment_id`, `location_id`, `created_by` | Catatan riwayat checkpoint telemetri dan perjalanan berurutan secara kronologis *immutable*. |
-| 7 | `shipment_exceptions` | `id` | `shipment_id`, `created_by`, `resolved_by` | Pencatatan kendala dan insiden jalur kargo (cuaca buruk, kepabeanan bea cukai, kongesti pelabuhan) beserta status penyelesaiannya. |
-| 8 | `notifications` | `id` | `user_id` | Notifikasi internal instan untuk operator saat pesanan dibayar pelanggan, dan pemberitahuan status untuk pelanggan. |
-| 9 | `audit_logs` | `id` | `user_id` | Jejak audit keamanan kepatuhan (*governance*) yang mencatat setiap aksi kritis (pembuatan pesanan, pembayaran, transisi status). |
+### 1. `users`
+Tabel pengguna multi-peran dengan 3 hak akses utama:
+- `admin`: Pengelola master data, audit trail, carrier, dan lokasi.
+- `operator`: Dispatcher yang memvalidasi resi, merekam checkpoint, memantau cuaca, dan menangani kendala teknis.
+- `customer`: Pelanggan yang membuat pesanan kargo, membayar ongkir, dan melacak status paket.
 
----
+### 2. `shipments`
+Tabel sentral pengiriman kargo (hanya Jalur Laut dan Jalur Udara):
+- `transport_mode`: Nilai ENUM `'SEA'` (Kapal Laut) atau `'AIR'` (Pesawat Kargo).
+- `weather_safety_status`: `'CLEAR_TO_PROCEED'` (Perjalanan berlanjut) atau `'WEATHER_HOLD'` (Perjalanan ditunda sementara akibat cuaca buruk).
+- `payment_status`: `'UNPAID'`, `'PAID'`, `'WAITING_VERIFICATION'`.
+- `total_cost`: Nominal biaya kirim dalam Rupiah.
 
-## 3. Aturan Integritas Relasional
-1. **Pemisahan Jalur Angkutan**: Setiap pengiriman kargo memiliki `transport_mode` eksplisit (`SEA` atau `AIR`) yang menentukan armada carrier dan hub keberangkatan/tujuan (Pelabuhan untuk Laut, Bandara untuk Udara).
-2. **Keterhubungan Pembayaran ke Operator**: Saat pelanggan menyelesaikan pembayaran (`payment_status = 'PAID'`), sistem otomatis membuat checkpoint event `PAYMENT_RECEIVED` dan menembakkan notifikasi instan langsung ke akun operator.
-3. **Penyimpanan Jejak Riwayat (Soft Deletes)**: Tabel `shipments` menggunakan *soft deletes* (`deleted_at`) sehingga data historis pengiriman kargo tidak hilang secara permanen jika dihapus dari antarmuka.
+### 3. `locations`
+Tabel pelabuhan (*seaport*) dan bandara (*airport*) internasional dan domestik lengkap dengan koordinat GPS (latitude & longitude) untuk visualisasi Globe 3D dan Peta 2D.
+
+### 4. `carriers`
+Perusahaan ekspedisi pengangkutan laut (Maersk, Evergreen, MSC) dan udara (Singapore Airlines Cargo, Garuda Indonesia Cargo, Emirates SkyCargo).
+
+### 5. `tracking_events`
+Riwayat kronologis pergerakan kargo dan checkpoint transit beserta timestamp dan posisi lintang-bujur.
+
+### 6. `shipment_exceptions`
+Pencatatan insiden atau kendala operasional (penahanan bea cukai, cuaca ekstrem, kerusakan armada).
+
+### 7. `shipment_items`
+Daftar manifes barang bawaan (nama barang, HS code, berat kg, volume m3).
+
+### 8. `notifications`
+Sistem notifikasi real-time yang langsung mengabarkan admin/operator saat ada pesanan baru atau pembayaran dari pelanggan.
+
+### 9. `audit_logs`
+Catatan rekaman keamanan siapa yang mengubah data kargo beserta IP address dan data lama vs baru.
