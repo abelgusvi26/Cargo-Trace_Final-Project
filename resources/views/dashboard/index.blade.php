@@ -24,6 +24,78 @@
         </div>
     </div>
 
+    <!-- Date Range Filter Toolbar -->
+    <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 mr-1">
+                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <span>{{ __('app.period_label') }}</span>
+            </span>
+
+            <a href="{{ route('dashboard', ['period' => 'all']) }}"
+               class="px-3 py-1.5 rounded-lg text-xs font-medium transition {{ ($period ?? 'all') === 'all' ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700' }}">
+                {{ __('app.period_all_time') }}
+            </a>
+            <a href="{{ route('dashboard', ['period' => 'today']) }}"
+               class="px-3 py-1.5 rounded-lg text-xs font-medium transition {{ ($period ?? '') === 'today' ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700' }}">
+                {{ __('app.period_today') }}
+            </a>
+            <a href="{{ route('dashboard', ['period' => 'week']) }}"
+               class="px-3 py-1.5 rounded-lg text-xs font-medium transition {{ ($period ?? '') === 'week' ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700' }}">
+                {{ __('app.period_week') }}
+            </a>
+            <a href="{{ route('dashboard', ['period' => 'month']) }}"
+               class="px-3 py-1.5 rounded-lg text-xs font-medium transition {{ ($period ?? '') === 'month' ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700' }}">
+                {{ __('app.period_month') }}
+            </a>
+        </div>
+
+        <!-- Custom Date Range Form -->
+        <form method="GET" action="{{ route('dashboard') }}" class="flex flex-wrap items-center gap-2">
+            <input type="hidden" name="period" value="custom">
+            <div class="flex items-center gap-1.5">
+                <span class="text-xs text-slate-500">{{ __('app.filter_from') }}</span>
+                <input type="date" name="start_date" value="{{ $startDate ?? '' }}"
+                       class="px-2.5 py-1 text-xs border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-500 bg-white text-slate-800 focus:outline-none">
+            </div>
+            <div class="flex items-center gap-1.5">
+                <span class="text-xs text-slate-500">{{ __('app.filter_to') }}</span>
+                <input type="date" name="end_date" value="{{ $endDate ?? '' }}"
+                       class="px-2.5 py-1 text-xs border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-500 bg-white text-slate-800 focus:outline-none">
+            </div>
+            <button type="submit" class="px-3 py-1 text-xs rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium transition shadow-sm">
+                {{ __('app.btn_filter_apply') }}
+            </button>
+            @if(($period ?? 'all') !== 'all')
+            <a href="{{ route('dashboard') }}" class="px-2.5 py-1 text-xs rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium transition border border-slate-200" title="{{ __('app.btn_filter_reset') }}">
+                {{ __('app.btn_filter_reset') }}
+            </a>
+            @endif
+        </form>
+    </div>
+
+    @if(($period ?? 'all') !== 'all')
+    <div class="px-3 py-2 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 text-xs flex items-center justify-between">
+        <div class="flex items-center gap-2">
+            <span class="font-medium">{{ __('app.period_active_desc') }}</span>
+            <span class="font-semibold bg-blue-100 px-2 py-0.5 rounded text-blue-900 font-mono">
+                @if($period === 'today')
+                    {{ __('app.period_today') }}
+                @elseif($period === 'week')
+                    {{ __('app.period_week') }}
+                @elseif($period === 'month')
+                    {{ __('app.period_month') }}
+                @elseif($period === 'custom')
+                    {{ $metrics['range_start'] ?? ($startDate ?: '...') }} &rarr; {{ $metrics['range_end'] ?? ($endDate ?: '...') }}
+                @endif
+            </span>
+        </div>
+        <a href="{{ route('dashboard') }}" class="text-blue-600 hover:text-blue-800 underline font-medium">
+            &times; {{ __('app.btn_filter_reset') }}
+        </a>
+    </div>
+    @endif
+
     @if(auth()->user()->isCustomer() && ($metrics['unpaid_count'] ?? 0) > 0)
     <div class="p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>

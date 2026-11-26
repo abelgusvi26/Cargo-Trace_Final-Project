@@ -359,4 +359,33 @@ class WebRoutesTest extends TestCase
         $resCust->assertStatus(200);
         $resCust->assertHeader('Content-Type', 'text/csv; charset=utf-8');
     }
+
+    public function test_dashboard_supports_date_period_filtering(): void
+    {
+        // 1. All time default
+        $resAll = $this->actingAs($this->operator)->get('/dashboard');
+        $resAll->assertStatus(200);
+        $resAll->assertSee('Semua Waktu');
+
+        // 2. Today filter
+        $resToday = $this->actingAs($this->operator)->get('/dashboard?period=today');
+        $resToday->assertStatus(200);
+        $resToday->assertSee('Hari Ini');
+
+        // 3. Last 7 Days filter
+        $resWeek = $this->actingAs($this->operator)->get('/dashboard?period=week');
+        $resWeek->assertStatus(200);
+        $resWeek->assertSee('7 Hari Terakhir');
+
+        // 4. Month filter
+        $resMonth = $this->actingAs($this->operator)->get('/dashboard?period=month');
+        $resMonth->assertStatus(200);
+        $resMonth->assertSee('Bulan Ini');
+
+        // 5. Custom range filter
+        $resCustom = $this->actingAs($this->operator)->get('/dashboard?period=custom&start_date=2026-01-01&end_date=2026-12-31');
+        $resCustom->assertStatus(200);
+        $resCustom->assertSee('2026-01-01');
+        $resCustom->assertSee('2026-12-31');
+    }
 }

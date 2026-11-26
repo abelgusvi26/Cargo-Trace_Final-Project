@@ -6,7 +6,7 @@
 [![Leaflet](https://img.shields.io/badge/Leaflet-1.9.4-199900?style=for-the-badge&logo=leaflet)](https://leafletjs.com)
 [![Globe.gl](https://img.shields.io/badge/Globe.gl-WebGL%203D-0284c7?style=for-the-badge)](https://globe.gl)
 [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.x-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com)
-[![Tests](https://img.shields.io/badge/Tests-37%20Passed-brightgreen?style=for-the-badge)](tests)
+[![Tests](https://img.shields.io/badge/Tests-38%20Passed-brightgreen?style=for-the-badge)](tests)
 
 > **Web Programming 2 • Final Project (UAS)**  
 > *A software portfolio project demonstrating professional full-stack engineering, business rules enforcement, REST API architecture, real-time telemetry simulation, multi-layer GIS satellite mapping, and weather travel safety decision automation—not just a basic CRUD website.*
@@ -57,6 +57,7 @@ CargoTrace provides an end-to-end multi-modal shipment visibility platform focus
 | **Printable Waybill** | Official AWB / Bill of Lading print sheet (`/shipments/{id}/print`) with barcode, verified stamp & print-to-PDF | Bonus Enterprise |
 | **Audio Notification** | Native Web Audio API dual-tone chime (D5 &rarr; A5) triggered on payment settlement and dispatch alerts | Bonus UX |
 | **CSV Data Export** | Enterprise tabular data export (`/shipments/export/csv`) with role-based access filtering | Bonus Reporting |
+| **Dashboard Period Filter** | Dynamic date range filtering (`Semua Waktu`, `Hari Ini`, `7 Hari Terakhir`, `Bulan Ini`, `Kustom`) across KPI metrics, charts, and lists | Slide 10 |
 
 ---
 

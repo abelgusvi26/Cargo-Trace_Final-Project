@@ -6,6 +6,7 @@ use App\Models\Carrier;
 use App\Models\Shipment;
 use App\Models\ShipmentException;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class DashboardService
@@ -19,9 +20,58 @@ class DashboardService
      * - Shipment by status/carrier.
      * - Delay/exception rate.
      */
-    public function getMetrics(?User $user = null): array
+    public function getMetrics(
+        ?User $user = null,
+        string $period = 'all',
+        ?string $startDate = null,
+        ?string $endDate = null
+    ): array
     {
         $shipmentsQuery = Shipment::query()->accessibleBy($user);
+
+        // Exceptions
+        $exceptionsQuery = ShipmentException::query();
+        if ($user && $user->isCustomer()) {
+            $exceptionsQuery->whereHas('shipment', function ($q) use ($user) {
+                $q->where('customer_id', $user->id);
+            });
+        }
+
+        // Apply date range filter if specified
+        $rangeStart = null;
+        $rangeEnd = null;
+
+        if ($period === 'today') {
+            $rangeStart = Carbon::today()->startOfDay();
+            $rangeEnd = Carbon::today()->endOfDay();
+        } elseif ($period === 'week') {
+            $rangeStart = Carbon::now()->subDays(6)->startOfDay();
+            $rangeEnd = Carbon::now()->endOfDay();
+        } elseif ($period === 'month') {
+            $rangeStart = Carbon::now()->startOfMonth()->startOfDay();
+            $rangeEnd = Carbon::now()->endOfMonth()->endOfDay();
+        } elseif ($period === 'custom' || (!empty($startDate) || !empty($endDate))) {
+            $period = 'custom';
+            if (!empty($startDate)) {
+                $rangeStart = Carbon::parse($startDate)->startOfDay();
+            }
+            if (!empty($endDate)) {
+                $rangeEnd = Carbon::parse($endDate)->endOfDay();
+            }
+        } else {
+            $period = 'all';
+        }
+
+        if ($rangeStart && $rangeEnd) {
+            $shipmentsQuery->whereBetween('shipments.created_at', [$rangeStart, $rangeEnd]);
+            $exceptionsQuery->whereBetween('detected_at', [$rangeStart, $rangeEnd]);
+        } elseif ($rangeStart) {
+            $shipmentsQuery->where('shipments.created_at', '>=', $rangeStart);
+            $exceptionsQuery->where('detected_at', '>=', $rangeStart);
+        } elseif ($rangeEnd) {
+            $shipmentsQuery->where('shipments.created_at', '<=', $rangeEnd);
+            $exceptionsQuery->where('detected_at', '<=', $rangeEnd);
+        }
 
         $totalShipments = (clone $shipmentsQuery)->count();
         $inTransitCount = (clone $shipmentsQuery)->where('current_status', 'IN_TRANSIT')->count();
@@ -106,6 +156,11 @@ class DashboardService
             ->get();
 
         return [
+            'period' => $period,
+            'start_date' => $startDate,
+            'end_date' => $endDate,
+            'range_start' => $rangeStart ? $rangeStart->format('Y-m-d') : null,
+            'range_end' => $rangeEnd ? $rangeEnd->format('Y-m-d') : null,
             'total_shipments' => $totalShipments,
             'in_transit_count' => $inTransitCount,
             'delivered_count' => $deliveredCount,

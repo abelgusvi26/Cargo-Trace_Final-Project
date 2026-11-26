@@ -15,8 +15,21 @@ class DashboardController extends Controller
 
     public function index(Request $request): View
     {
-        $metrics = $this->dashboardService->getMetrics($request->user());
+        $period = (string) $request->input('period', 'all');
+        $startDate = $request->input('start_date');
+        $endDate = $request->input('end_date');
 
-        return view('dashboard.index', compact('metrics'));
+        if (!empty($startDate) || !empty($endDate)) {
+            $period = 'custom';
+        }
+
+        $metrics = $this->dashboardService->getMetrics(
+            $request->user(),
+            $period,
+            $startDate,
+            $endDate
+        );
+
+        return view('dashboard.index', compact('metrics', 'period', 'startDate', 'endDate'));
     }
 }
