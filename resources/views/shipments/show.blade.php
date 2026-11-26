@@ -370,14 +370,22 @@
                         <span class="text-lg font-bold text-slate-900 font-mono">{{ $shipment->formatted_total_cost }}</span>
                     </div>
 
-                    <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1">
+                    <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1.5">
                         <div class="flex justify-between text-slate-600">
                             <span>{{ __('app.select_transport_mode') }}:</span>
-                            <span class="font-semibold text-slate-900">{{ $shipment->isAir() ? 'Udara (Rp 85.000/kg)' : 'Laut (Rp 25.000/kg)' }}</span>
+                            <span class="font-semibold text-slate-900">{{ $shipment->isAir() ? __('app.transport_mode_air') : __('app.transport_mode_sea') }}</span>
+                        </div>
+                        <div class="flex justify-between text-slate-600">
+                            <span>{{ __('app.rate_per_kg') }}:</span>
+                            <span class="font-semibold text-blue-600 font-mono">{{ $shipment->formatted_rate_per_kg }}</span>
                         </div>
                         <div class="flex justify-between text-slate-600">
                             <span>{{ __('app.lbl_weight') }}:</span>
-                            <span class="font-semibold text-slate-900 font-mono">{{ number_format($shipment->weight, 2) }} kg</span>
+                            <span class="font-semibold text-slate-900 font-mono">{{ number_format($shipment->weight, 2, ',', '.') }} kg</span>
+                        </div>
+                        <div class="flex justify-between text-slate-700 pt-1.5 border-t border-slate-200 font-medium">
+                            <span>{{ __('app.cost_calculation') }}:</span>
+                            <span class="font-mono text-slate-900">{{ $shipment->cost_calculation_formula }}</span>
                         </div>
                         @if($shipment->isPaid())
                         <div class="flex justify-between text-emerald-700 pt-1 border-t border-slate-200">
@@ -753,15 +761,21 @@
                 </button>
             </div>
 
-            <!-- Amount Banner -->
-            <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
-                <div>
-                    <div class="text-xs text-slate-500">{{ __('app.total_billing_label') }}</div>
-                    <div class="text-xl font-bold text-slate-900 font-mono mt-0.5">{{ $shipment->formatted_total_cost }}</div>
+            <!-- Amount Banner with Per-Kg Formula -->
+            <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-xs text-slate-500">{{ __('app.total_billing_label') }}</div>
+                        <div class="text-2xl font-bold text-slate-900 font-mono mt-0.5">{{ $shipment->formatted_total_cost }}</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded text-xs font-medium bg-white text-slate-700 border border-slate-200">
+                        {{ $shipment->isAir() ? __('app.transport_mode_air') : __('app.transport_mode_sea') }}
+                    </span>
                 </div>
-                <span class="px-2.5 py-1 rounded text-xs font-medium bg-white text-slate-700 border border-slate-200">
-                    {{ $shipment->isAir() ? __('app.transport_mode_air') : __('app.transport_mode_sea') }}
-                </span>
+                <div class="pt-2 border-t border-slate-200 flex justify-between items-center text-xs text-slate-600 font-mono bg-white px-2.5 py-1.5 rounded border border-slate-100">
+                    <span class="text-slate-500">{{ __('app.cost_calculation') }}:</span>
+                    <span class="font-bold text-slate-800">{{ $shipment->cost_calculation_formula }}</span>
+                </div>
             </div>
 
             <!-- Form Payment Submission -->

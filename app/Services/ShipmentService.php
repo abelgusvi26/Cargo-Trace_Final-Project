@@ -67,7 +67,7 @@ class ShipmentService
                 : ($carrier?->transport_mode ?? ($origin->type === 'airport' ? 'AIR' : 'SEA'));
 
             $weight = (float) $data['weight'];
-            $totalCost = !empty($data['total_cost'])
+            $totalCost = !empty($data['total_cost']) && (float) $data['total_cost'] > 0
                 ? (float) $data['total_cost']
                 : $this->calculateShippingCost($weight, $transportMode);
 
@@ -319,6 +319,12 @@ class ShipmentService
                 $data['delay_reason'] = $delayAnalysis['reason'];
             }
 
+            if (isset($data['weight']) && (!isset($data['total_cost']) || (float) $data['total_cost'] <= 0)) {
+                $mode = $data['transport_mode'] ?? $shipment->transport_mode ?? 'SEA';
+                $rate = strtoupper($mode) === 'AIR' ? Shipment::RATE_PER_KG_AIR : Shipment::RATE_PER_KG_SEA;
+                $data['total_cost'] = round(((float) $data['weight']) * $rate);
+            }
+
             $shipment->update($data);
 
             $this->auditLogService->log(
@@ -340,11 +346,11 @@ class ShipmentService
      */
     public function calculateShippingCost(float $weight, string $transportMode): float
     {
-        if (strtoupper($transportMode) === 'AIR') {
-            return (float) max(150000, round($weight * 85000));
-        }
+        $rate = strtoupper($transportMode) === 'AIR'
+            ? Shipment::RATE_PER_KG_AIR
+            : Shipment::RATE_PER_KG_SEA;
 
-        return (float) max(50000, round($weight * 25000));
+        return (float) round($weight * $rate);
     }
 
     /**

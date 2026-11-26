@@ -263,4 +263,41 @@ class ShipmentLifecycleTest extends TestCase
         $response->assertStatus(422)
             ->assertJsonValidationErrors('status');
     }
+
+    public function test_shipment_calculates_total_cost_from_weight_and_rate_per_kg(): void
+    {
+        // 1. Sea Freight: 20 kg * 25,000 = 500,000
+        $seaShipment = Shipment::create([
+            'shipment_number' => 'CT-PRICETEST-SEA',
+            'customer_id' => $this->customer1->id,
+            'carrier_id' => $this->carrier->id,
+            'origin_id' => $this->origin->id,
+            'destination_id' => $this->destination->id,
+            'transport_mode' => 'SEA',
+            'weight' => 20,
+            'expected_departure' => now()->addDay(),
+            'expected_arrival' => now()->addDays(3),
+        ]);
+
+        $this->assertEquals(25000, $seaShipment->rate_per_kg);
+        $this->assertEquals(500000, $seaShipment->total_cost);
+        $this->assertEquals('Rp 500.000', $seaShipment->formatted_total_cost);
+
+        // 2. Air Freight: 10 kg * 85,000 = 850,000
+        $airShipment = Shipment::create([
+            'shipment_number' => 'CT-PRICETEST-AIR',
+            'customer_id' => $this->customer1->id,
+            'carrier_id' => $this->carrier->id,
+            'origin_id' => $this->origin->id,
+            'destination_id' => $this->destination->id,
+            'transport_mode' => 'AIR',
+            'weight' => 10,
+            'expected_departure' => now()->addDay(),
+            'expected_arrival' => now()->addDays(2),
+        ]);
+
+        $this->assertEquals(85000, $airShipment->rate_per_kg);
+        $this->assertEquals(850000, $airShipment->total_cost);
+        $this->assertEquals('Rp 850.000', $airShipment->formatted_total_cost);
+    }
 }

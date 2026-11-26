@@ -145,18 +145,23 @@
             </div>
 
             <!-- Live Estimated Billing Preview Box -->
-            <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                <div>
-                    <div class="text-slate-500 text-xs font-medium">{{ __('app.est_shipping_cost') }}</div>
-                    <div class="text-[11px] text-slate-600 mt-0.5">
-                        {{ __('app.rate_label') }} <span id="rateRuleText" class="font-semibold text-blue-600">{{ __('app.rate_sea') }}</span>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <div class="space-y-1">
+                    <div class="text-slate-500 text-xs font-semibold uppercase tracking-wider">{{ __('app.est_shipping_cost') }}</div>
+                    <div class="text-xs text-slate-700">
+                        {{ __('app.rate_label') }} <span id="rateRuleText" class="font-bold text-blue-600">{{ __('app.rate_sea') }}</span>
+                    </div>
+                    <div class="text-[11px] text-slate-500 font-mono" id="costFormulaText">
+                        0.00 kg &times; Rp 25.000 = Rp 0
                     </div>
                 </div>
                 <div class="text-left sm:text-right">
-                    <div class="text-lg font-bold text-slate-900 font-mono" id="estCostText">Rp 0</div>
+                    <div class="text-xs text-slate-400">{{ __('app.total_billing_label') }}</div>
+                    <div class="text-2xl font-bold text-slate-900 font-mono" id="estCostText">Rp 0</div>
                     <div class="text-[11px] text-slate-500">{{ __('app.payable_after_order') }}</div>
                 </div>
             </div>
+            <input type="hidden" name="total_cost" id="totalCostInput" value="0">
         </div>
 
         <!-- 3. Jadwal Keberangkatan & Kedatangan -->
@@ -340,19 +345,24 @@
         const weightInput = document.getElementById('weightInput');
         const costText = document.getElementById('estCostText');
         const rateText = document.getElementById('rateRuleText');
+        const formulaText = document.getElementById('costFormulaText');
+        const hiddenTotal = document.getElementById('totalCostInput');
         if (!weightInput || !costText) return;
 
         const weight = parseFloat(weightInput.value) || 0;
         const isAir = document.getElementById('radioModeAir')?.checked;
+        const rate = isAir ? 85000 : 25000;
+        const cost = Math.round(weight * rate);
 
-        if (isAir) {
-            if (rateText) rateText.innerText = 'Rp 85.000 / kg (Jalur Udara - Min Rp 150.000)';
-            const cost = weight > 0 ? Math.max(150000, Math.round(weight * 85000)) : 0;
-            costText.innerText = 'Rp ' + cost.toLocaleString('id-ID');
-        } else {
-            if (rateText) rateText.innerText = 'Rp 25.000 / kg (Jalur Laut - Min Rp 50.000)';
-            const cost = weight > 0 ? Math.max(50000, Math.round(weight * 25000)) : 0;
-            costText.innerText = 'Rp ' + cost.toLocaleString('id-ID');
+        if (rateText) {
+            rateText.innerText = isAir ? '{{ __("app.rate_air") }}' : '{{ __("app.rate_sea") }}';
+        }
+        if (formulaText) {
+            formulaText.innerHTML = `${weight.toLocaleString('id-ID', {minimumFractionDigits: 2, maximumFractionDigits: 2})} kg &times; Rp ${rate.toLocaleString('id-ID')} = Rp ${cost.toLocaleString('id-ID')}`;
+        }
+        costText.innerText = 'Rp ' + cost.toLocaleString('id-ID');
+        if (hiddenTotal) {
+            hiddenTotal.value = cost;
         }
     }
 

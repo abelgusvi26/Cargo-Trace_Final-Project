@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('shipments', function (Blueprint $table) {
-            $table->decimal('total_cost', 12, 2)->default(0)->after('volume')->comment('Total biaya ongkir pengiriman dalam IDR');
+            $table->decimal('total_cost', 16, 2)->default(0)->after('volume')->comment('Total biaya ongkir pengiriman dalam IDR');
             $table->string('payment_status', 30)->default('UNPAID')->after('current_status')->index()->comment('UNPAID, PAID, WAITING_VERIFICATION');
             $table->string('payment_method', 50)->nullable()->after('payment_status')->comment('QRIS, VA_BCA, VA_MANDIRI, VA_BRI, CREDIT_CARD');
             $table->string('payment_reference', 100)->nullable()->after('payment_method')->comment('Nomor referensi / VA transaksi');

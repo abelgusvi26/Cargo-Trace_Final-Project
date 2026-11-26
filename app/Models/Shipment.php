@@ -47,6 +47,26 @@ class Shipment extends Model
         'notes',
     ];
 
+    public const RATE_PER_KG_SEA = 25000;
+    public const RATE_PER_KG_AIR = 85000;
+
+    protected static function booted(): void
+    {
+        static::creating(function (Shipment $shipment) {
+            if (empty($shipment->total_cost) || (float) $shipment->total_cost <= 0) {
+                $rate = $shipment->isAir() ? self::RATE_PER_KG_AIR : self::RATE_PER_KG_SEA;
+                $shipment->total_cost = round(((float) ($shipment->weight ?? 0)) * $rate);
+            }
+        });
+
+        static::updating(function (Shipment $shipment) {
+            if ((empty($shipment->total_cost) || (float) $shipment->total_cost <= 0) && (float) ($shipment->weight ?? 0) > 0) {
+                $rate = $shipment->isAir() ? self::RATE_PER_KG_AIR : self::RATE_PER_KG_SEA;
+                $shipment->total_cost = round(((float) $shipment->weight) * $rate);
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [
@@ -261,6 +281,41 @@ class Shipment extends Model
     public function isWaitingVerification(): bool
     {
         return $this->payment_status === 'WAITING_VERIFICATION';
+    }
+
+    /**
+     * Get price rate per kg based on transport mode.
+     */
+    public function getRatePerKgAttribute(): float
+    {
+        return (float) ($this->isAir() ? self::RATE_PER_KG_AIR : self::RATE_PER_KG_SEA);
+    }
+
+    public function getFormattedRatePerKgAttribute(): string
+    {
+        return 'Rp ' . number_format($this->rate_per_kg, 0, ',', '.') . ' / kg';
+    }
+
+    /**
+     * Ensure total_cost is calculated as weight * rate_per_kg if 0 or not stored.
+     */
+    public function getTotalCostAttribute($value): float
+    {
+        $cost = (float) $value;
+        if ($cost <= 0 && (float) ($this->attributes['weight'] ?? 0) > 0) {
+            return (float) round(((float) $this->attributes['weight']) * $this->rate_per_kg);
+        }
+        return $cost;
+    }
+
+    /**
+     * Textual calculation formula: e.g. "20,00 kg × Rp 25.000 / kg = Rp 500.000"
+     */
+    public function getCostCalculationFormulaAttribute(): string
+    {
+        $weightStr = number_format((float) ($this->weight ?? 0), 2, ',', '.') . ' kg';
+        $rateStr = 'Rp ' . number_format($this->rate_per_kg, 0, ',', '.') . ' / kg';
+        return "{$weightStr} × {$rateStr}";
     }
 
     public function getFormattedTotalCostAttribute(): string
