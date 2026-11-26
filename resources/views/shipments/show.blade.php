@@ -357,6 +357,76 @@
 
         <!-- Right Column: Rincian Pengiriman, Analisis ETA, Kontrol Operator, Gangguan -->
         <div class="space-y-6">
+
+            <!-- Tagihan & Status Pembayaran Kargo (Terhubung Langsung ke Operator) -->
+            <div class="glass-panel p-5 rounded-2xl border {{ $shipment->isPaid() ? 'border-emerald-500/40 bg-gradient-to-b from-slate-900 via-emerald-950/20 to-slate-900' : 'border-amber-500/40 bg-gradient-to-b from-slate-900 via-amber-950/20 to-slate-900' }} shadow-xl space-y-4">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                    <div class="flex items-center gap-2">
+                        <span class="text-base">{{ $shipment->isPaid() ? '✅' : '💳' }}</span>
+                        <h2 class="text-sm font-black text-white uppercase tracking-wider">Tagihan & Pembayaran</h2>
+                    </div>
+                    {!! $shipment->payment_status_badge !!}
+                </div>
+
+                <div class="space-y-3 text-xs">
+                    <div class="flex items-baseline justify-between">
+                        <span class="text-slate-400 font-medium">Total Biaya Pengiriman:</span>
+                        <span class="text-xl font-black text-white font-mono">{{ $shipment->formatted_total_cost }}</span>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-[11px] space-y-1">
+                        <div class="flex justify-between text-slate-400">
+                            <span>Jalur Angkutan:</span>
+                            <span class="font-bold text-white">{{ $shipment->isAir() ? 'Udara (Rp 85.000/kg)' : 'Laut (Rp 25.000/kg)' }}</span>
+                        </div>
+                        <div class="flex justify-between text-slate-400">
+                            <span>Berat Muatan:</span>
+                            <span class="font-bold text-white font-mono">{{ number_format($shipment->weight, 2) }} kg</span>
+                        </div>
+                        @if($shipment->isPaid())
+                        <div class="flex justify-between text-emerald-400 pt-1 border-t border-slate-800">
+                            <span>Metode Pembayaran:</span>
+                            <span class="font-black">{{ $shipment->payment_method }}</span>
+                        </div>
+                        <div class="flex justify-between text-slate-400">
+                            <span>No. Referensi:</span>
+                            <span class="font-mono text-slate-300 font-bold">{{ $shipment->payment_reference ?? '-' }}</span>
+                        </div>
+                        <div class="flex justify-between text-slate-400">
+                            <span>Waktu Pembayaran:</span>
+                            <span class="text-emerald-300 font-mono">{{ $shipment->paid_at ? $shipment->paid_at->format('d M Y H:i') . ' WIB' : '-' }}</span>
+                        </div>
+                        @endif
+                    </div>
+
+                    @if($shipment->isPaid())
+                    <div class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 text-[11px] flex items-start gap-2.5 shadow-sm">
+                        <span class="text-base flex-shrink-0">⚡</span>
+                        <div>
+                            <b class="text-emerald-200">Terhubung Langsung ke Operator:</b>
+                            <p class="text-emerald-300/80 mt-0.5">Pembayaran Anda telah lunas dan otomatis diteruskan ke Operator Logistik untuk persiapan keberangkatan armada.</p>
+                        </div>
+                    </div>
+                    @else
+                    <div class="p-3 rounded-xl bg-amber-950/40 border border-amber-500/30 text-amber-300 text-[11px] flex items-start gap-2.5 shadow-sm">
+                        <span class="text-base flex-shrink-0">⚠️</span>
+                        <div>
+                            <b class="text-amber-200">Menunggu Pembayaran Pelanggan:</b>
+                            <p class="text-amber-300/80 mt-0.5">Selesaikan pembayaran sekarang agar pesanan langsung masuk ke sistem operator dan siap diberangkatkan.</p>
+                        </div>
+                    </div>
+
+                    @auth
+                    <button type="button" onclick="openPaymentModal()"
+                        class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black text-xs shadow-lg shadow-amber-500/20 transition transform active:scale-95 flex items-center justify-center gap-2">
+                        <span>💳</span>
+                        <span>Bayar Sekarang ({{ $shipment->formatted_total_cost }})</span>
+                    </button>
+                    @endauth
+                    @endif
+                </div>
+            </div>
+
             <!-- Consignment Summary Card -->
             <div class="glass-panel p-5 rounded-2xl border border-slate-800 shadow-xl space-y-4">
                 <h2 class="text-sm font-extrabold text-white uppercase tracking-wider pb-2 border-b border-slate-800">
@@ -672,12 +742,199 @@
                 @endif
             </div>
         </div>
+    <!-- Interactive Payment Checkout Modal (Customer to Operator) -->
+    <div id="paymentModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-panel p-6 sm:p-8 rounded-3xl border border-amber-500/50 shadow-2xl max-w-lg w-full bg-slate-900/95 space-y-5">
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center justify-center text-xl">
+                        💳
+                    </span>
+                    <div>
+                        <h3 class="text-base font-black text-white">Pembayaran Pengiriman Kargo</h3>
+                        <p class="text-xs text-slate-400 font-mono">{{ $shipment->shipment_number }}</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closePaymentModal()" class="text-slate-400 hover:text-white p-1 rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Amount Banner -->
+            <div class="p-4 rounded-2xl bg-gradient-to-r from-amber-950/60 via-slate-950 to-slate-900 border border-amber-500/30 flex items-center justify-between">
+                <div>
+                    <div class="text-[10px] uppercase font-bold text-slate-400">Total Tagihan Ongkos Kirim</div>
+                    <div class="text-2xl font-black text-amber-300 font-mono mt-0.5">{{ $shipment->formatted_total_cost }}</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                    {{ $shipment->isAir() ? '✈️ Jalur Udara' : '🚢 Jalur Laut' }}
+                </span>
+            </div>
+
+            <!-- Form Payment Submission -->
+            <form method="POST" action="{{ route('shipments.pay', $shipment->id) }}" id="paymentForm" class="space-y-4">
+                @csrf
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-2">Pilih Saluran Pembayaran:</label>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <label class="payment-option cursor-pointer p-3 rounded-xl border border-amber-500/50 bg-amber-950/30 flex items-center gap-2.5 hover:bg-slate-800 transition">
+                            <input type="radio" name="payment_method" value="QRIS" checked onchange="switchPayMethod('QRIS')" class="text-amber-500 focus:ring-amber-500">
+                            <div>
+                                <div class="font-bold text-white">QRIS Instan</div>
+                                <div class="text-[10px] text-slate-400">BCA, Livin, GoPay, OVO</div>
+                            </div>
+                        </label>
+
+                        <label class="payment-option cursor-pointer p-3 rounded-xl border border-slate-800 bg-slate-950/60 flex items-center gap-2.5 hover:bg-slate-800 transition">
+                            <input type="radio" name="payment_method" value="VA_BCA" onchange="switchPayMethod('VA_BCA')" class="text-amber-500 focus:ring-amber-500">
+                            <div>
+                                <div class="font-bold text-white">BCA Virtual Account</div>
+                                <div class="text-[10px] text-slate-400">Transfer Otomatis</div>
+                            </div>
+                        </label>
+
+                        <label class="payment-option cursor-pointer p-3 rounded-xl border border-slate-800 bg-slate-950/60 flex items-center gap-2.5 hover:bg-slate-800 transition">
+                            <input type="radio" name="payment_method" value="VA_MANDIRI" onchange="switchPayMethod('VA_MANDIRI')" class="text-amber-500 focus:ring-amber-500">
+                            <div>
+                                <div class="font-bold text-white">Mandiri VA</div>
+                                <div class="text-[10px] text-slate-400">Livin by Mandiri</div>
+                            </div>
+                        </label>
+
+                        <label class="payment-option cursor-pointer p-3 rounded-xl border border-slate-800 bg-slate-950/60 flex items-center gap-2.5 hover:bg-slate-800 transition">
+                            <input type="radio" name="payment_method" value="CREDIT_CARD" onchange="switchPayMethod('CREDIT_CARD')" class="text-amber-500 focus:ring-amber-500">
+                            <div>
+                                <div class="font-bold text-white">Kartu Debit/Kredit</div>
+                                <div class="text-[10px] text-slate-400">Visa, Mastercard, JCB</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Simulation Visual Details -->
+                <div id="payDetailsBox" class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-center space-y-2">
+                    <div id="qrisSection">
+                        <div class="text-[11px] font-bold text-slate-300 mb-2">Pindai Kode QRIS untuk Menyelesaikan Pembayaran:</div>
+                        <div class="inline-block p-2 bg-white rounded-xl shadow-md">
+                            <svg class="w-28 h-28 text-slate-950" viewBox="0 0 100 100" fill="currentColor">
+                                <rect width="100" height="100" fill="white"/>
+                                <rect x="5" y="5" width="25" height="25" fill="#0f172a"/>
+                                <rect x="10" y="10" width="15" height="15" fill="white"/>
+                                <rect x="13" y="13" width="9" height="9" fill="#0f172a"/>
+                                <rect x="70" y="5" width="25" height="25" fill="#0f172a"/>
+                                <rect x="75" y="10" width="15" height="15" fill="white"/>
+                                <rect x="78" y="13" width="9" height="9" fill="#0f172a"/>
+                                <rect x="5" y="70" width="25" height="25" fill="#0f172a"/>
+                                <rect x="10" y="75" width="15" height="15" fill="white"/>
+                                <rect x="13" y="78" width="9" height="9" fill="#0f172a"/>
+                                <rect x="35" y="35" width="30" height="30" fill="#0284c7"/>
+                                <circle cx="50" cy="50" r="8" fill="white"/>
+                                <path d="M40 10h10v10h-10zM55 10h10v10h-10zM10 40h10v10h-10zM10 55h10v10h-10zM70 40h10v10h-10zM80 50h10v10h-10zM40 75h10v10h-10zM55 75h10v10h-10z" fill="#0f172a"/>
+                            </svg>
+                        </div>
+                        <div class="text-[10px] text-slate-400 mt-2 font-mono">Kode QR Statis & Dinamis Terverifikasi Otomatis</div>
+                    </div>
+
+                    <div id="vaSection" class="hidden text-left space-y-2">
+                        <div class="text-[11px] text-slate-400">Nomor Virtual Account Pembayaran:</div>
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-700">
+                            <span id="vaNumberText" class="font-mono text-base font-black text-amber-300">880128912300045</span>
+                            <span id="vaBankBadge" class="text-[10px] font-bold text-slate-300 bg-slate-800 px-2 py-1 rounded">BCA</span>
+                        </div>
+                        <p class="text-[10px] text-slate-400">Setelah transfer berhasil, status pembayaran akan langsung terverifikasi seketika.</p>
+                    </div>
+
+                    <div id="ccSection" class="hidden text-left space-y-2">
+                        <div class="text-[11px] text-slate-400">Simulasi Kartu Kredit / Debit Online:</div>
+                        <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 font-mono text-xs text-white flex justify-between">
+                            <span>•••• •••• •••• 4242</span>
+                            <span class="text-amber-400">12/28</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notice: Direct connection to Operator -->
+                <div class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2">
+                    <span class="text-lg flex-shrink-0">⚡</span>
+                    <span><b>Otomatis & Terhubung ke Operator:</b> Begitu dikonfirmasi, pesanan Anda langsung masuk ke konsol Operator Logistik untuk persiapan keberangkatan.</span>
+                </div>
+
+                <div class="flex items-center gap-3 pt-2">
+                    <button type="button" onclick="closePaymentModal()"
+                        class="flex-1 py-2.5 px-4 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
+                        Batal
+                    </button>
+                    <button type="submit"
+                        class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 via-emerald-500 to-cyan-500 hover:from-emerald-500 hover:to-cyan-400 text-white font-black text-xs shadow-lg shadow-emerald-500/25 transition flex items-center justify-center gap-1.5">
+                        <span>Konfirmasi & Bayar Sekarang</span>
+                        <span>&rarr;</span>
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 @endsection
 
 @push('scripts')
 <script>
+    function openPaymentModal() {
+        const modal = document.getElementById('paymentModal');
+        if (modal) {
+            modal.classList.remove('hidden');
+        }
+    }
+
+    function closePaymentModal() {
+        const modal = document.getElementById('paymentModal');
+        if (modal) {
+            modal.classList.add('hidden');
+        }
+    }
+
+    function switchPayMethod(method) {
+        const qris = document.getElementById('qrisSection');
+        const va = document.getElementById('vaSection');
+        const cc = document.getElementById('ccSection');
+        const vaNum = document.getElementById('vaNumberText');
+        const vaBadge = document.getElementById('vaBankBadge');
+
+        // Reset highlights
+        document.querySelectorAll('.payment-option').forEach(el => {
+            el.classList.remove('border-amber-500/50', 'bg-amber-950/30');
+            el.classList.add('border-slate-800', 'bg-slate-950/60');
+        });
+
+        const activeRadio = document.querySelector(`input[name="payment_method"][value="${method}"]`);
+        if (activeRadio) {
+            const parentLabel = activeRadio.closest('.payment-option');
+            if (parentLabel) {
+                parentLabel.classList.add('border-amber-500/50', 'bg-amber-950/30');
+                parentLabel.classList.remove('border-slate-800', 'bg-slate-950/60');
+            }
+        }
+
+        if (qris) qris.classList.add('hidden');
+        if (va) va.classList.add('hidden');
+        if (cc) cc.classList.add('hidden');
+
+        if (method === 'QRIS' && qris) {
+            qris.classList.remove('hidden');
+        } else if (method === 'VA_BCA' && va) {
+            va.classList.remove('hidden');
+            if (vaNum) vaNum.innerText = '88012' + Math.floor(1000000000 + Math.random() * 9000000000);
+            if (vaBadge) vaBadge.innerText = 'BCA';
+        } else if (method === 'VA_MANDIRI' && va) {
+            va.classList.remove('hidden');
+            if (vaNum) vaNum.innerText = '89022' + Math.floor(1000000000 + Math.random() * 9000000000);
+            if (vaBadge) vaBadge.innerText = 'MANDIRI';
+        } else if (method === 'CREDIT_CARD' && cc) {
+            cc.classList.remove('hidden');
+        }
+    }
+
     function autoFillCoords(selectEl) {
         const option = selectEl.options[selectEl.selectedIndex];
         if (option && option.dataset.lat) {

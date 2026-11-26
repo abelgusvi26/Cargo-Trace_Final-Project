@@ -25,6 +25,98 @@
         </div>
     </div>
 
+    @if(auth()->user()->isCustomer() && ($metrics['unpaid_count'] ?? 0) > 0)
+    <div class="p-5 rounded-2xl glass-panel border border-amber-500/50 bg-gradient-to-r from-amber-950/50 via-slate-900 to-amber-950/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xl">
+        <div class="flex items-start sm:items-center gap-3.5">
+            <span class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/40 text-amber-300 flex items-center justify-center text-2xl flex-shrink-0 shadow-lg shadow-amber-500/20">
+                💳
+            </span>
+            <div>
+                <div class="text-sm font-black text-white flex items-center gap-2">
+                    <span>Anda Memiliki {{ $metrics['unpaid_count'] }} Pesanan Menunggu Pembayaran</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-slate-950 animate-pulse">Perlu Pembayaran</span>
+                </div>
+                <div class="text-xs text-slate-300 mt-1">
+                    Silakan lakukan pembayaran agar pesanan pengiriman Anda dapat langsung diteruskan ke Operator Logistik untuk persiapan keberangkatan armada.
+                </div>
+                <div class="flex flex-wrap gap-2 mt-2">
+                    @foreach($metrics['unpaid_shipments'] as $unpaid)
+                    <a href="{{ route('shipments.show', $unpaid->id) }}" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-900/80 border border-amber-500/30 hover:border-amber-400 text-amber-300 text-xs font-mono font-bold transition">
+                        <span>{{ $unpaid->shipment_number }}</span>
+                        <span class="text-white font-sans">({{ $unpaid->formatted_total_cost }})</span>
+                        <span class="text-sky-400">&rarr; Bayar Sekarang</span>
+                    </a>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
+
+    @if(auth()->user()->isOperator() && ($metrics['paid_pending_dispatch'] ?? 0) > 0)
+    <div class="p-4 rounded-2xl glass-panel border border-emerald-500/50 bg-gradient-to-r from-emerald-950/60 via-slate-900 to-cyan-950/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xl">
+        <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 flex items-center justify-center text-lg flex-shrink-0 shadow-lg">
+                ⚡
+            </span>
+            <div>
+                <div class="text-xs font-black text-white flex items-center gap-2">
+                    <span>Terdapat {{ $metrics['paid_pending_dispatch'] }} Pesanan Lunas Siap Diberangkatkan oleh Operator!</span>
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500 text-slate-950 animate-pulse">Lunas & Terhubung</span>
+                </div>
+                <div class="text-[11px] text-slate-300 mt-0.5">
+                    Pelanggan telah melunasi pembayaran biaya pengiriman. Segera lakukan penjadwalan dan pembaruan checkpoint keberangkatan armada.
+                </div>
+            </div>
+        </div>
+        <a href="{{ route('shipments.index', ['status' => 'CREATED']) }}" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-md whitespace-nowrap flex items-center gap-1.5">
+            <span>Proses Dispatch</span>
+            <span>&rarr;</span>
+        </a>
+    </div>
+    @endif
+
+    @if(auth()->user()->isAdmin())
+    <div class="p-5 rounded-2xl glass-panel border border-purple-500/40 bg-gradient-to-r from-purple-950/50 via-slate-900 to-indigo-950/40 shadow-xl space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-purple-500/20">
+            <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-300 flex items-center justify-center text-base">🛡️</span>
+                <div>
+                    <h2 class="text-sm font-black text-white uppercase tracking-wider">Ringkasan Tata Kelola Sistem Administrator</h2>
+                    <p class="text-[11px] text-purple-300/70">Otoritas konfigurasi master platform, manajemen akses peran, dan catatan jejak audit</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="{{ route('audit-logs.index') }}" class="px-3 py-1.5 rounded-xl border border-purple-500/40 bg-purple-950/40 hover:bg-purple-900/50 text-purple-200 text-xs font-bold transition">
+                    Lihat Audit Trail &rarr;
+                </a>
+            </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-slate-900/80 border border-purple-500/20">
+                <div class="text-slate-400 text-[10px] uppercase font-bold">Total Pengguna Terdaftar</div>
+                <div class="text-xl font-black text-purple-300 font-mono mt-1">{{ $metrics['admin_metrics']['total_users'] ?? 0 }}</div>
+                <div class="text-[10px] text-slate-500">Admin, Operator, Pelanggan</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900/80 border border-purple-500/20">
+                <div class="text-slate-400 text-[10px] uppercase font-bold">Master Maskapai & Pelayaran</div>
+                <div class="text-xl font-black text-purple-300 font-mono mt-1">{{ $metrics['admin_metrics']['total_carriers'] ?? 0 }}</div>
+                <div class="text-[10px] text-slate-500">Armada Laut & Udara</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900/80 border border-purple-500/20">
+                <div class="text-slate-400 text-[10px] uppercase font-bold">Hub Pelabuhan & Bandara</div>
+                <div class="text-xl font-black text-purple-300 font-mono mt-1">{{ $metrics['admin_metrics']['total_locations'] ?? 0 }}</div>
+                <div class="text-[10px] text-slate-500">Titik Koordinat Global GIS</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900/80 border border-purple-500/20">
+                <div class="text-slate-400 text-[10px] uppercase font-bold">Integritas Audit Trail</div>
+                <div class="text-xl font-black text-emerald-400 font-mono mt-1">100% AKTIF</div>
+                <div class="text-[10px] text-emerald-400/70">Pencatatan Otomatis Aman</div>
+            </div>
+        </div>
+    </div>
+    @endif
+
     @if((!auth()->user()->isCustomer()) && ($metrics['shipments_by_status']['CREATED'] ?? 0) > 0)
     <div class="p-4 rounded-2xl glass-panel border border-sky-500/40 bg-gradient-to-r from-sky-950/60 via-slate-900 to-cyan-950/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xl">
         <div class="flex items-center gap-3">

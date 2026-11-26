@@ -36,10 +36,12 @@ Route::get('/track', [TrackingController::class, 'publicTrack'])->name('track.pu
 Route::get('/api-docs', [ApiDocsController::class, 'index'])->name('api.docs');
 Route::get('/api-docs/postman', [ApiDocsController::class, 'downloadPostman'])->name('api.docs.postman');
 
-// Authentication routes
+// Authentication routes (Three Distinct Portals: Admin, Operator, Customer)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::get('/login/{portal}', [AuthController::class, 'showLogin'])->whereIn('portal', ['admin', 'operator', 'customer'])->name('login.portal');
     Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/login/{portal}', [AuthController::class, 'login'])->whereIn('portal', ['admin', 'operator', 'customer'])->name('login.portal.post');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
 });
@@ -62,6 +64,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/shipments/{id}', [ShipmentController::class, 'show'])->name('shipments.show');
     Route::get('/shipments/{id}/edit', [ShipmentController::class, 'edit'])->name('shipments.edit');
     Route::put('/shipments/{id}', [ShipmentController::class, 'update'])->name('shipments.update');
+    Route::post('/shipments/{id}/pay', [ShipmentController::class, 'processPayment'])->name('shipments.pay');
     Route::patch('/shipments/{id}/status', [ShipmentController::class, 'transitionStatus'])->name('shipments.status');
     Route::patch('/shipments/{id}/weather-safety', [ShipmentController::class, 'updateWeatherStatus'])->name('shipments.weather-safety');
     Route::delete('/shipments/{id}', [ShipmentController::class, 'destroy'])->name('shipments.destroy');

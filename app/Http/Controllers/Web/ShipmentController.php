@@ -193,4 +193,27 @@ class ShipmentController extends Controller
         return redirect()->route('shipments.index')
             ->with('success', "Shipment {$shipment->shipment_number} deleted successfully.");
     }
+
+    /**
+     * Process customer payment for shipment and connect directly to operator.
+     */
+    public function processPayment(Request $request, string $id): RedirectResponse
+    {
+        $shipment = Shipment::findOrFail($id);
+        $user = $request->user();
+
+        // Customer can only pay their own shipments; staff can process any
+        if ($user->isCustomer() && (int) $shipment->customer_id !== (int) $user->id) {
+            abort(403, 'Anda tidak memiliki hak akses untuk membayar pengiriman ini.');
+        }
+
+        $validated = $request->validate([
+            'payment_method' => ['required', 'string', 'in:QRIS,VA_BCA,VA_MANDIRI,VA_BRI,CREDIT_CARD'],
+        ]);
+
+        $this->shipmentService->processPayment($shipment, $validated['payment_method'], $user);
+
+        return redirect()->route('shipments.show', $shipment->id)
+            ->with('success', 'Pembayaran sebesar ' . $shipment->formatted_total_cost . ' berhasil dikonfirmasi! Pesanan Anda telah terhubung langsung ke Operator Logistik untuk persiapan keberangkatan.');
+    }
 }

@@ -217,4 +217,122 @@ class WebRoutesTest extends TestCase
         $downloadRes = $this->get('/api-docs/postman');
         $downloadRes->assertStatus(200);
     }
+
+    public function test_distinct_login_portals_are_accessible_for_admin_operator_customer(): void
+    {
+        $adminPortal = $this->get('/login/admin');
+        $adminPortal->assertStatus(200);
+        $adminPortal->assertSee('Portal Otorisasi Administrator Sistem');
+
+        $operatorPortal = $this->get('/login/operator');
+        $operatorPortal->assertStatus(200);
+        $operatorPortal->assertSee('Portal Operasional & Dispatch Kargo');
+
+        $customerPortal = $this->get('/login/customer');
+        $customerPortal->assertStatus(200);
+        $customerPortal->assertSee('Portal Pelanggan & Pemesanan Mandiri');
+    }
+
+    public function test_login_portal_enforces_matching_role(): void
+    {
+        $admin = User::factory()->create([
+            'email' => 'superadmin@cargotrace.test',
+            'password' => bcrypt('password123'),
+            'role' => 'admin',
+        ]);
+
+        $customer = User::factory()->create([
+            'email' => 'regular@cargotrace.test',
+            'password' => bcrypt('password123'),
+            'role' => 'customer',
+        ]);
+
+        // Customer trying to login through admin portal should be rejected
+        $rejectRes = $this->post('/login/admin', [
+            'email' => 'regular@cargotrace.test',
+            'password' => 'password123',
+        ]);
+        $rejectRes->assertSessionHasErrors('email');
+        $this->assertFalse(auth()->check());
+
+        // Admin logging in through admin portal should succeed
+        $acceptRes = $this->post('/login/admin', [
+            'email' => 'superadmin@cargotrace.test',
+            'password' => 'password123',
+        ]);
+        $acceptRes->assertRedirect(route('dashboard'));
+        $this->assertTrue(auth()->check());
+        $this->assertEquals('admin', auth()->user()->role);
+    }
+
+    public function test_customer_can_pay_for_shipment_and_connects_to_operator_notification(): void
+    {
+        $shipment = Shipment::create([
+            'shipment_number' => 'CT-202611-PAYTEST',
+            'customer_id' => $this->customer->id,
+            'carrier_id' => $this->carrier->id,
+            'origin_id' => $this->origin->id,
+            'destination_id' => $this->destination->id,
+            'transport_mode' => 'AIR',
+            'cargo_type' => 'Aviation Spares',
+            'weight' => 10,
+            'total_cost' => 850000,
+            'payment_status' => 'UNPAID',
+            'current_status' => 'CREATED',
+            'expected_departure' => now()->addDay(),
+            'expected_arrival' => now()->addDays(2),
+        ]);
+
+        $payRes = $this->actingAs($this->customer)->post("/shipments/{$shipment->id}/pay", [
+            'payment_method' => 'QRIS',
+        ]);
+
+        $payRes->assertRedirect(route('shipments.show', $shipment->id));
+        $payRes->assertSessionHas('success');
+
+        // Verify shipment payment state
+        $shipment->refresh();
+        $this->assertEquals('PAID', $shipment->payment_status);
+        $this->assertEquals('QRIS', $shipment->payment_method);
+        $this->assertNotNull($shipment->paid_at);
+        $this->assertNotNull($shipment->payment_reference);
+
+        // Verify tracking checkpoint added
+        $this->assertDatabaseHas('tracking_events', [
+            'shipment_id' => $shipment->id,
+            'event_type' => 'PAYMENT_RECEIVED',
+        ]);
+
+        // Verify notification sent to operator
+        $this->assertDatabaseHas('notifications', [
+            'user_id' => $this->operator->id,
+            'type' => 'payment_received',
+        ]);
+    }
+
+    public function test_customer_cannot_pay_for_another_customers_shipment(): void
+    {
+        $otherCustomer = User::factory()->create(['role' => 'customer']);
+
+        $shipment = Shipment::create([
+            'shipment_number' => 'CT-202611-OTHERPAY',
+            'customer_id' => $otherCustomer->id,
+            'carrier_id' => $this->carrier->id,
+            'origin_id' => $this->origin->id,
+            'destination_id' => $this->destination->id,
+            'weight' => 20,
+            'total_cost' => 500000,
+            'payment_status' => 'UNPAID',
+            'current_status' => 'CREATED',
+            'expected_departure' => now()->addDay(),
+            'expected_arrival' => now()->addDays(2),
+        ]);
+
+        $payRes = $this->actingAs($this->customer)->post("/shipments/{$shipment->id}/pay", [
+            'payment_method' => 'QRIS',
+        ]);
+
+        $payRes->assertStatus(403);
+        $this->assertEquals('UNPAID', $shipment->fresh()->payment_status);
+    }
 }

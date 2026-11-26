@@ -66,6 +66,11 @@ class ShipmentService
                 ? $data['transport_mode']
                 : ($carrier?->transport_mode ?? ($origin->type === 'airport' ? 'AIR' : 'SEA'));
 
+            $weight = (float) $data['weight'];
+            $totalCost = !empty($data['total_cost'])
+                ? (float) $data['total_cost']
+                : $this->calculateShippingCost($weight, $transportMode);
+
             $shipment = Shipment::create([
                 'shipment_number' => $shipmentNumber,
                 'customer_id' => $data['customer_id'],
@@ -76,8 +81,13 @@ class ShipmentService
                 'transport_mode' => $transportMode,
                 'weather_safety_status' => 'CLEAR_TO_PROCEED',
                 'cargo_type' => $data['cargo_type'] ?? 'General Cargo',
-                'weight' => $data['weight'],
+                'weight' => $weight,
                 'volume' => $data['volume'] ?? 0,
+                'total_cost' => $totalCost,
+                'payment_status' => $data['payment_status'] ?? 'UNPAID',
+                'payment_method' => $data['payment_method'] ?? null,
+                'payment_reference' => $data['payment_reference'] ?? null,
+                'paid_at' => !empty($data['paid_at']) ? Carbon::parse($data['paid_at']) : null,
                 'expected_departure' => $expectedDeparture,
                 'expected_arrival' => $expectedArrival,
                 'estimated_arrival' => $estimatedArrival,
@@ -317,6 +327,83 @@ class ShipmentService
                 $shipment,
                 $oldValues,
                 $shipment->fresh()->toArray()
+            );
+
+            return $shipment->fresh();
+        });
+    }
+
+    /**
+     * Calculate standard shipping cost based on weight and transport mode:
+     * - AIR: Rp 85.000 / kg (minimum Rp 150.000)
+     * - SEA: Rp 25.000 / kg (minimum Rp 50.000)
+     */
+    public function calculateShippingCost(float $weight, string $transportMode): float
+    {
+        if (strtoupper($transportMode) === 'AIR') {
+            return (float) max(150000, round($weight * 85000));
+        }
+
+        return (float) max(50000, round($weight * 25000));
+    }
+
+    /**
+     * Process customer payment for a shipment.
+     * Transitions payment status to PAID, logs tracking event, records audit trail,
+     * and sends real-time alert directly to logistics operators and customer.
+     */
+    public function processPayment(Shipment $shipment, string $paymentMethod, User $actor, ?string $reference = null): Shipment
+    {
+        return DB::transaction(function () use ($shipment, $paymentMethod, $actor, $reference) {
+            $ref = $reference ?? ('PAY-' . date('Ymd') . '-' . strtoupper(Str::random(6)));
+            $oldShipment = $shipment->toArray();
+
+            $shipment->update([
+                'payment_status' => 'PAID',
+                'payment_method' => $paymentMethod,
+                'payment_reference' => $ref,
+                'paid_at' => now(),
+            ]);
+
+            // Add checkpoint tracking for payment
+            TrackingEvent::create([
+                'shipment_id' => $shipment->id,
+                'event_type' => 'PAYMENT_RECEIVED',
+                'status' => $shipment->current_status,
+                'event_time' => now(),
+                'location_name' => $shipment->currentLocation?->name ?? $shipment->origin?->name ?? 'Gerbang Pembayaran CargoTrace',
+                'location_id' => $shipment->current_location_id ?? $shipment->origin_id,
+                'latitude' => $shipment->current_latitude ?? $shipment->origin?->latitude,
+                'longitude' => $shipment->current_longitude ?? $shipment->origin?->longitude,
+                'description' => "Pembayaran sebesar Rp " . number_format($shipment->total_cost, 0, ',', '.') . " via {$paymentMethod} (No Ref: {$ref}) berhasil diverifikasi. Pesanan langsung diteruskan ke Operator Logistik untuk persiapan keberangkatan.",
+                'is_exception' => false,
+                'created_by' => $actor->id,
+            ]);
+
+            // Audit log
+            $this->auditLogService->log(
+                $actor,
+                'paid_shipment',
+                $shipment,
+                $oldShipment,
+                $shipment->toArray()
+            );
+
+            // Direct notification to Operator & Admin
+            $costFormatted = 'Rp ' . number_format($shipment->total_cost, 0, ',', '.');
+            $this->notificationService->notifyStaff(
+                "Pembayaran Diterima: {$shipment->shipment_number}",
+                "Pelanggan {$shipment->customer?->name} telah melunasi ongkir {$shipment->shipment_number} ({$costFormatted}) via {$paymentMethod}. Pengiriman telah siap diproses oleh tim operator logistik.",
+                'payment_received',
+                route('shipments.show', $shipment->id)
+            );
+
+            // Notification to customer
+            $this->notificationService->notifyShipmentCustomer(
+                $shipment,
+                "Pembayaran Berhasil: {$shipment->shipment_number}",
+                "Pembayaran Anda sebesar {$costFormatted} via {$paymentMethod} telah berhasil diverifikasi. Tim Operator Logistik sedang menyiapkan armada.",
+                'payment_confirmed'
             );
 
             return $shipment->fresh();

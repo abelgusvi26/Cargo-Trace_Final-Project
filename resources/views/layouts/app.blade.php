@@ -6,6 +6,72 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'CargoTrace' }} - {{ __('app.brand_subtitle') }}</title>
 
+    @php
+        $currentRole = auth()->check() ? auth()->user()->role : 'guest';
+        $roleTheme = match($currentRole) {
+            'admin' => [
+                'body_class' => 'theme-admin',
+                'bg_gradient' => 'background: radial-gradient(circle at 10% 10%, rgba(88, 28, 135, 0.28) 0%, rgba(15, 23, 42, 0.98) 55%, #020617 100%);',
+                'border_color' => 'border-purple-500/40',
+                'badge_icon' => '🛡️',
+                'badge_title' => 'KONSOL TATA KELOLA ADMINISTRATOR',
+                'badge_desc' => 'Otoritas Tata Kelola Sistem, Konfigurasi Carrier & Hub Pelabuhan/Bandara, serta Audit Trail Logistik',
+                'badge_pill' => 'bg-purple-950/80 text-purple-200 border-purple-500/40 shadow-purple-500/20',
+                'brand_tag' => 'ADMIN SOVEREIGN',
+                'brand_color' => 'text-purple-400',
+                'active_nav' => 'bg-purple-500/15 text-purple-300 border border-purple-500/40 shadow-sm shadow-purple-500/10',
+                'active_svg' => 'text-purple-400',
+                'primary_btn' => 'bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-700 hover:from-purple-500 hover:to-indigo-500 text-white shadow-purple-500/25',
+                'portal_switch_link' => route('login.portal', 'admin'),
+            ],
+            'operator' => [
+                'body_class' => 'theme-operator',
+                'bg_gradient' => 'background: radial-gradient(circle at 10% 10%, rgba(6, 182, 212, 0.22) 0%, rgba(15, 23, 42, 0.98) 55%, #020617 100%);',
+                'border_color' => 'border-cyan-500/40',
+                'badge_icon' => '⚡',
+                'badge_title' => 'PUSAT KENDALI DISPATCH & OPERASIONAL LOGISTIK',
+                'badge_desc' => 'Konsol Monitoring Telemetri Kapal & Pesawat, Verifikasi Pembayaran Pesanan Masuk, & Evaluasi Cuaca',
+                'badge_pill' => 'bg-cyan-950/80 text-cyan-200 border-cyan-500/40 shadow-cyan-500/20',
+                'brand_tag' => 'DISPATCH TELEMETRY',
+                'brand_color' => 'text-cyan-400',
+                'active_nav' => 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 shadow-sm shadow-cyan-500/10',
+                'active_svg' => 'text-cyan-400',
+                'primary_btn' => 'bg-gradient-to-r from-cyan-600 via-emerald-600 to-cyan-700 hover:from-cyan-500 hover:to-emerald-500 text-white shadow-cyan-500/25',
+                'portal_switch_link' => route('login.portal', 'operator'),
+            ],
+            'customer' => [
+                'body_class' => 'theme-customer',
+                'bg_gradient' => 'background: radial-gradient(circle at 10% 10%, rgba(14, 165, 233, 0.20) 0%, rgba(245, 158, 11, 0.08) 45%, rgba(15, 23, 42, 0.98) 75%, #020617 100%);',
+                'border_color' => 'border-sky-500/40',
+                'badge_icon' => '👤',
+                'badge_title' => 'PORTAL LAYANAN PELANGGAN & RESI CARGO',
+                'badge_desc' => 'Pemesanan Kargo Laut & Udara, Pembayaran Tagihan Otomatis Terhubung ke Operator, & Tracking Resi',
+                'badge_pill' => 'bg-sky-950/80 text-sky-200 border-sky-500/40 shadow-sky-500/20',
+                'brand_tag' => 'LAYANAN PELANGGAN',
+                'brand_color' => 'text-sky-400',
+                'active_nav' => 'bg-sky-500/15 text-sky-300 border border-sky-500/40 shadow-sm shadow-sky-500/10',
+                'active_svg' => 'text-sky-400',
+                'primary_btn' => 'bg-gradient-to-r from-sky-600 via-blue-600 to-cyan-600 hover:from-sky-500 hover:to-cyan-500 text-white shadow-sky-500/25',
+                'portal_switch_link' => route('login.portal', 'customer'),
+            ],
+            default => [
+                'body_class' => 'theme-guest',
+                'bg_gradient' => '',
+                'border_color' => 'border-slate-800',
+                'badge_icon' => '🌐',
+                'badge_title' => 'PLATFORM VISIBILITAS LOGISTIK GLOBAL',
+                'badge_desc' => 'Pelacakan Konsinyasi Kargo Maritim & Udara',
+                'badge_pill' => 'bg-slate-900 text-slate-300 border-slate-700',
+                'brand_tag' => 'GLOBAL VISIBILITY',
+                'brand_color' => 'text-sky-400',
+                'active_nav' => 'bg-sky-500/15 text-sky-400 border border-sky-500/30',
+                'active_svg' => 'text-sky-400',
+                'primary_btn' => 'bg-gradient-to-r from-sky-600 to-cyan-600 text-white',
+                'portal_switch_link' => route('login'),
+            ]
+        };
+    @endphp
+
     <!-- Google Font: Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -78,7 +144,7 @@
         ::-webkit-scrollbar-thumb:hover { background: #334155; }
     </style>
 </head>
-<body class="h-full bg-slate-950 text-slate-100 antialiased selection:bg-sky-500 selection:text-white">
+<body class="h-full {{ $roleTheme['body_class'] }} text-slate-100 antialiased selection:bg-sky-500 selection:text-white" style="{{ $roleTheme['bg_gradient'] }}">
 
     <div class="min-h-screen flex flex-col md:flex-row">
 
@@ -109,7 +175,7 @@
         <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-40 hidden md:hidden transition-opacity"></div>
 
         <!-- SIDEBAR DASHBOARD (Navigation Moved to Side) -->
-        <aside id="appSidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-slate-950/95 md:bg-slate-950 border-r border-slate-800/90 flex flex-col transition-transform duration-300 transform -translate-x-full md:translate-x-0 md:static md:h-screen md:sticky md:top-0 shadow-2xl flex-shrink-0">
+        <aside id="appSidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-slate-950/95 md:bg-slate-950 border-r {{ $roleTheme['border_color'] }} flex flex-col transition-transform duration-300 transform -translate-x-full md:translate-x-0 md:static md:h-screen md:sticky md:top-0 shadow-2xl flex-shrink-0">
 
             <!-- Sidebar Header / Brand Logo -->
             <div class="p-5 border-b border-slate-800/80 flex items-center justify-between">
@@ -119,7 +185,7 @@
                     </span>
                     <div class="leading-none">
                         <span class="text-white text-lg font-black tracking-tight">Cargo<span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-cyan-300">Trace</span></span>
-                        <div class="text-[9px] uppercase tracking-widest text-sky-400 font-bold mt-1">Global 3D Visibility</div>
+                        <div class="text-[9px] uppercase tracking-widest {{ $roleTheme['brand_color'] }} font-extrabold mt-1">{{ $roleTheme['brand_tag'] }}</div>
                     </div>
                 </a>
 
@@ -132,7 +198,7 @@
             <!-- Quick Action: Pesan / Buat Pengiriman -->
             <div class="px-4 pt-4 pb-2">
                 @auth
-                <a href="{{ route('shipments.create') }}" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 via-sky-500 to-cyan-500 hover:from-sky-500 hover:to-cyan-400 text-white font-extrabold text-xs shadow-lg shadow-sky-500/20 hover:shadow-sky-500/30 transition transform active:scale-95">
+                <a href="{{ route('shipments.create') }}" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl {{ $roleTheme['primary_btn'] }} font-extrabold text-xs shadow-lg transition transform active:scale-95">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
                     <span>{{ auth()->user()->isCustomer() ? 'Pesan Pengiriman Baru' : 'Buat Pengiriman' }}</span>
                 </a>
@@ -154,21 +220,21 @@
 
                     @auth
                     <!-- Dashboard -->
-                    <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition {{ request()->routeIs('dashboard') ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30 shadow-sm' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' }}">
-                        <svg class="w-4 h-4 {{ request()->routeIs('dashboard') ? 'text-sky-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition {{ request()->routeIs('dashboard') ? $roleTheme['active_nav'] : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' }}">
+                        <svg class="w-4 h-4 {{ request()->routeIs('dashboard') ? $roleTheme['active_svg'] : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
                         <span>{{ __('app.nav_dashboard') }}</span>
                     </a>
 
                     <!-- Shipments -->
-                    <a href="{{ route('shipments.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition {{ request()->routeIs('shipments.*') ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30 shadow-sm' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' }}">
-                        <svg class="w-4 h-4 {{ request()->routeIs('shipments.*') ? 'text-sky-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                    <a href="{{ route('shipments.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition {{ request()->routeIs('shipments.*') ? $roleTheme['active_nav'] : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' }}">
+                        <svg class="w-4 h-4 {{ request()->routeIs('shipments.*') ? $roleTheme['active_svg'] : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
                         <span>{{ __('app.nav_shipments') }}</span>
                     </a>
 
                     <!-- Exceptions -->
-                    <a href="{{ route('exceptions.index') }}" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition {{ request()->routeIs('exceptions.*') ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30 shadow-sm' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' }}">
+                    <a href="{{ route('exceptions.index') }}" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition {{ request()->routeIs('exceptions.*') ? $roleTheme['active_nav'] : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' }}">
                         <div class="flex items-center gap-3">
-                            <svg class="w-4 h-4 {{ request()->routeIs('exceptions.*') ? 'text-sky-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                            <svg class="w-4 h-4 {{ request()->routeIs('exceptions.*') ? $roleTheme['active_svg'] : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                             <span>{{ __('app.nav_exceptions') }}</span>
                         </div>
                     </a>
@@ -184,20 +250,20 @@
                     </div>
 
                     <!-- Carriers -->
-                    <a href="{{ route('carriers.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition {{ request()->routeIs('carriers.*') ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30 shadow-sm' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' }}">
-                        <svg class="w-4 h-4 {{ request()->routeIs('carriers.*') ? 'text-sky-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                    <a href="{{ route('carriers.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition {{ request()->routeIs('carriers.*') ? $roleTheme['active_nav'] : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' }}">
+                        <svg class="w-4 h-4 {{ request()->routeIs('carriers.*') ? $roleTheme['active_svg'] : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
                         <span>{{ __('app.nav_carriers') }}</span>
                     </a>
 
                     <!-- Locations -->
-                    <a href="{{ route('locations.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition {{ request()->routeIs('locations.*') ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30 shadow-sm' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' }}">
-                        <svg class="w-4 h-4 {{ request()->routeIs('locations.*') ? 'text-sky-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <a href="{{ route('locations.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition {{ request()->routeIs('locations.*') ? $roleTheme['active_nav'] : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' }}">
+                        <svg class="w-4 h-4 {{ request()->routeIs('locations.*') ? $roleTheme['active_svg'] : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         <span>{{ __('app.nav_locations') }}</span>
                     </a>
 
                     <!-- Audit Logs -->
-                    <a href="{{ route('audit-logs.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition {{ request()->routeIs('audit-logs.*') ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30 shadow-sm' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' }}">
-                        <svg class="w-4 h-4 {{ request()->routeIs('audit-logs.*') ? 'text-sky-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    <a href="{{ route('audit-logs.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition {{ request()->routeIs('audit-logs.*') ? $roleTheme['active_nav'] : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' }}">
+                        <svg class="w-4 h-4 {{ request()->routeIs('audit-logs.*') ? $roleTheme['active_svg'] : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                         <span>{{ __('app.nav_audit') }}</span>
                     </a>
                 </div>
@@ -300,6 +366,37 @@
 
             <!-- Main Content Container -->
             <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+                @auth
+                <!-- Distinct Role Session Indicator Banner -->
+                <div class="mb-5 p-3.5 rounded-2xl glass-panel border {{ $roleTheme['border_color'] }} flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xl">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-10 h-10 rounded-xl flex items-center justify-center text-xl flex-shrink-0 {{ $roleTheme['badge_pill'] }}">
+                            {{ $roleTheme['badge_icon'] }}
+                        </span>
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-xs font-black uppercase tracking-wider text-white">{{ $roleTheme['badge_title'] }}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold {{ $roleTheme['badge_pill'] }}">
+                                    {{ strtoupper(auth()->user()->role) }}
+                                </span>
+                            </div>
+                            <div class="text-[11px] text-slate-400 mt-0.5 truncate">
+                                {{ $roleTheme['badge_desc'] }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs flex-shrink-0">
+                        <span class="text-[11px] text-slate-400 hidden sm:inline">Pengguna: <b class="text-white">{{ auth()->user()->name }}</b></span>
+                        <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('topRoleLogoutForm').submit();"
+                           class="px-2.5 py-1.5 rounded-xl border border-slate-700 bg-slate-900/80 hover:bg-rose-950/40 hover:text-rose-300 text-slate-400 text-[11px] font-bold transition flex items-center gap-1.5 shadow-sm">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                            <span>Keluar Sesi</span>
+                        </a>
+                        <form id="topRoleLogoutForm" action="{{ route('logout') }}" method="POST" class="hidden">@csrf</form>
+                    </div>
+                </div>
+                @endauth
 
                 <!-- Flash Alerts -->
                 @if(session('success'))

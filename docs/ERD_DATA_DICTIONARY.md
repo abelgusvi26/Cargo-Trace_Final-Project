@@ -64,8 +64,14 @@ erDiagram
         bigint destination_id FK
         bigint current_location_id FK
         string cargo_type
+        string transport_mode "SEA, AIR"
         decimal weight "in kg"
         decimal volume "in m3"
+        decimal total_cost "Biaya ongkir IDR"
+        string payment_status "UNPAID, PAID, WAITING_VERIFICATION"
+        string payment_method "QRIS, VA_BCA, VA_MANDIRI, CREDIT_CARD"
+        string payment_reference "Reference / invoice number"
+        timestamp paid_at "Payment verification timestamp"
         datetime expected_departure
         datetime expected_arrival
         datetime actual_departure
@@ -76,6 +82,8 @@ erDiagram
         string delay_severity "LOW, MEDIUM, HIGH"
         int delay_duration_minutes
         text delay_reason
+        string weather_safety_status "CLEAR_TO_PROCEED, WEATHER_HOLD"
+        text weather_note "Reason for weather delay"
         decimal current_latitude
         decimal current_longitude
         text notes

@@ -6,7 +6,7 @@
 [![Leaflet](https://img.shields.io/badge/Leaflet-1.9.4-199900?style=for-the-badge&logo=leaflet)](https://leafletjs.com)
 [![Globe.gl](https://img.shields.io/badge/Globe.gl-WebGL%203D-0284c7?style=for-the-badge)](https://globe.gl)
 [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.x-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com)
-[![Tests](https://img.shields.io/badge/Tests-31%20Passed-brightgreen?style=for-the-badge)](tests)
+[![Tests](https://img.shields.io/badge/Tests-35%20Passed-brightgreen?style=for-the-badge)](tests)
 
 > **Web Programming 2 • Final Project (UAS)**  
 > *A software portfolio project demonstrating professional full-stack engineering, business rules enforcement, REST API architecture, real-time telemetry simulation, multi-layer GIS satellite mapping, and weather travel safety decision automation—not just a basic CRUD website.*
@@ -194,9 +194,13 @@ php artisan test
   ✓ operator can log and resolve exception via web
   ✓ admin and operator can view locations with global hub map
   ✓ api documentation and postman download accessible
+  ✓ distinct login portals are accessible for admin operator customer
+  ✓ login portal enforces matching role
+  ✓ customer can pay for shipment and connects to operator notification
+  ✓ customer cannot pay for another customers shipment
 
-  Tests:    31 passed (115 assertions)
-  Duration: 4.06s
+  Tests:    35 passed (139 assertions)
+  Duration: 5.57s
 ```
 
 ---
@@ -228,10 +232,11 @@ A complete Postman Collection is located at **[`postman_collection.json`](postma
 
 ---
 
-## 8. Technical Documentation Links
+## 8. Technical Documentation Links & Database ERD
 
+- **[Dedicated Database ERD Folder](erd/README.md)**: Full Mermaid Entity Relationship Diagram (`erDiagram`), relational schema, foreign key integrity, and column specifications.
 - **[System Architecture Diagram](docs/ARCHITECTURE.md)**: Layered flow from Browser/API &rarr; Middleware &rarr; Controllers &rarr; Service Layer &rarr; Eloquent Persistence.
-- **[ERD & Data Dictionary](docs/ERD_DATA_DICTIONARY.md)**: Full Mermaid ERD schema, foreign keys, cardinality, and column specifications including `transport_mode` and `weather_safety_status`.
+- **[Extended Data Dictionary](docs/ERD_DATA_DICTIONARY.md)**: Schema migration specifications, database constraints, and model casts.
 
 ---
 

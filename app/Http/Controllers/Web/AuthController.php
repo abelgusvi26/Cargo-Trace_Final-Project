@@ -12,26 +12,66 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
-    public function showLogin(): View
+    public function showLogin(Request $request, ?string $portal = null): View
     {
-        return view('auth.login');
+        $activePortal = $portal ?? $request->query('portal', 'customer');
+        if (!in_array($activePortal, ['admin', 'operator', 'customer'], true)) {
+            $activePortal = 'customer';
+        }
+
+        return view('auth.login', compact('activePortal'));
     }
 
-    public function login(Request $request): RedirectResponse
+    public function login(Request $request, ?string $portal = null): RedirectResponse
     {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
 
+        $activePortal = $portal ?? $request->input('portal');
+
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
+            $user = Auth::user();
+
+            // Validate role matches specific portal access if accessed via dedicated portal
+            if ($activePortal && in_array($activePortal, ['admin', 'operator', 'customer'], true)) {
+                if ($activePortal === 'admin' && !$user->isAdmin()) {
+                    Auth::logout();
+                    return back()->withErrors([
+                        'email' => 'Akses ditolak: Akun ini terdaftar sebagai role ' . ucfirst($user->role) . '. Silakan masuk melalui Portal ' . ucfirst($user->role) . '.',
+                    ])->onlyInput('email');
+                }
+
+                if ($activePortal === 'operator' && !$user->isOperator()) {
+                    Auth::logout();
+                    return back()->withErrors([
+                        'email' => 'Akses ditolak: Akun ini terdaftar sebagai role ' . ucfirst($user->role) . '. Silakan masuk melalui Portal ' . ucfirst($user->role) . '.',
+                    ])->onlyInput('email');
+                }
+
+                if ($activePortal === 'customer' && !$user->isCustomer()) {
+                    Auth::logout();
+                    return back()->withErrors([
+                        'email' => 'Akses ditolak: Akun staf (' . ucfirst($user->role) . ') silakan masuk melalui Portal ' . ucfirst($user->role) . '.',
+                    ])->onlyInput('email');
+                }
+            }
+
             $request->session()->regenerate();
+
+            $roleLabel = match ($user->role) {
+                'admin' => 'Administrator Sistem',
+                'operator' => 'Operator Logistik',
+                default => 'Pelanggan',
+            };
+
             return redirect()->intended(route('dashboard'))
-                ->with('success', 'Welcome back, ' . Auth::user()->name . '!');
+                ->with('success', 'Selamat datang kembali, ' . $user->name . ' (' . $roleLabel . ')!');
         }
 
         return back()->withErrors([
-            'email' => 'The provided credentials do not match our records.',
+            'email' => 'Email atau kata sandi yang Anda masukkan tidak sesuai dengan catatan kami.',
         ])->onlyInput('email');
     }
 

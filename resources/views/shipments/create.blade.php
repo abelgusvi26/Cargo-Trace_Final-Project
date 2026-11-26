@@ -133,7 +133,7 @@
 
                 <div>
                     <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">{{ __('app.lbl_weight') }} <span class="text-rose-400">*</span></label>
-                    <input type="number" step="0.01" name="weight" value="{{ old('weight') }}" required placeholder="12500.00"
+                    <input type="number" step="0.01" name="weight" id="weightInput" oninput="updateCostEstimate()" value="{{ old('weight') }}" required placeholder="12500.00"
                         class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:ring-2 focus:ring-sky-500 font-mono">
                 </div>
 
@@ -141,6 +141,23 @@
                     <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Volume (m³)</label>
                     <input type="number" step="0.01" name="volume" value="{{ old('volume') }}" placeholder="45.50"
                         class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:ring-2 focus:ring-sky-500 font-mono">
+                </div>
+            </div>
+
+            <!-- Live Estimated Billing Preview Box -->
+            <div class="p-4 rounded-xl bg-slate-900/90 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-xl flex-shrink-0">💳</span>
+                    <div>
+                        <div class="text-slate-400 text-[10px] uppercase font-bold">Perkiraan Biaya Pengiriman (Ongkir)</div>
+                        <div class="text-[11px] text-slate-300">
+                            Tarif Standar: <span id="rateRuleText" class="font-bold text-sky-300">Rp 25.000 / kg (Jalur Laut)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-left sm:text-right">
+                    <div class="text-xl font-black text-amber-300 font-mono" id="estCostText">Rp 0</div>
+                    <div class="text-[10px] text-slate-400">Pembayaran online dapat dilakukan langsung setelah pemesanan</div>
                 </div>
             </div>
         </div>
@@ -308,6 +325,7 @@
                 }
             }
         }
+        updateCostEstimate();
     }
 
     function onCarrierSelected(sel) {
@@ -318,6 +336,31 @@
         } else if (mode === 'SEA') {
             document.getElementById('radioModeSea').checked = true;
         }
+        updateCostEstimate();
     }
+
+    function updateCostEstimate() {
+        const weightInput = document.getElementById('weightInput');
+        const costText = document.getElementById('estCostText');
+        const rateText = document.getElementById('rateRuleText');
+        if (!weightInput || !costText) return;
+
+        const weight = parseFloat(weightInput.value) || 0;
+        const isAir = document.getElementById('radioModeAir')?.checked;
+
+        if (isAir) {
+            if (rateText) rateText.innerText = 'Rp 85.000 / kg (Jalur Udara - Min Rp 150.000)';
+            const cost = weight > 0 ? Math.max(150000, Math.round(weight * 85000)) : 0;
+            costText.innerText = 'Rp ' + cost.toLocaleString('id-ID');
+        } else {
+            if (rateText) rateText.innerText = 'Rp 25.000 / kg (Jalur Laut - Min Rp 50.000)';
+            const cost = weight > 0 ? Math.max(50000, Math.round(weight * 25000)) : 0;
+            costText.innerText = 'Rp ' + cost.toLocaleString('id-ID');
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        updateCostEstimate();
+    });
 </script>
 @endsection

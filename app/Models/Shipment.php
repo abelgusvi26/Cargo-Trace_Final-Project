@@ -25,6 +25,11 @@ class Shipment extends Model
         'transport_mode',
         'weight',
         'volume',
+        'total_cost',
+        'payment_status',
+        'payment_method',
+        'payment_reference',
+        'paid_at',
         'expected_departure',
         'expected_arrival',
         'actual_departure',
@@ -52,6 +57,8 @@ class Shipment extends Model
             'estimated_arrival' => 'datetime',
             'weight' => 'decimal:2',
             'volume' => 'decimal:2',
+            'total_cost' => 'decimal:2',
+            'paid_at' => 'datetime',
             'delay_duration_minutes' => 'integer',
             'current_latitude' => 'float',
             'current_longitude' => 'float',
@@ -239,6 +246,35 @@ class Shipment extends Model
     public function getVehicleName(): string
     {
         return $this->isAir() ? 'Pesawat Kargo' : 'Kapal Peti Kemas';
+    }
+
+    public function isPaid(): bool
+    {
+        return $this->payment_status === 'PAID';
+    }
+
+    public function isUnpaid(): bool
+    {
+        return empty($this->payment_status) || $this->payment_status === 'UNPAID';
+    }
+
+    public function isWaitingVerification(): bool
+    {
+        return $this->payment_status === 'WAITING_VERIFICATION';
+    }
+
+    public function getFormattedTotalCostAttribute(): string
+    {
+        return 'Rp ' . number_format($this->total_cost ?? 0, 0, ',', '.');
+    }
+
+    public function getPaymentStatusBadgeAttribute(): string
+    {
+        return match ($this->payment_status) {
+            'PAID' => '<span class="badge bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1"><i class="fas fa-check-circle"></i> Lunas</span>',
+            'WAITING_VERIFICATION' => '<span class="badge bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2.5 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1"><i class="fas fa-clock"></i> Verifikasi</span>',
+            default => '<span class="badge bg-rose-500/10 text-rose-400 border border-rose-500/20 px-2.5 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1"><i class="fas fa-exclamation-circle"></i> Belum Bayar</span>',
+        };
     }
 
     /**

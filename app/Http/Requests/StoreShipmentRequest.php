@@ -32,6 +32,8 @@ class StoreShipmentRequest extends FormRequest
             'cargo_type' => ['required', 'string', 'max:100'],
             'weight' => ['required', 'numeric', 'min:0.1'],
             'volume' => ['nullable', 'numeric', 'min:0'],
+            'total_cost' => ['nullable', 'numeric', 'min:0'],
+            'payment_method' => ['nullable', 'string', 'max:50'],
             'expected_departure' => ['required', 'date'],
             'expected_arrival' => ['required', 'date', 'after:expected_departure'],
             'estimated_arrival' => ['nullable', 'date'],

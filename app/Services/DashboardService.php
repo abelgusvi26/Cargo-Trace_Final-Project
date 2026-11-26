@@ -72,6 +72,31 @@ class DashboardService
             ->take(6)
             ->get();
 
+        // Payment metrics for customer & operator
+        $unpaidCount = (clone $shipmentsQuery)->where(function ($q) {
+            $q->whereNull('payment_status')->orWhere('payment_status', 'UNPAID');
+        })->count();
+
+        $unpaidShipments = (clone $shipmentsQuery)->where(function ($q) {
+            $q->whereNull('payment_status')->orWhere('payment_status', 'UNPAID');
+        })->with(['carrier', 'origin', 'destination'])->take(4)->get();
+
+        $paidPendingDispatch = (clone $shipmentsQuery)
+            ->where('payment_status', 'PAID')
+            ->whereIn('current_status', ['CREATED', 'BOOKED'])
+            ->count();
+
+        // Admin governance metrics
+        $adminMetrics = [];
+        if ($user && $user->isAdmin()) {
+            $adminMetrics = [
+                'total_users' => User::count(),
+                'total_carriers' => Carrier::count(),
+                'total_locations' => \App\Models\Location::count(),
+                'recent_audit_logs' => \App\Models\AuditLog::with('user')->latest()->take(5)->get(),
+            ];
+        }
+
         // Active critical exceptions
         $activeExceptions = (clone $exceptionsQuery)
             ->with(['shipment', 'creator'])
@@ -89,6 +114,10 @@ class DashboardService
             'delay_rate' => $delayRate,
             'on_time_rate' => $onTimeRate,
             'exception_rate' => $exceptionRate,
+            'unpaid_count' => $unpaidCount,
+            'unpaid_shipments' => $unpaidShipments,
+            'paid_pending_dispatch' => $paidPendingDispatch,
+            'admin_metrics' => $adminMetrics,
             'shipments_by_status' => $shipmentsByStatus,
             'shipments_by_carrier' => $carrierCounts,
             'recent_shipments' => $recentShipments,

@@ -124,6 +124,7 @@
                         <th class="px-4 py-3.5">{{ __('app.col_route') }}</th>
                         <th class="px-4 py-3.5">{{ __('app.col_schedule_eta') }}</th>
                         <th class="px-4 py-3.5">{{ __('app.col_status') }}</th>
+                        <th class="px-4 py-3.5">Pembayaran</th>
                         <th class="px-4 py-3.5">{{ __('app.col_delay_risk') }}</th>
                         <th class="px-5 py-3.5 text-right">{{ __('app.col_actions') }}</th>
                     </tr>
@@ -204,6 +205,14 @@
                                 @else bg-slate-800 text-slate-300 border border-slate-700 @endif">
                                 {{ __('app.status_' . strtolower($shipment->current_status)) ?? str_replace('_', ' ', $shipment->current_status) }}
                             </span>
+                        </td>
+
+                        <!-- Payment Status -->
+                        <td class="px-4 py-4">
+                            <div class="font-mono text-xs font-bold text-white">{{ $shipment->formatted_total_cost }}</div>
+                            <div class="mt-1">
+                                {!! $shipment->payment_status_badge !!}
+                            </div>
                         </td>
 
                         <!-- Delay Risk & Severity -->
