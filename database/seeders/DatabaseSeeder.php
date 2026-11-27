@@ -37,11 +37,22 @@ class DatabaseSeeder extends Seeder
         $operator = User::firstOrCreate(
             ['email' => 'operator@cargotrace.test'],
             [
-                'name' => 'Logistics Dispatcher',
+                'name' => 'Rahmat Hidayat (Hub Padang)',
                 'password' => Hash::make('password'),
                 'role' => 'operator',
-                'company' => 'CargoTrace Operations Hub',
+                'company' => 'Talamau Logistic Hub Padang',
                 'phone' => '+62-811-000-002',
+            ]
+        );
+
+        $operatorMy = User::firstOrCreate(
+            ['email' => 'operator.my@cargotrace.test'],
+            [
+                'name' => 'Farhan Azman (Malaysia Agent)',
+                'password' => Hash::make('password'),
+                'role' => 'operator',
+                'company' => 'Talamau Logistics (M) Sdn. Bhd. (Port Klang Hub)',
+                'phone' => '+60-3-3168-8888',
             ]
         );
 

@@ -232,6 +232,10 @@ class WebRoutesTest extends TestCase
         $operatorPortal = $this->get('/login/operator');
         $operatorPortal->assertStatus(200);
         $operatorPortal->assertSee('Portal Operasional & Dispatch Kargo');
+        $operatorPortal->assertSee('operator@cargotrace.test');
+        $operatorPortal->assertSee('operator.my@cargotrace.test');
+        $operatorPortal->assertSee('Hub Padang / Indonesia');
+        $operatorPortal->assertSee('Agen Port Klang / Malaysia');
 
         $customerPortal = $this->get('/login/customer');
         $customerPortal->assertStatus(200);

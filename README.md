@@ -69,7 +69,8 @@ The database is pre-seeded with ready-to-test scenarios matching the evaluation 
 | Role | Email | Permissions |
 |---|---|---|
 | **Administrator** | `admin@cargotrace.test` | Full configuration, carrier/location registry, audit trail, user governance |
-| **Logistics Operator** | `operator@cargotrace.test` | Create & update shipments, log checkpoints, report/resolve exceptions, simulate weather safety |
+| **Logistics Operator (ID)** | `operator@cargotrace.test` | Operasional Hub Padang (Indonesia), create checkpoints, handle weather hold, update status |
+| **Logistics Operator (MY)** | `operator.my@cargotrace.test` | Agen Port Klang & KLIA (Malaysia), terima kargo kedatangan, update checkpoint tujuan |
 | **Customer 1** | `customer@cargotrace.test` | Place new shipment orders, view own consignments (`CT-202611-A8912`, `CT-202611-C7733`), route maps, notifications |
 | **Customer 2** | `customer2@cargotrace.test` | Place new shipment orders, view own consignments (`CT-202611-B4421`, `CT-202611-D1099`) |
 

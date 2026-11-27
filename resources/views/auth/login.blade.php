@@ -122,11 +122,24 @@
                     <span class="text-[10px] text-purple-600 font-semibold">{{ __('app.autofill_btn') }}</span>
                 </button>
             @elseif(($activePortal ?? 'customer') === 'operator')
-                <button type="button" onclick="fillPortalCredentials('operator@cargotrace.test', 'password')"
-                    class="w-full py-1.5 px-3 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs transition flex items-center justify-between">
-                    <span class="font-medium">operator@cargotrace.test</span>
-                    <span class="text-[10px] text-teal-600 font-semibold">{{ __('app.autofill_btn') }}</span>
-                </button>
+                <div class="space-y-1.5">
+                    <button type="button" onclick="fillPortalCredentials('operator@cargotrace.test', 'password')"
+                        class="w-full py-1.5 px-3 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs transition flex items-center justify-between text-left">
+                        <div>
+                            <span class="font-medium text-slate-800 block">operator@cargotrace.test</span>
+                            <span class="text-[10px] text-slate-500">🇮🇩 Hub Padang / Indonesia</span>
+                        </div>
+                        <span class="text-[10px] text-teal-600 font-semibold whitespace-nowrap ml-2">{{ __('app.autofill_btn') }}</span>
+                    </button>
+                    <button type="button" onclick="fillPortalCredentials('operator.my@cargotrace.test', 'password')"
+                        class="w-full py-1.5 px-3 rounded-lg border border-teal-200 bg-teal-50/50 hover:bg-teal-100/50 text-slate-700 text-xs transition flex items-center justify-between text-left">
+                        <div>
+                            <span class="font-medium text-slate-800 block">operator.my@cargotrace.test</span>
+                            <span class="text-[10px] text-teal-700 font-medium">🇲🇾 Agen Port Klang / Malaysia (Opsi 2)</span>
+                        </div>
+                        <span class="text-[10px] text-teal-600 font-semibold whitespace-nowrap ml-2">{{ __('app.autofill_btn') }}</span>
+                    </button>
+                </div>
             @else
                 <div class="space-y-1.5">
                     <button type="button" onclick="fillPortalCredentials('customer@cargotrace.test', 'password')"
