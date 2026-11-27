@@ -17,10 +17,18 @@ class ShipmentPolicy
 
     /**
      * Determine whether the user can view the shipment.
-     * Slide 5 & 13: Customer only sees own shipment.
+     * Slide 5 & 13: Customer only sees own shipment; Regional operator only sees shipments connected to their assigned country.
      */
     public function view(User $user, Shipment $shipment): bool
     {
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        if ($user->isRegionalOperator()) {
+            return $this->matchesRegion($user, $shipment);
+        }
+
         if ($user->canManageShipments()) {
             return true;
         }
@@ -42,6 +50,14 @@ class ShipmentPolicy
      */
     public function update(User $user, Shipment $shipment): bool
     {
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        if ($user->isRegionalOperator()) {
+            return $this->matchesRegion($user, $shipment);
+        }
+
         return $user->canManageShipments();
     }
 
@@ -58,6 +74,14 @@ class ShipmentPolicy
      */
     public function addTracking(User $user, Shipment $shipment): bool
     {
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        if ($user->isRegionalOperator()) {
+            return $this->matchesRegion($user, $shipment);
+        }
+
         return $user->canManageShipments();
     }
 
@@ -66,6 +90,30 @@ class ShipmentPolicy
      */
     public function logException(User $user, Shipment $shipment): bool
     {
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        if ($user->isRegionalOperator()) {
+            return $this->matchesRegion($user, $shipment);
+        }
+
         return $user->canManageExceptions();
+    }
+
+    /**
+     * Helper to verify if shipment matches regional operator's jurisdiction.
+     */
+    protected function matchesRegion(User $user, Shipment $shipment): bool
+    {
+        if (!$user->isRegionalOperator()) {
+            return true;
+        }
+
+        $country = $user->assignedCountry();
+        $destCountry = $shipment->destination?->country;
+        $origCountry = $shipment->origin?->country;
+
+        return $destCountry === $country || $origCountry === $country;
     }
 }

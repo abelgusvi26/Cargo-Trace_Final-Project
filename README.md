@@ -6,7 +6,7 @@
 [![Leaflet](https://img.shields.io/badge/Leaflet-1.9.4-199900?style=for-the-badge&logo=leaflet)](https://leafletjs.com)
 [![Globe.gl](https://img.shields.io/badge/Globe.gl-WebGL%203D-0284c7?style=for-the-badge)](https://globe.gl)
 [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.x-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com)
-[![Tests](https://img.shields.io/badge/Tests-41%20Passed-brightgreen?style=for-the-badge)](tests)
+[![Tests](https://img.shields.io/badge/Tests-46%20Passed-brightgreen?style=for-the-badge)](tests)
 
 > **Web Programming 2 • Final Project (UAS)**  
 > *A software portfolio project demonstrating professional full-stack engineering, business rules enforcement, REST API architecture, real-time telemetry simulation, multi-layer GIS satellite mapping, and weather travel safety decision automation—not just a basic CRUD website.*
@@ -58,6 +58,7 @@ Talamau Logistic Cargo provides an end-to-end multi-modal shipment visibility pl
 | **Audio Notification** | Native Web Audio API dual-tone chime (D5 &rarr; A5) triggered on payment settlement and dispatch alerts | Bonus UX |
 | **CSV Data Export** | Enterprise tabular data export (`/shipments/export/csv`) with role-based access filtering | Bonus Reporting |
 | **Dashboard Period Filter** | Dynamic date range filtering (`Semua Waktu`, `Hari Ini`, `7 Hari Terakhir`, `Bulan Ini`, `Kustom`) across KPI metrics, charts, and lists | Slide 10 |
+| **Regional Operator Scoping** | Territorial data isolation & jurisdiction policy: Malaysia destination agent only sees, manages, and logs checkpoints for consignments connected to Malaysia | Slide 5, 13 |
 
 ---
 
@@ -69,8 +70,8 @@ The database is pre-seeded with ready-to-test scenarios matching the evaluation 
 | Role | Email | Permissions |
 |---|---|---|
 | **Administrator** | `admin@cargotrace.test` | Full configuration, carrier/location registry, audit trail, user governance |
-| **Logistics Operator (ID)** | `operator@cargotrace.test` | Operasional Hub Padang (Indonesia), create checkpoints, handle weather hold, update status |
-| **Logistics Operator (MY)** | `operator.my@cargotrace.test` | Agen Port Klang & KLIA (Malaysia), terima kargo kedatangan, update checkpoint tujuan |
+| **Logistics Operator (ID)** | `operator@cargotrace.test` | Operasional Hub Padang (Indonesia), full access ke kargo domestik & seluruh rute internasional |
+| **Logistics Operator (MY)** | `operator.my@cargotrace.test` | Agen Port Klang & KLIA (Malaysia), yurisdiksi terbatas kargo destinasi/asal Malaysia (`CT-202611-TBYKLG` & `CT-202611-BIMKUL`) |
 | **Customer 1** | `customer@cargotrace.test` | Place new shipment orders, view own consignments (`CT-202611-A8912`, `CT-202611-C7733`), route maps, notifications |
 | **Customer 2** | `customer2@cargotrace.test` | Place new shipment orders, view own consignments (`CT-202611-B4421`, `CT-202611-D1099`) |
 

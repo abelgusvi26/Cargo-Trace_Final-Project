@@ -35,6 +35,10 @@ class DashboardService
             $exceptionsQuery->whereHas('shipment', function ($q) use ($user) {
                 $q->where('customer_id', $user->id);
             });
+        } elseif ($user && $user->isRegionalOperator()) {
+            $exceptionsQuery->whereHas('shipment', function ($q) use ($user) {
+                $q->accessibleBy($user);
+            });
         }
 
         // Apply date range filter if specified
@@ -83,6 +87,10 @@ class DashboardService
         if ($user && $user->isCustomer()) {
             $exceptionsQuery->whereHas('shipment', function ($q) use ($user) {
                 $q->where('customer_id', $user->id);
+            });
+        } elseif ($user && $user->isRegionalOperator()) {
+            $exceptionsQuery->whereHas('shipment', function ($q) use ($user) {
+                $q->accessibleBy($user);
             });
         }
         $openExceptions = (clone $exceptionsQuery)->where('status', '!=', 'RESOLVED')->count();

@@ -157,6 +157,18 @@ class Shipment extends Model
             return $query->where('customer_id', $user->id);
         }
 
+        // Regional operator restriction (e.g. Malaysia agent only manages shipments connected to Malaysia)
+        if ($user->isRegionalOperator()) {
+            $country = $user->assignedCountry();
+            return $query->where(function (Builder $q) use ($country) {
+                $q->whereHas('destination', function (Builder $dest) use ($country) {
+                    $dest->where('country', $country);
+                })->orWhereHas('origin', function (Builder $orig) use ($country) {
+                    $orig->where('country', $country);
+                });
+            });
+        }
+
         return $query;
     }
 

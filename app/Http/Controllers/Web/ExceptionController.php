@@ -28,6 +28,10 @@ class ExceptionController extends Controller
             $query->whereHas('shipment', function ($q) use ($user) {
                 $q->where('customer_id', $user->id);
             });
+        } elseif ($user->isRegionalOperator()) {
+            $query->whereHas('shipment', function ($q) use ($user) {
+                $q->accessibleBy($user);
+            });
         }
 
         if ($request->filled('status')) {

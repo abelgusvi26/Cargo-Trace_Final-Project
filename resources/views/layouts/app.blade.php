@@ -433,7 +433,14 @@
                         </div>
                         <div class="min-w-0">
                             <div class="text-xs font-semibold text-slate-900 truncate">{{ auth()->user()->name }}</div>
-                            <div class="text-[10px] text-slate-500 capitalize truncate">{{ auth()->user()->role }}</div>
+                            <div class="text-[10px] text-slate-500 capitalize truncate">
+                                {{ auth()->user()->role }}
+                                @if(auth()->user()->isRegionalOperator())
+                                    &bull; <span class="text-teal-700 font-semibold">🇲🇾 {{ auth()->user()->assignedCountry() }}</span>
+                                @elseif(auth()->user()->isOperator())
+                                    &bull; <span class="text-slate-600">🇮🇩 Hub Padang</span>
+                                @endif
+                            </div>
                         </div>
                     </div>
 
@@ -473,7 +480,14 @@
                         <span class="text-slate-500 hidden sm:inline text-xs truncate">{{ $roleTheme['badge_desc'] }}</span>
                     </div>
                     <div class="flex items-center gap-3 flex-shrink-0">
-                        <span class="text-xs text-slate-600 hidden md:inline">{{ __('app.user_prefix') }} <strong class="text-slate-900">{{ auth()->user()->name }}</strong></span>
+                        <span class="text-xs text-slate-600 hidden md:inline">
+                            {{ __('app.user_prefix') }} <strong class="text-slate-900">{{ auth()->user()->name }}</strong>
+                            @if(auth()->user()->isRegionalOperator())
+                                <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] bg-teal-100 text-teal-800 font-semibold border border-teal-200">🇲🇾 Agen Malaysia</span>
+                            @elseif(auth()->user()->isOperator())
+                                <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] bg-slate-100 text-slate-700 font-semibold border border-slate-200">🇮🇩 Hub Padang</span>
+                            @endif
+                        </span>
                         <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('topRoleLogoutForm').submit();"
                            class="px-2.5 py-1 rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-medium transition">
                             {{ __('app.nav_logout') }}

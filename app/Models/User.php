@@ -70,6 +70,37 @@ class User extends Authenticatable
         return $this->role === 'customer';
     }
 
+    public function assignedCountry(): ?string
+    {
+        if ($this->email === 'operator.my@cargotrace.test' || str_contains($this->email, '.my@') || str_contains($this->company ?? '', 'Malaysia')) {
+            return 'Malaysia';
+        }
+
+        return null;
+    }
+
+    public function isRegionalOperator(): bool
+    {
+        return $this->isOperator() && $this->assignedCountry() !== null;
+    }
+
+    public function regionLabel(): string
+    {
+        if ($this->isRegionalOperator()) {
+            return '🇲🇾 Agen Malaysia (' . $this->assignedCountry() . ')';
+        }
+
+        if ($this->isOperator()) {
+            return '🇮🇩 Hub Padang (Indonesia)';
+        }
+
+        return match ($this->role) {
+            'admin' => 'Administrator Global',
+            'customer' => 'Customer Konsinyasi',
+            default => ucfirst($this->role),
+        };
+    }
+
     public function canManageShipments(): bool
     {
         return in_array($this->role, ['admin', 'operator'], true);
