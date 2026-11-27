@@ -23,21 +23,21 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // 1. Create Standard Demo Users (Slide 5 & 18)
-        $admin = User::firstOrCreate(
+        $admin = User::updateOrCreate(
             ['email' => 'admin@cargotrace.test'],
             [
-                'name' => 'System Administrator',
+                'name' => 'Abel Gusvi Pratama',
                 'password' => Hash::make('password'),
                 'role' => 'admin',
-                'company' => 'CargoTrace Global HQ',
+                'company' => 'Talamau Logistic Global HQ',
                 'phone' => '+62-811-000-001',
             ]
         );
 
-        $operator = User::firstOrCreate(
+        $operator = User::updateOrCreate(
             ['email' => 'operator@cargotrace.test'],
             [
-                'name' => 'Rahmat Hidayat (Hub Padang)',
+                'name' => 'Budi Santoso',
                 'password' => Hash::make('password'),
                 'role' => 'operator',
                 'company' => 'Talamau Logistic Hub Padang',
@@ -45,7 +45,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $operatorMy = User::firstOrCreate(
+        $operatorMy = User::updateOrCreate(
             ['email' => 'operator.my@cargotrace.test'],
             [
                 'name' => 'Farhan Azman (Malaysia Agent)',
@@ -56,18 +56,18 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $customer1 = User::firstOrCreate(
+        $customer1 = User::updateOrCreate(
             ['email' => 'customer@cargotrace.test'],
             [
-                'name' => 'Alex Morgan (Customer)',
+                'name' => 'Ujang Hernandes',
                 'password' => Hash::make('password'),
                 'role' => 'customer',
-                'company' => 'EuroAsia Retail Corp',
-                'phone' => '+31-20-555-0199',
+                'company' => 'PT Hernandes Minang Niaga',
+                'phone' => '+62-812-345-6789',
             ]
         );
 
-        $customer2 = User::firstOrCreate(
+        $customer2 = User::updateOrCreate(
             ['email' => 'customer2@cargotrace.test'],
             [
                 'name' => 'Sarah Jenkins (Customer)',

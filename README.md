@@ -67,13 +67,13 @@ Talamau Logistic Cargo provides an end-to-end multi-modal shipment visibility pl
 The database is pre-seeded with ready-to-test scenarios matching the evaluation requirements:
 
 ### Pre-Configured Demo Accounts (Password: `password`)
-| Role | Email | Permissions |
-|---|---|---|
-| **Administrator** | `admin@cargotrace.test` | Full configuration, carrier/location registry, audit trail, user governance |
-| **Logistics Operator (ID)** | `operator@cargotrace.test` | Operasional Hub Padang (Indonesia), full access ke kargo domestik & seluruh rute internasional |
-| **Logistics Operator (MY)** | `operator.my@cargotrace.test` | Agen Port Klang & KLIA (Malaysia), yurisdiksi terbatas kargo destinasi/asal Malaysia (`CT-202611-TBYKLG` & `CT-202611-BIMKUL`) |
-| **Customer 1** | `customer@cargotrace.test` | Place new shipment orders, view own consignments (`CT-202611-A8912`, `CT-202611-C7733`), route maps, notifications |
-| **Customer 2** | `customer2@cargotrace.test` | Place new shipment orders, view own consignments (`CT-202611-B4421`, `CT-202611-D1099`) |
+| Role | Email | Nama Akun | Permissions |
+|---|---|---|---|
+| **Administrator** | `admin@cargotrace.test` | **Abel Gusvi Pratama** | Full configuration, carrier/location registry, audit trail, user governance |
+| **Logistics Operator (ID)** | `operator@cargotrace.test` | **Budi Santoso** | Operasional Hub Padang (Indonesia), full access ke kargo domestik & seluruh rute internasional |
+| **Logistics Operator (MY)** | `operator.my@cargotrace.test` | **Farhan Azman** | Agen Port Klang & KLIA (Malaysia), yurisdiksi terbatas kargo destinasi/asal Malaysia (`CT-202611-TBYKLG` & `CT-202611-BIMKUL`) |
+| **Customer 1** | `customer@cargotrace.test` | **Ujang Hernandes** | Place new shipment orders, view own consignments (`CT-202611-A8912`, `CT-202611-C7733`), route maps, notifications |
+| **Customer 2** | `customer2@cargotrace.test` | **Sarah Jenkins** | Place new shipment orders, view own consignments (`CT-202611-B4421`, `CT-202611-D1099`) |
 
 ### Evaluated Scenarios (Slide 23)
 - **Scenario A (Jalur Laut 🚢 - Weather Hold)**: `CT-202611-A8912`  
