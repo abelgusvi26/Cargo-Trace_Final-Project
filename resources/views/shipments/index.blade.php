@@ -26,15 +26,15 @@
 
     @if(auth()->user()->isRegionalOperator())
     <!-- Regional Scope Banner -->
-    <div class="bg-gradient-to-r from-teal-50 to-emerald-50 border border-teal-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-teal-900 shadow-xs">
+    <div class="bg-gradient-to-r from-red-950/50 via-[#180f14] to-slate-900 border border-red-900/40 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-rose-200 shadow-lg">
         <div class="flex items-center gap-2.5">
-            <span class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center font-bold text-base flex-shrink-0 shadow-xs">🇲🇾</span>
+            <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-red-600 to-rose-800 text-white flex items-center justify-center font-bold text-base flex-shrink-0 shadow-md ring-1 ring-red-500/40">🇲🇾</span>
             <div>
-                <span class="font-bold text-teal-950">Portal Wilayah: Agen Destinasi Malaysia (Port Klang &amp; KLIA)</span>
-                <p class="text-[11px] text-teal-800">Menampilkan khusus kargo tujuan / asal Malaysia. Hak akses kargo domestik &amp; rute internasional lainnya dibatasi sesuai yurisdiksi agen pelabuhan.</p>
+                <span class="font-bold text-white">Portal Wilayah: Agen Destinasi Malaysia (Port Klang &amp; KLIA)</span>
+                <p class="text-[11px] text-rose-300/80">Menampilkan khusus kargo tujuan / asal Malaysia. Hak akses kargo domestik &amp; rute internasional lainnya dibatasi sesuai yurisdiksi agen pelabuhan.</p>
             </div>
         </div>
-        <span class="px-2.5 py-1 rounded-full bg-teal-100 text-teal-800 font-semibold text-[11px] whitespace-nowrap self-start sm:self-auto border border-teal-300/50">Yurisdiksi: Malaysia</span>
+        <span class="px-2.5 py-1 rounded-full bg-red-950 text-rose-300 font-semibold text-[11px] whitespace-nowrap self-start sm:self-auto border border-red-800/50">Yurisdiksi: Malaysia</span>
     </div>
     @endif
 

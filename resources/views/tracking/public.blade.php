@@ -4,42 +4,45 @@
 <div class="max-w-4xl mx-auto space-y-6 my-4">
     <!-- Hero & Search Box -->
     <div class="text-center space-y-3 max-w-2xl mx-auto">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
-            <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-red-950/70 text-rose-300 border border-red-800/40 shadow-xs">
+            <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
             {{ __('app.public_hero_badge') }}
         </span>
-        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
             {{ __('app.public_hero_title') }}
         </h1>
-        <p class="text-xs sm:text-sm text-slate-500">
+        <p class="text-xs sm:text-sm text-slate-400">
             {{ __('app.public_hero_subtitle') }}
         </p>
 
         <!-- Search Bar -->
         <form method="GET" action="{{ route('track.public') }}" class="relative max-w-xl mx-auto pt-1">
-            <div class="flex items-center rounded-xl border border-slate-300 bg-white p-1 shadow-sm focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100 transition">
-                <div class="pl-3 text-slate-400">
+            <div class="flex items-center rounded-xl border border-red-950/60 bg-[#0e1017] p-1.5 shadow-xl focus-within:border-red-600 focus-within:ring-2 focus-within:ring-red-950/50 transition">
+                <div class="pl-3 text-rose-400">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                 </div>
                 <input type="text" name="number" value="{{ $number }}" required placeholder="{{ __('app.tracking_input_placeholder') }}"
-                    class="w-full px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900 placeholder-slate-400 bg-transparent focus:outline-none uppercase font-mono">
-                <button type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-lg transition shadow-sm">
+                    class="w-full px-3 py-2 text-xs sm:text-sm font-semibold text-white placeholder-slate-500 bg-transparent focus:outline-none uppercase font-mono">
+                <button type="submit" class="px-5 py-2 bg-gradient-to-r from-red-600 via-rose-700 to-red-800 hover:from-red-500 hover:to-rose-600 text-white font-bold text-xs rounded-lg transition shadow-md shadow-red-950/50 border border-red-500/30">
                     {{ __('app.public_search_btn') }}
                 </button>
             </div>
         </form>
 
         <!-- Quick Demo Tracking Numbers -->
-        <div class="pt-2 text-xs text-slate-500 flex flex-wrap items-center justify-center gap-2">
+        <div class="pt-2 text-xs text-slate-400 flex flex-wrap items-center justify-center gap-2">
             <span>{{ __('app.demo_samples') }}</span>
-            <a href="{{ route('track.public', ['number' => 'CT-202611-A8912']) }}" class="font-mono font-medium px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-blue-600 hover:bg-blue-50 hover:border-blue-300 transition shadow-xs">
-                CT-202611-A8912 (Grup A)
+            <a href="{{ route('track.public', ['number' => 'CT-202611-TBYKLG']) }}" class="font-mono font-medium px-2.5 py-1 rounded-lg bg-[#0e1017] border border-red-950/60 text-rose-300 hover:bg-red-950/30 hover:border-red-600 transition shadow-xs">
+                CT-202611-TBYKLG (Teluk Bayur &rarr; Port Klang)
             </a>
-            <a href="{{ route('track.public', ['number' => 'CT-202611-B4421']) }}" class="font-mono font-medium px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-blue-600 hover:bg-blue-50 hover:border-blue-300 transition shadow-xs">
-                CT-202611-B4421 (Grup B)
+            <a href="{{ route('track.public', ['number' => 'CT-202611-BIMKUL']) }}" class="font-mono font-medium px-2.5 py-1 rounded-lg bg-[#0e1017] border border-red-950/60 text-rose-300 hover:bg-red-950/30 hover:border-red-600 transition shadow-xs">
+                CT-202611-BIMKUL (BIM &rarr; KLIA)
             </a>
-            <a href="{{ route('track.public', ['number' => 'CT-202611-C7733']) }}" class="font-mono font-medium px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-emerald-600 hover:bg-emerald-50 hover:border-emerald-300 transition shadow-xs">
-                CT-202611-C7733 (Grup C)
+            <a href="{{ route('track.public', ['number' => 'CT-202611-A8912']) }}" class="font-mono font-medium px-2.5 py-1 rounded-lg bg-[#0e1017] border border-red-950/60 text-rose-300 hover:bg-red-950/30 hover:border-red-600 transition shadow-xs">
+                CT-202611-A8912 (Laut - Weather Hold)
+            </a>
+            <a href="{{ route('track.public', ['number' => 'CT-202611-B4421']) }}" class="font-mono font-medium px-2.5 py-1 rounded-lg bg-[#0e1017] border border-red-950/60 text-rose-300 hover:bg-red-950/30 hover:border-red-600 transition shadow-xs">
+                CT-202611-B4421 (Udara)
             </a>
         </div>
     </div>

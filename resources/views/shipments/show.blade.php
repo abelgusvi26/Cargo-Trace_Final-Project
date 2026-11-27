@@ -77,7 +77,7 @@
             @foreach($flowStages as $idx => $stage)
             <div class="text-center">
                 <div class="flex items-center justify-center w-9 h-9 mx-auto rounded-full text-xs font-bold transition
-                    {{ $idx < $currentIdx ? 'bg-emerald-600 text-white shadow-sm' : ($idx === $currentIdx ? 'bg-blue-600 text-white ring-4 ring-blue-100 shadow-sm' : 'bg-slate-100 text-slate-400 border border-slate-200') }}">
+                    {{ $idx < $currentIdx ? 'bg-emerald-600 text-white shadow-sm' : ($idx === $currentIdx ? 'bg-gradient-to-r from-red-600 to-rose-700 text-white ring-4 ring-red-950/60 shadow-lg shadow-red-950/50' : 'bg-[#141724] text-slate-400 border border-slate-800') }}">
                     @if($idx < $currentIdx)
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
                     @else
@@ -278,7 +278,7 @@
                         <li class="ml-6">
                             <!-- Dot -->
                             <span class="absolute -left-[9px] mt-1.5 flex h-4 w-4 items-center justify-center rounded-full
-                                {{ $event->is_exception ? 'bg-rose-500 ring-4 ring-rose-100' : ($event->status === 'DELIVERED' ? 'bg-emerald-500 ring-4 ring-emerald-100' : 'bg-blue-600 ring-4 ring-blue-100') }}">
+                                {{ $event->is_exception ? 'bg-rose-500 ring-4 ring-rose-950/60' : ($event->status === 'DELIVERED' ? 'bg-emerald-500 ring-4 ring-emerald-950/60' : 'bg-red-600 ring-4 ring-red-950/60') }}">
                             </span>
 
                             <div class="p-3.5 rounded-lg border {{ $event->is_exception ? 'border-rose-200 bg-rose-50' : 'border-slate-200 bg-slate-50/60' }} shadow-sm">

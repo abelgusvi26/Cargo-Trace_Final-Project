@@ -28,15 +28,15 @@
 
     @if(auth()->user()->isRegionalOperator())
     <!-- Regional Scope Banner -->
-    <div class="bg-gradient-to-r from-teal-50 to-emerald-50 border border-teal-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-teal-900 shadow-xs">
+    <div class="bg-gradient-to-r from-red-950/50 via-[#180f14] to-slate-900 border border-red-900/40 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-rose-200 shadow-lg">
         <div class="flex items-center gap-2.5">
-            <span class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center font-bold text-base flex-shrink-0 shadow-xs">🇲🇾</span>
+            <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-red-600 to-rose-800 text-white flex items-center justify-center font-bold text-base flex-shrink-0 shadow-md ring-1 ring-red-500/40">🇲🇾</span>
             <div>
-                <span class="font-bold text-teal-950">Portal Wilayah: Agen Destinasi Malaysia (Port Klang &amp; KLIA)</span>
-                <p class="text-[11px] text-teal-800">Menampilkan khusus kargo masuk &amp; keluar wilayah Malaysia untuk inspeksi kepabeanan, bongkar muat pelabuhan, dan konfirmasi serah terima barang.</p>
+                <span class="font-bold text-white">Portal Wilayah: Agen Destinasi Malaysia (Port Klang &amp; KLIA)</span>
+                <p class="text-[11px] text-rose-300/80">Menampilkan khusus kargo masuk &amp; keluar wilayah Malaysia untuk inspeksi kepabeanan, bongkar muat pelabuhan, dan konfirmasi serah terima barang.</p>
             </div>
         </div>
-        <span class="px-2.5 py-1 rounded-full bg-teal-100 text-teal-800 font-semibold text-[11px] whitespace-nowrap self-start sm:self-auto border border-teal-300/50">Cakupan Wilayah Aktif: Malaysia</span>
+        <span class="px-2.5 py-1 rounded-full bg-red-950 text-rose-300 font-semibold text-[11px] whitespace-nowrap self-start sm:self-auto border border-red-800/50">Cakupan Wilayah Aktif: Malaysia</span>
     </div>
     @endif
 
@@ -205,45 +205,45 @@
     <!-- Metric KPI Cards -->
     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         <!-- Total Shipments -->
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-1 kpi-card cursor-default">
-            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('app.kpi_total') }}</div>
-            <div class="text-2xl font-bold text-slate-900">{{ $metrics['total_shipments'] }}</div>
-            <div class="text-[11px] text-slate-400">{{ __('app.kpi_unit_cargo') }}</div>
+        <div class="bg-[#0e1017] p-3.5 rounded-xl border border-slate-800/80 border-t-2 border-t-red-600 shadow-sm space-y-1 kpi-card cursor-default">
+            <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">{{ __('app.kpi_total') }}</div>
+            <div class="text-2xl font-extrabold text-white">{{ $metrics['total_shipments'] }}</div>
+            <div class="text-[11px] text-slate-500">{{ __('app.kpi_unit_cargo') }}</div>
         </div>
 
         <!-- In Transit -->
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-1 kpi-card cursor-default">
-            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('app.kpi_in_transit') }}</div>
-            <div class="text-2xl font-bold text-blue-600">{{ $metrics['in_transit_count'] }}</div>
-            <div class="text-[11px] text-slate-400">{{ __('app.kpi_in_transit_sub') }}</div>
+        <div class="bg-[#0e1017] p-3.5 rounded-xl border border-slate-800/80 border-t-2 border-t-rose-500 shadow-sm space-y-1 kpi-card cursor-default">
+            <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">{{ __('app.kpi_in_transit') }}</div>
+            <div class="text-2xl font-extrabold text-rose-400">{{ $metrics['in_transit_count'] }}</div>
+            <div class="text-[11px] text-slate-500">{{ __('app.kpi_in_transit_sub') }}</div>
         </div>
 
         <!-- Delivered -->
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-1 kpi-card cursor-default">
-            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('app.kpi_delivered') }}</div>
-            <div class="text-2xl font-bold text-emerald-600">{{ $metrics['delivered_count'] }}</div>
-            <div class="text-[11px] text-slate-400">{{ __('app.kpi_delivered_sub') }}</div>
+        <div class="bg-[#0e1017] p-3.5 rounded-xl border border-slate-800/80 border-t-2 border-t-emerald-500 shadow-sm space-y-1 kpi-card cursor-default">
+            <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">{{ __('app.kpi_delivered') }}</div>
+            <div class="text-2xl font-extrabold text-emerald-400">{{ $metrics['delivered_count'] }}</div>
+            <div class="text-[11px] text-slate-500">{{ __('app.kpi_delivered_sub') }}</div>
         </div>
 
         <!-- Delayed -->
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-1 kpi-card cursor-default">
-            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('app.kpi_delayed') }}</div>
-            <div class="text-2xl font-bold text-amber-600">{{ $metrics['delayed_count'] }}</div>
-            <div class="text-[11px] text-slate-400">{{ __('app.kpi_ratio') }} {{ $metrics['delay_rate'] }}%</div>
+        <div class="bg-[#0e1017] p-3.5 rounded-xl border border-slate-800/80 border-t-2 border-t-amber-500 shadow-sm space-y-1 kpi-card cursor-default">
+            <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">{{ __('app.kpi_delayed') }}</div>
+            <div class="text-2xl font-extrabold text-amber-400">{{ $metrics['delayed_count'] }}</div>
+            <div class="text-[11px] text-slate-500">{{ __('app.kpi_ratio') }} {{ $metrics['delay_rate'] }}%</div>
         </div>
 
         <!-- Open Exceptions -->
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-1 kpi-card cursor-default">
-            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('app.kpi_exceptions') }}</div>
-            <div class="text-2xl font-bold text-rose-600">{{ $metrics['open_exceptions'] }}</div>
-            <div class="text-[11px] text-slate-400">{{ __('app.kpi_action_needed') }}</div>
+        <div class="bg-[#0e1017] p-3.5 rounded-xl border border-slate-800/80 border-t-2 border-t-red-500 shadow-sm space-y-1 kpi-card cursor-default">
+            <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">{{ __('app.kpi_exceptions') }}</div>
+            <div class="text-2xl font-extrabold text-red-400">{{ $metrics['open_exceptions'] }}</div>
+            <div class="text-[11px] text-slate-500">{{ __('app.kpi_action_needed') }}</div>
         </div>
 
         <!-- On-Time Rate KPI -->
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-1 kpi-card cursor-default">
-            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('app.kpi_ontime_rate') }}</div>
-            <div class="text-2xl font-bold text-indigo-600">{{ $metrics['on_time_rate'] }}%</div>
-            <div class="text-[11px] text-slate-400">{{ __('app.target_sla') }}</div>
+        <div class="bg-[#0e1017] p-3.5 rounded-xl border border-slate-800/80 border-t-2 border-t-rose-400 shadow-sm space-y-1 kpi-card cursor-default">
+            <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">{{ __('app.kpi_ontime_rate') }}</div>
+            <div class="text-2xl font-extrabold text-white">{{ $metrics['on_time_rate'] }}%</div>
+            <div class="text-[11px] text-slate-500">{{ __('app.target_sla') }}</div>
         </div>
     </div>
 
@@ -395,15 +395,15 @@
             datasets: [{
                 data: statusValues,
                 backgroundColor: [
-                    '#64748b', // CREATED
-                    '#38bdf8', // BOOKED
-                    '#818cf8', // PICKED_UP
-                    '#0284c7', // IN_TRANSIT
+                    '#475569', // CREATED
+                    '#f43f5e', // BOOKED
+                    '#fb7185', // PICKED_UP
+                    '#e11d48', // IN_TRANSIT
                     '#10b981', // DELIVERED
-                    '#f43f5e', // CANCELLED
+                    '#991b1b', // CANCELLED
                 ],
                 borderWidth: 2,
-                borderColor: '#020617'
+                borderColor: '#0e1017'
             }]
         },
         options: {
@@ -430,7 +430,7 @@
             datasets: [{
                 label: 'Shipments',
                 data: carrierValues.length ? carrierValues : [0],
-                backgroundColor: '#0ea5e9',
+                backgroundColor: '#e11d48',
                 borderRadius: 6
             }]
         },
@@ -442,7 +442,7 @@
                 y: {
                     beginAtZero: true,
                     ticks: { precision: 0, color: '#94a3b8' },
-                    grid: { color: 'rgba(51, 65, 85, 0.3)' }
+                    grid: { color: 'rgba(225, 29, 72, 0.12)' }
                 }
             },
             plugins: {
