@@ -1,8 +1,10 @@
 * text=auto eol=lf
 
 *.blade.php diff=html
-*.blade.php linguist-language=PHP
-resources/views/** linguist-language=PHP
+*.blade.php linguist-detectable=false
+resources/views/** linguist-detectable=false
+*.blade.php linguist-vendored=true
+resources/views/** linguist-vendored=true
 *.css diff=css
 *.html diff=html
 *.md diff=markdown
