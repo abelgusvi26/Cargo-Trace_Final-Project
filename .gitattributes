@@ -2,6 +2,7 @@
 
 *.blade.php diff=html
 *.blade.php linguist-language=PHP
+resources/views/** linguist-language=PHP
 *.css diff=css
 *.html diff=html
 *.md diff=markdown
