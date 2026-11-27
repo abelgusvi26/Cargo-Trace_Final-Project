@@ -386,22 +386,6 @@
                 </button>
             </div>
 
-            {{-- Quick Action: Khusus Customer --}}
-            <div class="px-3 pt-3 pb-1">
-                @auth
-                @if(auth()->user()->isCustomer())
-                <a href="{{ route('shipments.create') }}" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg {{ $roleTheme['primary_btn'] }} font-semibold text-xs transition">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                    <span>{{ __('app.btn_order_shipment_new') }}</span>
-                </a>
-                @endif
-                @else
-                <a href="{{ route('login') }}" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-blue-600 text-white font-semibold text-xs transition">
-                    <span>{{ __('app.nav_login') }}</span>
-                </a>
-                @endauth
-            </div>
-
             <!-- Scrollable Navigation Menus -->
             <div class="flex-1 px-3 py-3 overflow-y-auto space-y-5">
 
