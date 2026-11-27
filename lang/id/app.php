@@ -27,7 +27,7 @@ return [
     'nav_register' => 'Daftar Akun',
     'nav_logout' => 'Keluar',
     'track_placeholder' => 'Lacak nomor resi pengiriman...',
-    'footer_tagline' => 'CargoTrace — Solusi Menara Kontrol & Visibilitas Logistik Maritim & Udara Global Berbasis WebGL 3D.',
+    'footer_tagline' => 'Talamau Logistic Cargo — Solusi Menara Kontrol & Visibilitas Logistik Maritim & Udara Global Berbasis WebGL 3D.',
     'all_rights_reserved' => 'Hak cipta dilindungi undang-undang.',
 
     // Roles & Portal Badges
@@ -514,7 +514,7 @@ return [
 
     // API Docs
     'api_docs_title' => 'Dokumentasi & Penjelajah REST API',
-    'api_docs_subtitle' => 'CargoTrace menyediakan antarmuka REST API lengkap untuk integrasi scanner mobile, sistem ERP logistik eksternal, dan aplikasi pelacakan publik. Seluruh endpoint mengembalikan respons format JSON standar.',
+    'api_docs_subtitle' => 'Talamau Logistic Cargo menyediakan antarmuka REST API lengkap untuk integrasi scanner mobile, sistem ERP logistik eksternal, dan aplikasi pelacakan publik. Seluruh endpoint mengembalikan respons format JSON standar.',
     'download_postman_btn' => 'Unduh Koleksi Postman (.json)',
     'base_url_label' => 'Base URL:',
     'copy_base_url' => 'Salin Base URL',
@@ -548,7 +548,7 @@ return [
     'declared_weight' => 'Total Bobot Muatan',
     'payment_settled_stamp' => 'LUNAS - TERVERIFIKASI',
     'payment_unpaid_stamp' => 'MENUNGGU PEMBAYARAN',
-    'officer_signature' => 'Petugas Dispatcher (CargoTrace)',
+    'officer_signature' => 'Petugas Dispatcher (Talamau Logistic Cargo)',
     'carrier_signature' => 'Perwakilan Operator Armada',
     'receiver_signature' => 'Penerima Barang (Consignee)',
     'print_document_btn' => 'Cetak Dokumen (Print / PDF)',

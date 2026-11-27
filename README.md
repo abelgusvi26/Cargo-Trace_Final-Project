@@ -1,4 +1,4 @@
-# CargoTrace - Global Shipment Visibility & Tracking Platform
+# Talamau Logistic Cargo - Global Shipment Visibility & Tracking Platform
 
 [![Laravel](https://img.shields.io/badge/Laravel-11.x-FF2D20?style=for-the-badge&logo=laravel)](https://laravel.com)
 [![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=for-the-badge&logo=php)](https://php.net)
@@ -6,7 +6,7 @@
 [![Leaflet](https://img.shields.io/badge/Leaflet-1.9.4-199900?style=for-the-badge&logo=leaflet)](https://leafletjs.com)
 [![Globe.gl](https://img.shields.io/badge/Globe.gl-WebGL%203D-0284c7?style=for-the-badge)](https://globe.gl)
 [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.x-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com)
-[![Tests](https://img.shields.io/badge/Tests-39%20Passed-brightgreen?style=for-the-badge)](tests)
+[![Tests](https://img.shields.io/badge/Tests-41%20Passed-brightgreen?style=for-the-badge)](tests)
 
 > **Web Programming 2 • Final Project (UAS)**  
 > *A software portfolio project demonstrating professional full-stack engineering, business rules enforcement, REST API architecture, real-time telemetry simulation, multi-layer GIS satellite mapping, and weather travel safety decision automation—not just a basic CRUD website.*
@@ -21,15 +21,15 @@
 - **Untracked Bottlenecks**: Route delays, maritime storms, airport weather holds, and customs inspections frequently go unmonitored until critical deadlines pass.
 - **Reactive Operations**: Logistics dispatchers lack unified dashboards with automated meteorological safety evaluation to decide whether a journey should proceed or be held safely.
 
-### The CargoTrace Solution
-CargoTrace provides an end-to-end multi-modal shipment visibility platform focused exclusively on **Jalur Laut (Sea Freight 🚢)** and **Jalur Udara (Air Freight ✈️)**:
+### The Talamau Logistic Cargo Solution
+Talamau Logistic Cargo provides an end-to-end multi-modal shipment visibility platform focused exclusively on **Jalur Laut (Sea Freight 🚢)** and **Jalur Udara (Air Freight ✈️)**, featuring strategic West Sumatra hubs (Pelabuhan Teluk Bayur & BIM) connected to international destinations in Malaysia (Port Klang & KLIA):
 1. **Specialized Sea & Air Freight Modes**: Tailored carrier assignment, port-to-port maritime voyages, and airport-to-airport flight corridors with custom vehicle telemetry.
 2. **Animated Moving Vehicles (2D & 3D)**: Real-time animated cargo ships (`🚢`) and cargo airplanes (`✈️`) that smoothly glide along route polylines and 3D globe arcs with bearing rotation and radar pulse waves.
 3. **Realistic Multi-Layer 2D GIS Tactical Map**: Includes photographic **Citra Satelit Bumi Asli** (Esri World Imagery) and ultra-detailed street, district (*kecamatan*), and village (*desa*) boundaries (OpenStreetMap & OpenTopoMap).
 4. **Weather Forecast & Travel Safety Decision Engine**: Evaluates live meteorological conditions against nautical/aeronautical safety thresholds. Automatically triggers **Ditunda Sementara (WEATHER_HOLD)** during storms or high winds, halting the vehicle at a safe waypoint, and **Dilanjutkan (CLEAR_TO_PROCEED)** when weather clears.
 5. **Interactive 3D Earth Globe**: WebGL-powered 3D Earth globe (Globe.gl + Three.js) with 360-degree rotation, stratospheric flight arcs, oceanic trajectories, and pulsating beacons.
 6. **Shipment Lifecycle State Machine**: Enforces strict status transitions (`CREATED` &rarr; `BOOKED` &rarr; `PICKED_UP` &rarr; `IN_TRANSIT` &rarr; `DELIVERED`) with backend validation and terminal status locking.
-7. **Customer Self-Service Ordering**: Dedicated booking interface for customers to create shipments, select Sea or Air transport mode, and track consignments in real time.
+7. **Customer Self-Service Ordering**: Dedicated booking interface for customers to create shipments, select Sea or Air transport mode, and track consignments in real time. (Admin and Operator roles focus strictly on dispatching and governance).
 8. **Interactive REST API Explorer & Postman Collection**: Built-in test console at `/api-docs` and downloadable Postman collection with Laravel Sanctum authentication.
 9. **Bilingual Localization (English & Bahasa Indonesia)**: Instant language switcher with dedicated dictionary sets (`lang/en` & `lang/id`) and session persistence.
 10. **Official Printable Waybill & Bill of Lading (`/shipments/{id}/print`)**: Clean, printer-friendly consignment note with visual Code 128 barcode, official payment stamp, itemized manifests, and legal signature sections.
@@ -82,6 +82,10 @@ The database is pre-seeded with ready-to-test scenarios matching the evaluation 
   *Carrier: Mediterranean Shipping Co | Route: Port of Singapore (SGSIN) &rarr; Port Botany, Sydney (AUBOT). Status: DELIVERED.*
 - **Scenario D (Jalur Udara ✈️ - Booked)**: `CT-202611-D1099`  
   *Carrier: Emirates SkyCargo | Route: Juanda Int Airport, Surabaya (SUB) &rarr; Dubai Int Airport (DXB). Status: BOOKED awaiting pickup.*
+- **Scenario E (Jalur Laut 🚢 - Rute Sumatera Barat &rarr; Malaysia)**: `CT-202611-TBYKLG`  
+  *Carrier: CMA CGM Logistics | Route: Pelabuhan Teluk Bayur, Padang (IDTBY) &rarr; Port Klang, Selangor, Malaysia (MYPKG). Status: Dalam Perjalanan (IN_TRANSIT). Komoditas: Kopi Arabika Solok Minang & Hasil Rempah Sumatera. Menghubungkan pelabuhan bersejarah kebanggaan Sumatera Barat langsung ke pelabuhan utama Malaysia.*
+- **Scenario F (Jalur Udara ✈️ - Rute Sumatera Barat &rarr; Malaysia)**: `CT-202611-BIMKUL`  
+  *Carrier: Garuda Indonesia Cargo | Route: Bandara Internasional Minangkabau / BIM, Padang (IDPDG-AIR) &rarr; Kuala Lumpur International Airport / KLIA, Malaysia (MYKUL-AIR). Status: Dipesan / Siap Terbang (BOOKED). Komoditas: Tekstil Bordir Songket Silungkang Minang & Komponen Elektronik.*
 
 ### 5-Minute Live Presentation & UAS Demo Guide
 Untuk demonstrasi sidang / ujian di hadapan dosen penguji:

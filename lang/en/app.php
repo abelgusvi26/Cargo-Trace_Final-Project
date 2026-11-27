@@ -27,7 +27,7 @@ return [
     'nav_register' => 'Register Account',
     'nav_logout' => 'Log Out',
     'track_placeholder' => 'Track consignment number...',
-    'footer_tagline' => 'CargoTrace — WebGL 3D Powered Global Maritime & Air Logistics Visibility & Control Tower Solution.',
+    'footer_tagline' => 'Talamau Logistic Cargo — WebGL 3D Powered Global Maritime & Air Logistics Visibility & Control Tower Solution.',
     'all_rights_reserved' => 'All rights reserved.',
 
     // Roles & Portal Badges
@@ -514,7 +514,7 @@ return [
 
     // API Docs
     'api_docs_title' => 'REST API Documentation & Explorer',
-    'api_docs_subtitle' => 'CargoTrace provides a comprehensive REST API interface for mobile scanner integration, external logistics ERPs, and public tracking systems. All endpoints return standard JSON contracts.',
+    'api_docs_subtitle' => 'Talamau Logistic Cargo provides a comprehensive REST API interface for mobile scanner integration, external logistics ERPs, and public tracking systems. All endpoints return standard JSON contracts.',
     'download_postman_btn' => 'Download Postman Collection (.json)',
     'base_url_label' => 'Base URL:',
     'copy_base_url' => 'Copy Base URL',
@@ -548,7 +548,7 @@ return [
     'declared_weight' => 'Total Declared Weight',
     'payment_settled_stamp' => 'PAID - VERIFIED',
     'payment_unpaid_stamp' => 'AWAITING PAYMENT',
-    'officer_signature' => 'Dispatcher Officer (CargoTrace)',
+    'officer_signature' => 'Dispatcher Officer (Talamau Logistic Cargo)',
     'carrier_signature' => 'Carrier Line Representative',
     'receiver_signature' => 'Consignee / Receiver',
     'print_document_btn' => 'Print Document (Print / PDF)',

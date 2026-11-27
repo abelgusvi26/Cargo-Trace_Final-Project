@@ -298,6 +298,59 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        // Sumatera Barat & Malaysia Hubs (Talamau Logistic Cargo Strategic Network)
+        $telukBayurPort = Location::updateOrCreate(
+            ['code' => 'IDTBY'],
+            [
+                'name' => 'Pelabuhan Teluk Bayur',
+                'type' => 'port',
+                'city' => 'Padang, Sumatera Barat',
+                'country' => 'Indonesia',
+                'latitude' => -0.9994,
+                'longitude' => 100.3789,
+                'timezone' => 'Asia/Jakarta',
+            ]
+        );
+
+        $minangkabauAirport = Location::updateOrCreate(
+            ['code' => 'IDPDG-AIR'],
+            [
+                'name' => 'Bandara Internasional Minangkabau (BIM)',
+                'type' => 'airport',
+                'city' => 'Padang Pariaman, Sumatera Barat',
+                'country' => 'Indonesia',
+                'latitude' => -0.7872,
+                'longitude' => 100.2806,
+                'timezone' => 'Asia/Jakarta',
+            ]
+        );
+
+        $portKlang = Location::updateOrCreate(
+            ['code' => 'MYPKG'],
+            [
+                'name' => 'Port Klang (Pelabuhan Klang)',
+                'type' => 'port',
+                'city' => 'Selangor / Kuala Lumpur',
+                'country' => 'Malaysia',
+                'latitude' => 2.9999,
+                'longitude' => 101.3928,
+                'timezone' => 'Asia/Kuala_Lumpur',
+            ]
+        );
+
+        $kliaAirport = Location::updateOrCreate(
+            ['code' => 'MYKUL-AIR'],
+            [
+                'name' => 'Kuala Lumpur International Airport (KLIA)',
+                'type' => 'airport',
+                'city' => 'Sepang / Kuala Lumpur',
+                'country' => 'Malaysia',
+                'latitude' => 2.7456,
+                'longitude' => 101.7099,
+                'timezone' => 'Asia/Kuala_Lumpur',
+            ]
+        );
+
         // 4. Seed Scenarios (Laut & Udara)
 
         // Scenario 1: JALUR LAUT (Sea Freight 🚢) - Jakarta Port -> Rotterdam Port via Suez
@@ -555,6 +608,138 @@ class DatabaseSeeder extends Seeder
                 'current_latitude' => $jakartaAirport->latitude,
                 'current_longitude' => $jakartaAirport->longitude,
                 'notes' => 'Direct cargo flight GA-878.',
+            ]
+        );
+
+        // Scenario 5: JALUR LAUT (Sea Freight 🚢) - Pelabuhan Teluk Bayur (Padang, Sumbar) -> Port Klang (Malaysia)
+        $shipment5 = Shipment::updateOrCreate(
+            ['shipment_number' => 'CT-202611-TBYKLG'],
+            [
+                'customer_id' => $customer1->id,
+                'carrier_id' => $cma->id,
+                'origin_id' => $telukBayurPort->id,
+                'destination_id' => $portKlang->id,
+                'current_location_id' => $portKlang->id,
+                'cargo_type' => 'Komoditas Kopi Arabika Solok Minang & Hasil Rempah Sumatera',
+                'transport_mode' => 'SEA',
+                'weight' => 18500.00,
+                'volume' => 42.50,
+                'total_cost' => 18500.00 * 25000,
+                'payment_status' => 'PAID',
+                'payment_method' => 'VA_MANDIRI',
+                'payment_reference' => 'PAY-20261127-TBY01',
+                'paid_at' => Carbon::now()->subDays(2),
+                'expected_departure' => Carbon::now()->subDays(3),
+                'expected_arrival' => Carbon::now()->addDays(1),
+                'actual_departure' => Carbon::now()->subDays(3)->addHours(1),
+                'estimated_arrival' => Carbon::now()->addDays(1),
+                'current_status' => 'IN_TRANSIT',
+                'delay_status' => 'ON_TIME',
+                'delay_severity' => null,
+                'delay_duration_minutes' => 0,
+                'delay_reason' => 'Pelayaran kapal kargo kontainer beroperasi tepat waktu.',
+                'weather_safety_status' => 'CLEAR_TO_PROCEED',
+                'weather_note' => 'Prakiraan cuaca perairan pesisir barat Sumatera & Selat Malaka aman terkendali (angin 14 km/jam). Kapal berlayar lancar menuju Port Klang.',
+                'current_latitude' => 1.8500,
+                'current_longitude' => 101.9000,
+                'notes' => 'Rute ekspor maritim strategis: Pelabuhan Teluk Bayur (Padang, Sumbar) menuju Port Klang (Malaysia) via Selat Malaka.',
+            ]
+        );
+
+        TrackingEvent::firstOrCreate(
+            ['shipment_id' => $shipment5->id, 'event_type' => 'CREATED'],
+            [
+                'status' => 'CREATED',
+                'event_time' => Carbon::now()->subDays(4),
+                'location_name' => $telukBayurPort->name,
+                'location_id' => $telukBayurPort->id,
+                'latitude' => $telukBayurPort->latitude,
+                'longitude' => $telukBayurPort->longitude,
+                'description' => 'Booking kargo ekspor rempah & kopi diterbitkan di Pelabuhan Teluk Bayur, Padang.',
+                'created_by' => $operator->id,
+            ]
+        );
+        TrackingEvent::firstOrCreate(
+            ['shipment_id' => $shipment5->id, 'event_type' => 'PICKED_UP'],
+            [
+                'status' => 'PICKED_UP',
+                'event_time' => Carbon::now()->subDays(3)->addHours(1),
+                'location_name' => $telukBayurPort->name,
+                'location_id' => $telukBayurPort->id,
+                'latitude' => $telukBayurPort->latitude,
+                'longitude' => $telukBayurPort->longitude,
+                'description' => 'Kontainer dimuat ke kapal kargo di dermaga Teluk Bayur dan lepas tali jangkar.',
+                'created_by' => $operator->id,
+            ]
+        );
+        TrackingEvent::firstOrCreate(
+            ['shipment_id' => $shipment5->id, 'event_type' => 'IN_TRANSIT'],
+            [
+                'status' => 'IN_TRANSIT',
+                'event_time' => Carbon::now()->subDays(1),
+                'location_name' => 'Selat Malaka - Waypoint Maritim Port Klang',
+                'latitude' => 1.8500,
+                'longitude' => 101.9000,
+                'description' => 'Kapal sedang melintasi jalur laut Selat Malaka mendekati perairan Port Klang Selangor Malaysia.',
+                'created_by' => $operator->id,
+            ]
+        );
+
+        // Scenario 6: JALUR UDARA (Air Freight ✈️) - Bandara Internasional Minangkabau (Padang) -> Kuala Lumpur Int Airport (KLIA)
+        $shipment6 = Shipment::updateOrCreate(
+            ['shipment_number' => 'CT-202611-BIMKUL'],
+            [
+                'customer_id' => $customer2->id,
+                'carrier_id' => $garudaCargo->id,
+                'origin_id' => $minangkabauAirport->id,
+                'destination_id' => $kliaAirport->id,
+                'current_location_id' => $minangkabauAirport->id,
+                'cargo_type' => 'Tekstil Bordir Songket Silungkang Minang & Komponen Elektronik',
+                'transport_mode' => 'AIR',
+                'weight' => 1250.00,
+                'volume' => 6.80,
+                'total_cost' => 1250.00 * 85000,
+                'payment_status' => 'PAID',
+                'payment_method' => 'QRIS',
+                'payment_reference' => 'PAY-20261127-BIM02',
+                'paid_at' => Carbon::now()->subHours(6),
+                'expected_departure' => Carbon::now()->addHours(2),
+                'expected_arrival' => Carbon::now()->addHours(4),
+                'estimated_arrival' => Carbon::now()->addHours(4),
+                'current_status' => 'BOOKED',
+                'delay_status' => 'ON_TIME',
+                'weather_safety_status' => 'CLEAR_TO_PROCEED',
+                'weather_note' => 'Koridor udara rute Padang (BIM) ke Kuala Lumpur (KLIA) cerah berawan, kecepatan angin 16 km/jam, visibilitas 10 km. Pesawat kargo siap lepas landas.',
+                'current_latitude' => $minangkabauAirport->latitude,
+                'current_longitude' => $minangkabauAirport->longitude,
+                'notes' => 'Penerbangan kargo internasional langsung: BIM Padang menuju KLIA Sepang Malaysia.',
+            ]
+        );
+
+        TrackingEvent::firstOrCreate(
+            ['shipment_id' => $shipment6->id, 'event_type' => 'CREATED'],
+            [
+                'status' => 'CREATED',
+                'event_time' => Carbon::now()->subHours(8),
+                'location_name' => $minangkabauAirport->name,
+                'location_id' => $minangkabauAirport->id,
+                'latitude' => $minangkabauAirport->latitude,
+                'longitude' => $minangkabauAirport->longitude,
+                'description' => 'Air Waybill resmi diterbitkan di Terminal Kargo Bandara Minangkabau Padang.',
+                'created_by' => $operator->id,
+            ]
+        );
+        TrackingEvent::firstOrCreate(
+            ['shipment_id' => $shipment6->id, 'event_type' => 'BOOKED'],
+            [
+                'status' => 'BOOKED',
+                'event_time' => Carbon::now()->subHours(6),
+                'location_name' => $minangkabauAirport->name,
+                'location_id' => $minangkabauAirport->id,
+                'latitude' => $minangkabauAirport->latitude,
+                'longitude' => $minangkabauAirport->longitude,
+                'description' => 'Palet kargo telah lolos x-ray pabean bandara dan siap dimuat ke pesawat kargo.',
+                'created_by' => $operator->id,
             ]
         );
 

@@ -271,7 +271,7 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
                     </span>
                     <div>
-                        <span class="text-slate-900 text-base font-bold tracking-tight">CargoTrace</span>
+                        <span class="text-slate-900 text-sm font-bold tracking-tight leading-tight block">Talamau Logistic Cargo</span>
                         <div class="text-[10px] text-slate-500 font-medium">{{ __('app.portal_brand_prefix') }} {{ $roleTheme['badge_title'] }}</div>
                     </div>
                 </a>
@@ -282,13 +282,15 @@
                 </button>
             </div>
 
-            <!-- Quick Action: Pesan / Buat Pengiriman -->
+            {{-- Quick Action: Khusus Customer --}}
             <div class="px-3 pt-3 pb-1">
                 @auth
+                @if(auth()->user()->isCustomer())
                 <a href="{{ route('shipments.create') }}" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg {{ $roleTheme['primary_btn'] }} font-semibold text-xs transition">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                    <span>{{ auth()->user()->isCustomer() ? __('app.btn_order_shipment_new') : __('app.btn_create_shipment_plus') }}</span>
+                    <span>{{ __('app.btn_order_shipment_new') }}</span>
                 </a>
+                @endif
                 @else
                 <a href="{{ route('login') }}" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-blue-600 text-white font-semibold text-xs transition">
                     <span>{{ __('app.nav_login') }}</span>
@@ -517,7 +519,7 @@
             <footer class="border-t border-slate-200 bg-white py-4 text-xs text-slate-500 mt-auto">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
                     <div class="flex items-center gap-2">
-                        <span><strong>CargoTrace</strong> — {{ __('app.brand_tagline') }}</span>
+                        <span><strong>Talamau Logistic Cargo</strong> — {{ __('app.brand_tagline') }}</span>
                     </div>
                     <div class="flex items-center gap-3 text-xs text-slate-400 flex-wrap">
                         <a href="{{ route('api.docs') }}" class="hover:text-white transition">

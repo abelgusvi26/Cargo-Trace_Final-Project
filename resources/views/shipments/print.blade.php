@@ -399,9 +399,9 @@
         <!-- Document Header -->
         <div class="doc-header">
             <div class="brand-logo">
-                <div class="brand-badge">CT</div>
+                <div class="brand-badge">TLC</div>
                 <div>
-                    <div class="brand-title">CargoTrace Logistics</div>
+                    <div class="brand-title">Talamau Logistic Cargo</div>
                     <div class="brand-sub">{{ __('app.waybill_official_tag') }}</div>
                 </div>
             </div>
@@ -460,7 +460,7 @@
                 <div class="card-header">{{ __('app.consignor_details') }}</div>
                 <div class="card-body">
                     <div style="font-weight: 800; font-size: 11px; color: #0f172a; margin-bottom: 2px;">
-                        CargoTrace Global Dispatch Hub
+                        Talamau Logistic Cargo Hub
                     </div>
                     <div style="color: #475569; font-size: 10px; margin-bottom: 6px;">
                         Terminal {{ $shipment->origin->name ?? 'Primary Hub' }} • {{ $shipment->origin->city ?? 'Jakarta' }}, {{ $shipment->origin->country ?? 'ID' }}
@@ -637,7 +637,7 @@
             <div class="sign-col">
                 <div class="sign-title">{{ __('app.officer_signature') }}</div>
                 <div class="sign-line"></div>
-                <div class="sign-name">Dispatcher CargoTrace</div>
+                <div class="sign-name">Dispatcher Talamau Logistic Cargo</div>
             </div>
             <div class="sign-col">
                 <div class="sign-title">{{ __('app.carrier_signature') }}</div>
@@ -653,7 +653,7 @@
 
         <!-- Document Footer -->
         <div class="doc-footer">
-            Surat Jalan &amp; Resi Resmi CargoTrace • Dokumen sah pengangkutan multi-modal kargo internasional sesuai standar IATA &amp; IMO.<br/>
+            Surat Jalan &amp; Resi Resmi Talamau Logistic Cargo • Dokumen sah pengangkutan multi-modal kargo internasional sesuai standar IATA &amp; IMO.<br/>
             Untuk verifikasi keaslian manifes, kunjungi <span class="mono">{{ url('/track?number=' . $shipment->shipment_number) }}</span>.
         </div>
     </div>

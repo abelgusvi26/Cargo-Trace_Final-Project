@@ -100,12 +100,17 @@ class WebRoutesTest extends TestCase
 
     public function test_customer_can_see_order_shipment_button_and_access_create_form(): void
     {
-        // 1. Dashboard shows order button
+        // 1. Dashboard shows order button for customer
         $dashRes = $this->actingAs($this->customer)->get('/dashboard');
         $dashRes->assertStatus(200);
         $dashRes->assertSee('Pesan Pengiriman Baru');
 
-        // 2. Customer can open /shipments/create form
+        // 2. Operator does NOT see order shipment button
+        $opDash = $this->actingAs($this->operator)->get('/dashboard');
+        $opDash->assertStatus(200);
+        $opDash->assertDontSee('Pesan Pengiriman Baru');
+
+        // 3. Customer can open /shipments/create form
         $createRes = $this->actingAs($this->customer)->get('/shipments/create');
         $createRes->assertStatus(200);
         $createRes->assertSee($this->customer->name);
@@ -387,5 +392,25 @@ class WebRoutesTest extends TestCase
         $resCustom->assertStatus(200);
         $resCustom->assertSee('2026-01-01');
         $resCustom->assertSee('2026-12-31');
+    }
+
+    public function test_brand_name_is_talamau_logistic_cargo(): void
+    {
+        $response = $this->actingAs($this->customer)->get('/dashboard');
+        $response->assertStatus(200);
+        $response->assertSee('Talamau Logistic Cargo');
+    }
+
+    public function test_west_sumatra_and_malaysia_locations_and_shipments_are_accessible(): void
+    {
+        $this->seed(\Database\Seeders\DatabaseSeeder::class);
+
+        // Check Teluk Bayur & Minangkabau in Locations list
+        $locRes = $this->actingAs($this->operator)->get('/locations');
+        $locRes->assertStatus(200);
+        $locRes->assertSee('Pelabuhan Teluk Bayur');
+        $locRes->assertSee('Bandara Internasional Minangkabau (BIM)');
+        $locRes->assertSee('Port Klang (Pelabuhan Klang)');
+        $locRes->assertSee('Kuala Lumpur International Airport (KLIA)');
     }
 }
