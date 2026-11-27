@@ -1,47 +1,47 @@
 @extends('layouts.app', ['title' => __('app.public_hero_title')])
 
 @section('content')
-<div class="max-w-4xl mx-auto space-y-6 my-4">
+<div class="max-w-5xl mx-auto space-y-8 my-4">
     <!-- Hero & Search Box -->
     <div class="text-center space-y-3 max-w-2xl mx-auto">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-red-950/70 text-rose-300 border border-red-800/40 shadow-xs">
-            <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 shadow-xs">
+            <span class="w-2 h-2 rounded-full bg-red-600 animate-pulse"></span>
             {{ __('app.public_hero_badge') }}
         </span>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             {{ __('app.public_hero_title') }}
         </h1>
-        <p class="text-xs sm:text-sm text-slate-400">
+        <p class="text-xs sm:text-sm text-slate-500">
             {{ __('app.public_hero_subtitle') }}
         </p>
 
         <!-- Search Bar -->
         <form method="GET" action="{{ route('track.public') }}" class="relative max-w-xl mx-auto pt-1">
-            <div class="flex items-center rounded-xl border border-red-950/60 bg-[#0e1017] p-1.5 shadow-xl focus-within:border-red-600 focus-within:ring-2 focus-within:ring-red-950/50 transition">
-                <div class="pl-3 text-rose-400">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <div class="flex items-center rounded-2xl border border-slate-300 bg-white p-2 shadow-lg focus-within:border-red-600 focus-within:ring-4 focus-within:ring-rose-500/10 transition">
+                <div class="pl-3 text-rose-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                 </div>
                 <input type="text" name="number" value="{{ $number }}" required placeholder="{{ __('app.tracking_input_placeholder') }}"
-                    class="w-full px-3 py-2 text-xs sm:text-sm font-semibold text-white placeholder-slate-500 bg-transparent focus:outline-none uppercase font-mono">
-                <button type="submit" class="px-5 py-2 bg-gradient-to-r from-red-600 via-rose-700 to-red-800 hover:from-red-500 hover:to-rose-600 text-white font-bold text-xs rounded-lg transition shadow-md shadow-red-950/50 border border-red-500/30">
+                    class="w-full px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 placeholder-slate-400 bg-transparent focus:outline-none uppercase font-mono">
+                <button type="submit" class="px-6 py-2.5 bg-gradient-to-r from-red-600 via-rose-600 to-red-700 hover:from-red-700 hover:to-rose-800 text-white font-bold text-xs rounded-xl transition shadow-md shadow-rose-900/20 border border-red-500/30">
                     {{ __('app.public_search_btn') }}
                 </button>
             </div>
         </form>
 
         <!-- Quick Demo Tracking Numbers -->
-        <div class="pt-2 text-xs text-slate-400 flex flex-wrap items-center justify-center gap-2">
-            <span>{{ __('app.demo_samples') }}</span>
-            <a href="{{ route('track.public', ['number' => 'CT-202611-TBYKLG']) }}" class="font-mono font-medium px-2.5 py-1 rounded-lg bg-[#0e1017] border border-red-950/60 text-rose-300 hover:bg-red-950/30 hover:border-red-600 transition shadow-xs">
+        <div class="pt-2 text-xs text-slate-500 flex flex-wrap items-center justify-center gap-2">
+            <span class="font-medium">{{ __('app.demo_samples') }}</span>
+            <a href="{{ route('track.public', ['number' => 'CT-202611-TBYKLG']) }}" class="font-mono font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-rose-700 hover:bg-rose-50 hover:border-rose-300 transition shadow-xs text-xs">
                 CT-202611-TBYKLG (Teluk Bayur &rarr; Port Klang)
             </a>
-            <a href="{{ route('track.public', ['number' => 'CT-202611-BIMKUL']) }}" class="font-mono font-medium px-2.5 py-1 rounded-lg bg-[#0e1017] border border-red-950/60 text-rose-300 hover:bg-red-950/30 hover:border-red-600 transition shadow-xs">
+            <a href="{{ route('track.public', ['number' => 'CT-202611-BIMKUL']) }}" class="font-mono font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-rose-700 hover:bg-rose-50 hover:border-rose-300 transition shadow-xs text-xs">
                 CT-202611-BIMKUL (BIM &rarr; KLIA)
             </a>
-            <a href="{{ route('track.public', ['number' => 'CT-202611-A8912']) }}" class="font-mono font-medium px-2.5 py-1 rounded-lg bg-[#0e1017] border border-red-950/60 text-rose-300 hover:bg-red-950/30 hover:border-red-600 transition shadow-xs">
+            <a href="{{ route('track.public', ['number' => 'CT-202611-A8912']) }}" class="font-mono font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-rose-700 hover:bg-rose-50 hover:border-rose-300 transition shadow-xs text-xs">
                 CT-202611-A8912 (Laut - Weather Hold)
             </a>
-            <a href="{{ route('track.public', ['number' => 'CT-202611-B4421']) }}" class="font-mono font-medium px-2.5 py-1 rounded-lg bg-[#0e1017] border border-red-950/60 text-rose-300 hover:bg-red-950/30 hover:border-red-600 transition shadow-xs">
+            <a href="{{ route('track.public', ['number' => 'CT-202611-B4421']) }}" class="font-mono font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-rose-700 hover:bg-rose-50 hover:border-rose-300 transition shadow-xs text-xs">
                 CT-202611-B4421 (Udara)
             </a>
         </div>
@@ -112,7 +112,7 @@
 
                 <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
                     <div class="text-[10px] text-slate-500 uppercase font-bold">{{ __('app.current_position') }}</div>
-                    <div class="font-bold text-blue-600 text-sm mt-0.5">{{ $shipment->currentLocation->name ?? 'Titik Checkpoint Transit' }}</div>
+                    <div class="font-bold text-rose-600 text-sm mt-0.5">{{ $shipment->currentLocation->name ?? 'Titik Checkpoint Transit' }}</div>
                     @if($shipment->current_latitude && $shipment->current_longitude)
                     <div class="text-[10px] font-mono text-slate-500 mt-0.5">
                         {{ round($shipment->current_latitude, 4) }}&deg;, {{ round($shipment->current_longitude, 4) }}&deg;
@@ -135,17 +135,17 @@
         <div class="bg-white rounded-xl overflow-hidden border border-slate-200 shadow-sm">
             <div class="px-4 py-2.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
                 <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                    <span class="w-2 h-2 rounded-full bg-rose-600"></span>
                     <span class="text-xs font-semibold uppercase tracking-wider text-slate-800" id="pubMapTitle">{{ __('app.globe_title') }}</span>
-                    <span class="text-[10px] px-2 py-0.5 rounded font-semibold {{ $shipment->isAir() ? 'bg-sky-50 text-sky-700 border border-sky-200' : 'bg-cyan-50 text-cyan-700 border border-cyan-200' }}">
+                    <span class="text-[10px] px-2 py-0.5 rounded font-semibold {{ $shipment->isAir() ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-rose-50 text-rose-700 border border-rose-200' }}">
                         {{ $shipment->isAir() ? __('app.transport_mode_air') : __('app.transport_mode_sea') }}
                     </span>
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="pubSwitchMap('3d')" id="pubBtn3D" class="px-2.5 py-1 rounded bg-blue-600 text-white text-xs font-medium shadow-xs">
+                    <button type="button" onclick="pubSwitchMap('3d')" id="pubBtn3D" class="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium shadow-xs transition">
                         {{ __('app.map_toggle_3d') }}
                     </button>
-                    <button type="button" onclick="pubSwitchMap('2d')" id="pubBtn2D" class="px-2.5 py-1 rounded bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-medium shadow-xs">
+                    <button type="button" onclick="pubSwitchMap('2d')" id="pubBtn2D" class="px-2.5 py-1 rounded bg-white hover:bg-rose-50 text-slate-700 border border-slate-200 hover:border-rose-200 hover:text-rose-700 text-xs font-medium shadow-xs transition">
                         {{ __('app.map_toggle_2d') }}
                     </button>
                 </div>
@@ -165,13 +165,13 @@
                 <div class="px-4 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div class="flex items-center gap-2">
                         <span class="text-slate-500 font-medium text-xs">{{ __('app.map_view_label') }}</span>
-                        <button type="button" onclick="setPubLeafletLayer('satellite')" id="btnPubSat" class="px-2.5 py-1 rounded bg-blue-600 text-white font-medium text-xs shadow-xs">
+                        <button type="button" onclick="setPubLeafletLayer('satellite')" id="btnPubSat" class="px-2.5 py-1 rounded bg-rose-600 text-white font-medium text-xs shadow-xs transition">
                             {{ __('app.layer_sat_btn') }}
                         </button>
-                        <button type="button" onclick="setPubLeafletLayer('osm')" id="btnPubOsm" class="px-2.5 py-1 rounded bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 font-medium text-xs shadow-xs">
+                        <button type="button" onclick="setPubLeafletLayer('osm')" id="btnPubOsm" class="px-2.5 py-1 rounded bg-white text-slate-700 border border-slate-200 hover:bg-rose-50 hover:text-rose-700 font-medium text-xs shadow-xs transition">
                             {{ __('app.layer_osm_btn') }}
                         </button>
-                        <button type="button" onclick="setPubLeafletLayer('streets')" id="btnPubStr" class="px-2.5 py-1 rounded bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 font-medium text-xs shadow-xs">
+                        <button type="button" onclick="setPubLeafletLayer('streets')" id="btnPubStr" class="px-2.5 py-1 rounded bg-white text-slate-700 border border-slate-200 hover:bg-rose-50 hover:text-rose-700 font-medium text-xs shadow-xs transition">
                             {{ __('app.layer_streets_btn') }}
                         </button>
                     </div>
@@ -217,18 +217,229 @@
                 @foreach($shipment->trackingEvents as $ev)
                 <li class="ml-6">
                     <span class="absolute -left-[9px] mt-1.5 flex h-4 w-4 items-center justify-center rounded-full
-                        {{ $ev->is_exception ? 'bg-rose-500' : 'bg-blue-600' }}"></span>
+                        {{ $ev->is_exception ? 'bg-rose-500' : 'bg-rose-600' }}"></span>
                     <div class="text-xs space-y-0.5">
                         <div class="flex items-center gap-2">
                             <span class="font-bold text-slate-900">{{ str_replace('_', ' ', $ev->status) }}</span>
                             <span class="text-[10px] text-slate-400 font-mono">{{ $ev->event_time->format('d M Y H:i') }}</span>
                         </div>
-                        <div class="text-blue-600 font-medium">{{ $ev->location_name }}</div>
+                        <div class="text-rose-600 font-medium">{{ $ev->location_name }}</div>
                         <p class="text-slate-500 text-[11px]">{{ $ev->description }}</p>
                     </div>
                 </li>
                 @endforeach
             </ol>
+        </div>
+    </div>
+    @else
+    <!-- Showcase Infrastruktur Pelabuhan Samudera & Bandara Internasional -->
+    <div class="space-y-10 pt-2 pb-12">
+        <!-- Section Header -->
+        <div class="text-center max-w-2xl mx-auto space-y-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                <span class="w-2 h-2 rounded-full bg-rose-600 animate-pulse"></span>
+                Infrastruktur Logistik Maritim & Kargo Udara Internasional
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                Konektivitas Samudera & Terminal Langit Modern
+            </h2>
+            <p class="text-sm text-slate-500 leading-relaxed">
+                Menghubungkan koridor strategis Sumatra Barat ke pusat transshipment global Selat Malaka dengan keandalan jadwal, telemetri satelit real-time, dan standar penanganan kargo kelas dunia.
+            </p>
+        </div>
+
+        <!-- Dual Hub Showcase Cards: Pelabuhan & Bandara -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Card 1: Pelabuhan Samudera Teluk Bayur ⇄ Port Klang -->
+            <div class="group bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col">
+                <div class="relative h-64 sm:h-72 w-full overflow-hidden bg-slate-900">
+                    <img src="https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=1200&q=80"
+                         alt="Pelabuhan Peti Kemas Samudera Teluk Bayur dan Port Klang"
+                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out opacity-90 group-hover:opacity-100">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"></div>
+                    
+                    <!-- Floating Top Badges -->
+                    <div class="absolute top-4 left-4 flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-600 text-white shadow-md backdrop-blur-md">
+                            <span>🚢</span> Ocean Freight Hub
+                        </span>
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/95 text-slate-800 shadow-sm backdrop-blur-md">
+                            FCL & LCL Container
+                        </span>
+                    </div>
+
+                    <!-- Bottom Route Tag -->
+                    <div class="absolute bottom-4 left-4 right-4 flex items-end justify-between text-white">
+                        <div>
+                            <div class="text-[11px] font-mono uppercase tracking-wider text-rose-300 font-semibold">Koridor Maritim Selat Malaka</div>
+                            <h3 class="text-xl font-bold tracking-tight text-white drop-shadow-sm">Pelabuhan Teluk Bayur ⇄ Port Klang</h3>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-black/50 backdrop-blur-md border border-white/20 text-xs font-mono font-medium text-emerald-400">
+                            36-48 Jam Transit
+                        </span>
+                    </div>
+                </div>
+
+                <div class="p-6 flex-1 flex flex-col justify-between space-y-6">
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Layanan angkutan laut peti kemas internasional yang menghubungkan Pelabuhan Samudera Teluk Bayur (Padang, ID) dengan pusat transshipment laut tersibuk Malaysia di Port Klang (MY). Dilengkapi fasilitas reefer container, derek gantry modern, serta pengawasan manifes pabean otomatis.
+                    </p>
+
+                    <!-- Route Specs Grid -->
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <span class="text-[10px] text-slate-400 font-semibold uppercase block">Kapasitas Muat</span>
+                            <span class="font-bold text-slate-800 mt-0.5 block">Hingga 2.500 TEUs</span>
+                            <span class="text-[11px] text-slate-500">Dry & Cold Chain Reefer</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <span class="text-[10px] text-slate-400 font-semibold uppercase block">Jadwal Berlayar</span>
+                            <span class="font-bold text-slate-800 mt-0.5 block">3x Pelayaran / Minggu</span>
+                            <span class="text-[11px] text-emerald-600 font-medium">On-Time Reliability 98.4%</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <span class="text-[10px] text-slate-400 font-semibold uppercase block">Armada Mitra</span>
+                            <span class="font-bold text-slate-800 mt-0.5 block">Samudera Indonesia & PIL</span>
+                            <span class="text-[11px] text-slate-500">Kapal Kargo Kontainer Berbendera</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <span class="text-[10px] text-slate-400 font-semibold uppercase block">Sistem Keselamatan</span>
+                            <span class="font-bold text-slate-800 mt-0.5 block">ISPS Code Certified</span>
+                            <span class="text-[11px] text-rose-600 font-medium">Auto Weather Alert Monitor</span>
+                        </div>
+                    </div>
+
+                    <!-- CTA -->
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+                        <a href="{{ route('track.public', ['number' => 'CT-202611-TBYKLG']) }}"
+                           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 font-semibold text-xs transition">
+                            <span>Lihat Telemetri Kapal Teluk Bayur</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                        </a>
+                        <span class="text-[11px] font-mono text-slate-400">ID TBY ⇄ MY PKG</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Bandara Internasional Minangkabau ⇄ KLIA Cargo Terminal -->
+            <div class="group bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col">
+                <div class="relative h-64 sm:h-72 w-full overflow-hidden bg-slate-900">
+                    <img src="https://images.unsplash.com/photo-1542296332-2e4473faf563?auto=format&fit=crop&w=1200&q=80"
+                         alt="Pesawat Kargo Udara di Bandara Internasional Minangkabau dan KLIA"
+                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out opacity-90 group-hover:opacity-100">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"></div>
+                    
+                    <!-- Floating Top Badges -->
+                    <div class="absolute top-4 left-4 flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-600 text-white shadow-md backdrop-blur-md">
+                            <span>✈️</span> Air Express Freight
+                        </span>
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/95 text-slate-800 shadow-sm backdrop-blur-md">
+                            Prioritas Kargo Kilat
+                        </span>
+                    </div>
+
+                    <!-- Bottom Route Tag -->
+                    <div class="absolute bottom-4 left-4 right-4 flex items-end justify-between text-white">
+                        <div>
+                            <div class="text-[11px] font-mono uppercase tracking-wider text-rose-300 font-semibold">Koridor Kargo Udara Cepat</div>
+                            <h3 class="text-xl font-bold tracking-tight text-white drop-shadow-sm">Bandara Minangkabau ⇄ KLIA Sepang</h3>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-black/50 backdrop-blur-md border border-white/20 text-xs font-mono font-medium text-emerald-400">
+                            2-4 Jam Penerbangan
+                        </span>
+                    </div>
+                </div>
+
+                <div class="p-6 flex-1 flex flex-col justify-between space-y-6">
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Solusi kargo ekspres udara berkecepatan tinggi dari Terminal Kargo Bandara Internasional Minangkabau (Padang, ID) menuju KLIA Free Commercial Zone (Kuala Lumpur, MY). Khusus untuk komoditas bernilai tinggi, perishable goods, dokumen krusial, dan suku cadang industri mendesak.
+                    </p>
+
+                    <!-- Route Specs Grid -->
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <span class="text-[10px] text-slate-400 font-semibold uppercase block">Kecepatan Layanan</span>
+                            <span class="font-bold text-slate-800 mt-0.5 block">Same-Day / Next-Day Delivery</span>
+                            <span class="text-[11px] text-emerald-600 font-medium">Prioritas Ramp Handling</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <span class="text-[10px] text-slate-400 font-semibold uppercase block">Frekuensi Terbang</span>
+                            <span class="font-bold text-slate-800 mt-0.5 block">Setiap Hari (Harian)</span>
+                            <span class="text-[11px] text-slate-500">Dedicated Cargo & Belly Cargo</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <span class="text-[10px] text-slate-400 font-semibold uppercase block">Armada Utama</span>
+                            <span class="font-bold text-slate-800 mt-0.5 block">Boeing 737-800F / A330</span>
+                            <span class="text-[11px] text-slate-500">Garuda Cargo, Raya Airways, MASkargo</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <span class="text-[10px] text-slate-400 font-semibold uppercase block">Standar Penanganan</span>
+                            <span class="font-bold text-slate-800 mt-0.5 block">IATA DGR & Regulated Agent</span>
+                            <span class="text-[11px] text-rose-600 font-medium">X-Ray Dual-View & Cold Storage</span>
+                        </div>
+                    </div>
+
+                    <!-- CTA -->
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+                        <a href="{{ route('track.public', ['number' => 'CT-202611-BIMKUL']) }}"
+                           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 font-semibold text-xs transition">
+                            <span>Lihat Radar Pesawat Kargo Udara</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                        </a>
+                        <span class="text-[11px] font-mono text-slate-400">ID PDG ⇄ MY KUL</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4-Pillar Core Excellence Section -->
+        <div class="bg-gradient-to-br from-rose-50/50 via-white to-slate-50 rounded-2xl border border-rose-100/80 p-8 shadow-sm">
+            <div class="text-center max-w-xl mx-auto mb-8">
+                <span class="text-[11px] font-bold text-rose-600 uppercase tracking-wider">Keunggulan Teknologi</span>
+                <h3 class="text-xl font-bold text-slate-900 mt-1">Standar Operasional Logistik Berbasis Digital</h3>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="p-4 rounded-xl bg-white border border-slate-200/80 shadow-xs space-y-2">
+                    <div class="w-10 h-10 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-lg">
+                        🌐
+                    </div>
+                    <h4 class="font-bold text-slate-900 text-sm">Visualisasi 3D Globe Telemetri</h4>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        Pantau posisi koordinat kapal laut dan pesawat secara presisi di atas bola dunia digital interaktif Three.js maupun peta taktis 2D multi-layer.
+                    </p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-white border border-slate-200/80 shadow-xs space-y-2">
+                    <div class="w-10 h-10 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-lg">
+                        ⛈️
+                    </div>
+                    <h4 class="font-bold text-slate-900 text-sm">Deteksi Cuaca Maritim Open-Meteo</h4>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        Analisis otomatis kecepatan angin dan gelombang dengan sistem perlindungan darurat Weather Hold untuk memitigasi risiko insiden kargo.
+                    </p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-white border border-slate-200/80 shadow-xs space-y-2">
+                    <div class="w-10 h-10 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-lg">
+                        ⏱️
+                    </div>
+                    <h4 class="font-bold text-slate-900 text-sm">Prediksi ETA & SLA Adaptif</h4>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        Algoritma estimasi waktu kedatangan yang terus menyesuaikan waktu tempuh dan memicu status DELAYED otomatis saat terjadi kendala rute.
+                    </p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-white border border-slate-200/80 shadow-xs space-y-2">
+                    <div class="w-10 h-10 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-lg">
+                        🛡️
+                    </div>
+                    <h4 class="font-bold text-slate-900 text-sm">Multi-Regional Dispatcher</h4>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        Pemisahan wewenang operasional terenkripsi antara Hub Indonesia (Teluk Bayur/BIM) dan Agen Malaysia (Port Klang/KLIA).
+                    </p>
+                </div>
+            </div>
         </div>
     </div>
     @endif
@@ -263,14 +474,14 @@
         if (mode === '3d') {
             globeC.classList.remove('hidden');
             leafletC.classList.add('hidden');
-            btn3D.className = 'px-2.5 py-1 rounded bg-blue-600 text-white text-xs font-medium shadow-xs';
-            btn2D.className = 'px-2.5 py-1 rounded bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-medium shadow-xs';
+            btn3D.className = 'px-2.5 py-1 rounded bg-rose-600 text-white text-xs font-medium shadow-xs transition';
+            btn2D.className = 'px-2.5 py-1 rounded bg-white hover:bg-rose-50 text-slate-700 border border-slate-200 text-xs font-medium shadow-xs transition';
             title.innerText = @json(__('app.globe_title'));
         } else {
             globeC.classList.add('hidden');
             leafletC.classList.remove('hidden');
-            btn2D.className = 'px-2.5 py-1 rounded bg-blue-600 text-white text-xs font-medium shadow-xs';
-            btn3D.className = 'px-2.5 py-1 rounded bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-medium shadow-xs';
+            btn2D.className = 'px-2.5 py-1 rounded bg-rose-600 text-white text-xs font-medium shadow-xs transition';
+            btn3D.className = 'px-2.5 py-1 rounded bg-white hover:bg-rose-50 text-slate-700 border border-slate-200 text-xs font-medium shadow-xs transition';
             title.innerText = @json(__('app.map_toggle_2d'));
             setTimeout(function() {
                 initPubLeaflet();
@@ -290,9 +501,9 @@
             const btn = document.getElementById('btnPub' + k);
             if (btn) {
                 if (k.toLowerCase() === layerKey.slice(0, 3)) {
-                    btn.className = 'px-2.5 py-1 rounded bg-blue-600 text-white font-medium text-xs shadow-xs';
+                    btn.className = 'px-2.5 py-1 rounded bg-rose-600 text-white font-medium text-xs shadow-xs transition';
                 } else {
-                    btn.className = 'px-2.5 py-1 rounded bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 font-medium text-xs shadow-xs';
+                    btn.className = 'px-2.5 py-1 rounded bg-white text-slate-700 border border-slate-200 hover:bg-rose-50 hover:text-rose-700 font-medium text-xs shadow-xs transition';
                 }
             }
         });
