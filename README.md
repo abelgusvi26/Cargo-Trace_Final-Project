@@ -258,15 +258,197 @@ A complete Postman Collection is located at **[`postman_collection.json`](postma
 
 ---
 
-## 8. Technical Documentation Links & Database ERD
+## 8. Database Entity Relationship Diagram (ERD) & Schema Architecture
 
-- **[Dedicated Database ERD Folder](erd/README.md)**: Full Mermaid Entity Relationship Diagram (`erDiagram`), relational schema, foreign key integrity, and column specifications.
+CargoTrace is backed by a relational schema enforcing referential integrity, foreign keys, timestamps, and model casts tailored for global multi-modal logistics:
+
+### 8.1 Visual Entity Relationship Diagram (Mermaid)
+
+```mermaid
+erDiagram
+    users ||--o{ shipments : "customer owns"
+    users ||--o{ tracking_events : "operator creates"
+    users ||--o{ shipment_exceptions : "logged by"
+    users ||--o{ notifications : "receives"
+    users ||--o{ audit_logs : "actor"
+    
+    carriers ||--o{ shipments : "transports"
+    
+    locations ||--o{ shipments : "origin"
+    locations ||--o{ shipments : "destination"
+    locations ||--o{ shipments : "current_location"
+    locations ||--o{ tracking_events : "checkpoint location"
+    
+    shipments ||--o{ shipment_items : "contains"
+    shipments ||--o{ tracking_events : "history trail"
+    shipments ||--o{ shipment_exceptions : "flags"
+
+    users {
+        bigint id PK
+        string name
+        string email UK
+        enum role "admin, operator, customer"
+        string password
+        string phone
+        string company
+        timestamp created_at
+    }
+
+    carriers {
+        bigint id PK
+        string name
+        string code UK
+        string transport_mode "SEA, AIR"
+        string contact_email
+        string contact_phone
+        string website
+        boolean is_active
+        timestamp created_at
+    }
+
+    locations {
+        bigint id PK
+        string name
+        string code UK
+        enum type "port, airport, warehouse, hub, customs"
+        string city
+        string country
+        decimal latitude
+        decimal longitude
+        string timezone
+    }
+
+    shipments {
+        bigint id PK
+        string shipment_number UK "Indexed"
+        bigint customer_id FK
+        bigint carrier_id FK
+        bigint origin_id FK
+        bigint destination_id FK
+        bigint current_location_id FK
+        string cargo_type
+        string transport_mode "SEA, AIR"
+        decimal weight "in kg"
+        decimal volume "in m3"
+        decimal total_cost "Shipping cost in IDR"
+        string payment_status "UNPAID, PAID, WAITING_VERIFICATION"
+        string payment_method "QRIS, VA_BCA, VA_MANDIRI, CREDIT_CARD"
+        string payment_reference "Reference / invoice number"
+        timestamp paid_at "Payment verification timestamp"
+        datetime expected_departure
+        datetime expected_arrival
+        datetime actual_departure
+        datetime actual_arrival
+        datetime estimated_arrival
+        string current_status "CREATED, BOOKED, PICKED_UP, IN_TRANSIT, DELIVERED, CANCELLED"
+        string delay_status "ON_TIME, DELAYED, EARLY"
+        string delay_severity "LOW, MEDIUM, HIGH"
+        int delay_duration_minutes
+        text delay_reason
+        string weather_safety_status "CLEAR_TO_PROCEED, WEATHER_HOLD"
+        text weather_note "Meteorological alert note"
+        decimal current_latitude
+        decimal current_longitude
+        text notes
+        timestamp deleted_at "Soft deletes"
+    }
+
+    shipment_items {
+        bigint id PK
+        bigint shipment_id FK
+        string item_name
+        string hs_code
+        int quantity
+        decimal weight
+        decimal volume
+        string dimensions
+        text description
+    }
+
+    tracking_events {
+        bigint id PK
+        bigint shipment_id FK
+        string event_type
+        string status
+        datetime event_time "Indexed"
+        string location_name
+        bigint location_id FK
+        decimal latitude
+        decimal longitude
+        text description
+        boolean is_exception
+        bigint created_by FK
+    }
+
+    shipment_exceptions {
+        bigint id PK
+        bigint shipment_id FK
+        string exception_type "CUSTOMS_HOLD, WEATHER_DELAY, TECHNICAL_FAILURE"
+        string severity "LOW, MEDIUM, HIGH, CRITICAL"
+        string status "OPEN, INVESTIGATING, RESOLVED"
+        text description
+        datetime detected_at
+        datetime resolved_at
+        text resolution_notes
+        bigint created_by FK
+        bigint resolved_by FK
+    }
+
+    notifications {
+        bigint id PK
+        bigint user_id FK
+        string title
+        text message
+        string type
+        string link
+        timestamp read_at
+        timestamp created_at
+    }
+
+    audit_logs {
+        bigint id PK
+        bigint user_id FK
+        string action
+        string auditable_type
+        bigint auditable_id
+        json old_values
+        json new_values
+        string ip_address
+        string user_agent
+        timestamp created_at
+    }
+```
+
+### 8.2 Data Dictionary & Table Specifications
+
+1. **`users`**: Multi-role account table with partitioned authorization:
+   - `admin`: Full system governance, carrier/hub registry management, audit trail inspection.
+   - `operator`: Dispatch controller recording tracking checkpoints, monitoring real-time telemetry, managing weather holds, and resolving exceptions.
+   - `customer`: Consignment owner placing self-service orders, making payments, and viewing private tracking timelines.
+2. **`shipments`**: The central logistics model strictly bound to maritime (`SEA`) and aviation (`AIR`) freight:
+   - `transport_mode`: Explicit ENUM (`'SEA'` or `'AIR'`).
+   - `weather_safety_status`: Real-time meteorological flag (`'CLEAR_TO_PROCEED'` or `'WEATHER_HOLD'`).
+   - `payment_status`: Automated settlement state (`'UNPAID'`, `'PAID'`, `'WAITING_VERIFICATION'`).
+   - `expected_departure` & `expected_arrival`: Automatically calculated using the Haversine distance formula based on fleet speed and dispatch cutoff.
+   - `current_status`: Enforced finite state machine (`CREATED` &rarr; `BOOKED` &rarr; `PICKED_UP` &rarr; `IN_TRANSIT` &rarr; `DELIVERED`).
+3. **`locations`**: Comprehensive registry of maritime seaports and international airports with precise coordinates (latitude & longitude) powering 3D WebGL Globe and 2D tactical satellite maps.
+4. **`carriers`**: International shipping lines (Maersk, PIL, CMA CGM) and freight airlines (Garuda Cargo, Raya Airways, MASkargo) bound to designated transport modes.
+5. **`tracking_events`**: Immutable chronological checkpoints logging geographic coordinates, operational event timestamps, and transit status.
+6. **`shipment_exceptions`**: Incident logs capturing customs holds, extreme weather delays, and technical diversions with resolution tracking.
+7. **`shipment_items`**: Customs declaration manifest detailing commodities, HS codes, item quantities, piece weights, and physical dimensions.
+8. **`notifications`**: Real-time event notifications alerting operators and customers regarding new bookings, status updates, and invoice settlements.
+9. **`audit_logs`**: Forensic security audit trail recording user IDs, mutation actions, IP addresses, user agents, and before/after state diffs.
+
+---
+
+## 9. Technical Architecture Links
+
 - **[System Architecture Diagram](docs/ARCHITECTURE.md)**: Layered flow from Browser/API &rarr; Middleware &rarr; Controllers &rarr; Service Layer &rarr; Eloquent Persistence.
 - **[Extended Data Dictionary](docs/ERD_DATA_DICTIONARY.md)**: Schema migration specifications, database constraints, and model casts.
 
 ---
 
-## 9. Attribution & Third-Party Assets
+## 10. Attribution & Third-Party Assets
 
 - **Framework**: Laravel 11 ([https://laravel.com](https://laravel.com))
 - **CSS Framework**: Tailwind CSS ([https://tailwindcss.com](https://tailwindcss.com))
