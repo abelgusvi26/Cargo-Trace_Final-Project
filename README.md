@@ -461,7 +461,31 @@ In alignment with modern software engineering methodologies, several state-of-th
 
 ---
 
-## 11. Attribution & Third-Party Assets
+## 11. Known Limitations & Future Work (Slide 18 Deliverables)
+
+As defined in the project scope and boundaries (Slide 4 & Slide 18), the application focuses on robust full-stack software engineering, deterministic business rule enforcement, and realistic multi-modal logistics simulation. The following architectural limitations are acknowledged alongside the future development roadmap:
+
+### 11.1 Known Limitations
+1. **Simulated Vehicle Telemetry (No Physical Hardware GPS)**:
+   - In accordance with Slide 4 (*"Di luar scope wajib: Pelacakan GPS real-time dari perangkat fisik"*), vehicle movements and waypoint coordinates are simulated via mathematical models (geodesic Haversine calculations, route bearing interpolation, and Open-Meteo live meteorological triggers) rather than physical IoT sensors.
+2. **Simulated Commercial Payment Settlement**:
+   - The QRIS and Virtual Account checkout flows operate via an internal financial sandbox state machine rather than commercial production banking gateways, strictly adhering to Slide 4 (*"Di luar scope wajib: Pembayaran finansial atau transaksi komersial nyata"*).
+3. **Simulated Customs Authority Network**:
+   - Customs holds (`CUSTOMS_HOLD`) and operational exceptions are triggered via operator dispatch actions or meteorological thresholds rather than live governmental customs APIs.
+
+### 11.2 Future Roadmap & Enterprise Enhancements
+1. **Live Marine AIS & Flight ADS-B Transponder Integration**:
+   - Direct connection to global Automatic Identification Systems (AIS) for ocean vessels (MarineTraffic API) and ADS-B radar feeds for cargo aircraft (FlightAware / FlightRadar24 API).
+2. **Multi-Currency Dynamic Conversion Engine**:
+   - Real-time exchange rate calculations supporting Indonesian Rupiah (IDR), Malaysian Ringgit (MYR), Singapore Dollar (SGD), and US Dollar (USD) via central bank API feeds.
+3. **Government Customs EDI Gateway**:
+   - Automated export/import manifest integration with national trade single-window systems (CEISA 4.0 Indonesia & Dagang Net Malaysia).
+4. **Predictive Machine Learning ETA & Route Optimizer**:
+   - Machine learning algorithms trained on historical port congestion, typhoon/cyclone seasonal trends, and fuel consumption optimization.
+
+---
+
+## 12. Attribution & Third-Party Assets
 
 - **Framework**: Laravel 11 ([https://laravel.com](https://laravel.com))
 - **CSS Framework**: Tailwind CSS ([https://tailwindcss.com](https://tailwindcss.com))
