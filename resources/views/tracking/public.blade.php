@@ -166,13 +166,16 @@
                     <div class="flex items-center gap-2">
                         <span class="text-slate-500 font-medium text-xs">{{ __('app.map_view_label') }}</span>
                         <button type="button" onclick="setPubLeafletLayer('satellite')" id="btnPubSat" class="px-2.5 py-1 rounded bg-rose-600 text-white font-medium text-xs shadow-xs transition">
-                            {{ __('app.layer_sat_btn') }}
+                            {{ __('app.layer_sat') }}
+                        </button>
+                        <button type="button" onclick="setPubLeafletLayer('voyager')" id="btnPubVoy" class="px-2.5 py-1 rounded bg-white text-slate-700 border border-slate-200 hover:bg-rose-50 hover:text-rose-700 font-medium text-xs shadow-xs transition">
+                            {{ __('app.layer_voy') }}
                         </button>
                         <button type="button" onclick="setPubLeafletLayer('osm')" id="btnPubOsm" class="px-2.5 py-1 rounded bg-white text-slate-700 border border-slate-200 hover:bg-rose-50 hover:text-rose-700 font-medium text-xs shadow-xs transition">
-                            {{ __('app.layer_osm_btn') }}
+                            {{ __('app.layer_osm') }}
                         </button>
                         <button type="button" onclick="setPubLeafletLayer('streets')" id="btnPubStr" class="px-2.5 py-1 rounded bg-white text-slate-700 border border-slate-200 hover:bg-rose-50 hover:text-rose-700 font-medium text-xs shadow-xs transition">
-                            {{ __('app.layer_streets_btn') }}
+                            {{ __('app.layer_str') }}
                         </button>
                     </div>
                 </div>
@@ -497,10 +500,17 @@
         pubTileLayers[layerKey].addTo(pubLeafletMap);
         pubActiveTile = layerKey;
 
-        ['Sat', 'Osm', 'Str'].forEach(k => {
-            const btn = document.getElementById('btnPub' + k);
+        const btnMap = {
+            satellite: 'btnPubSat',
+            voyager: 'btnPubVoy',
+            osm: 'btnPubOsm',
+            streets: 'btnPubStr'
+        };
+
+        Object.keys(btnMap).forEach(k => {
+            const btn = document.getElementById(btnMap[k]);
             if (btn) {
-                if (k.toLowerCase() === layerKey.slice(0, 3)) {
+                if (k === layerKey) {
                     btn.className = 'px-2.5 py-1 rounded bg-rose-600 text-white font-medium text-xs shadow-xs transition';
                 } else {
                     btn.className = 'px-2.5 py-1 rounded bg-white text-slate-700 border border-slate-200 hover:bg-rose-50 hover:text-rose-700 font-medium text-xs shadow-xs transition';
@@ -524,6 +534,7 @@
         pubLeafletMap = L.map('publicMap', { attributionControl: false }).setView([pubWaypoints[0].lat, pubWaypoints[0].lng], 4);
 
         pubTileLayers = {
+            // 1. Satelit Hybrid Asli Esri
             satellite: L.layerGroup([
                 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
                     maxZoom: 19,
@@ -538,10 +549,18 @@
                     opacity: 0.8
                 })
             ]),
+            // 2. Atlas Kartografi Dunia Berwarna (CartoDB Voyager)
+            voyager: L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                subdomains: 'abcd',
+                maxZoom: 19,
+                attribution: '&copy; CartoDB &copy; OpenStreetMap'
+            }),
+            // 3. Peta Detail Wilayah, Kecamatan & Desa (OpenStreetMap)
             osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
                 attribution: '&copy; OpenStreetMap contributors'
             }),
+            // 4. Peta Jalan & Pelabuhan Global (Esri Streets)
             streets: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
                 maxZoom: 19,
                 attribution: '&copy; Esri Streets'

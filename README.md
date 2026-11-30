@@ -25,7 +25,7 @@
 Talamau Logistic Cargo provides an end-to-end multi-modal shipment visibility platform focused exclusively on **Jalur Laut (Sea Freight 🚢)** and **Jalur Udara (Air Freight ✈️)**, featuring strategic West Sumatra hubs (Pelabuhan Teluk Bayur & BIM) connected to international destinations in Malaysia (Port Klang & KLIA):
 1. **Specialized Sea & Air Freight Modes**: Tailored carrier assignment, port-to-port maritime voyages, and airport-to-airport flight corridors with custom vehicle telemetry.
 2. **Animated Moving Vehicles (2D & 3D)**: Real-time animated cargo ships (`🚢`) and cargo airplanes (`✈️`) that smoothly glide along route polylines and 3D globe arcs with bearing rotation and radar pulse waves.
-3. **Realistic Multi-Layer 2D GIS Tactical Map**: Includes photographic **Citra Satelit Bumi Asli** (Esri World Imagery) and ultra-detailed street, district (*kecamatan*), and village (*desa*) boundaries (OpenStreetMap & OpenTopoMap).
+3. **Realistic Multi-Layer 2D GIS Tactical Map**: Includes photographic **Citra Satelit Bumi Asli** (Esri World Imagery), **Atlas Kartografi Dunia** (CartoDB Voyager), ultra-detailed street, district (*kecamatan*), and village (*desa*) boundaries (OpenStreetMap), and 3D topographic relief (OpenTopoMap).
 4. **Weather Forecast & Travel Safety Decision Engine**: Evaluates live meteorological conditions against nautical/aeronautical safety thresholds. Automatically triggers **Ditunda Sementara (WEATHER_HOLD)** during storms or high winds, halting the vehicle at a safe waypoint, and **Dilanjutkan (CLEAR_TO_PROCEED)** when weather clears.
 5. **Interactive 3D Earth Globe**: WebGL-powered 3D Earth globe (Globe.gl + Three.js) with 360-degree rotation, stratospheric flight arcs, oceanic trajectories, and pulsating beacons.
 6. **Shipment Lifecycle State Machine**: Enforces strict status transitions (`CREATED` &rarr; `BOOKED` &rarr; `PICKED_UP` &rarr; `IN_TRANSIT` &rarr; `DELIVERED`) with backend validation and terminal status locking.
@@ -45,7 +45,7 @@ Talamau Logistic Cargo provides an end-to-end multi-modal shipment visibility pl
 |---|---|---|
 | **Sea & Air Freight** | Dedicated modes (`SEA` vs `AIR`), custom fleet carriers (Maersk, MSC, Garuda Cargo, Emirates), nautical/air corridor routing | Slide 5, 6 |
 | **Animated Telemetry** | Dynamic moving vessels/aircraft along 2D polyline and 3D arcs with continuous bearing rotation, halted during weather holds | Slide 7, 9 |
-| **Tactical Satellite Map** | 4-layer GIS switcher: 🛰️ Esri Satellite Imagery, 🗺️ OSM Detail Wilayah/Desa, 🏙️ Esri Streets, 🏔️ OpenTopoMap 3D Relief | Slide 9 |
+| **Tactical Satellite Map** | 5-layer GIS switcher: 🛰️ Esri Satellite Imagery, 🌍 Atlas Kartografi Dunia (CartoDB Voyager), 🗺️ OSM Detail Wilayah/Desa, 🏙️ Esri Streets, 🏔️ OpenTopoMap 3D Relief | Slide 9 |
 | **Weather Safety Engine** | Automated Open-Meteo telemetry evaluation (wind, storms, fog), live safety status (`CLEAR_TO_PROCEED` vs `WEATHER_HOLD`), interactive simulation | Slide 9 |
 | **Interactive 3D Globe** | WebGL Three.js rotating sphere, centered canvas, stratospheric flight arcs, ocean-hugging sea routes, pulsing beacons | Slide 7, 9 |
 | **Lifecycle Engine** | State machine validation (`CREATED` &rarr; `BOOKED` &rarr; `PICKED_UP` &rarr; `IN_TRANSIT` &rarr; `DELIVERED`), terminal status protection | Slide 6 |

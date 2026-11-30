@@ -316,13 +316,16 @@
                     </button>
                 </div>
 
-                <!-- Layer Switcher (Satellite vs Streets) -->
+                <!-- Layer Switcher (Satellite vs Voyager vs Streets) -->
                 <div class="inline-flex rounded-lg shadow-xs border border-slate-200 p-0.5 bg-slate-100 text-xs">
-                    <button type="button" id="btnMapSatellite" class="px-2.5 py-1 rounded-md font-medium transition bg-slate-800 text-white shadow-xs">
-                        {{ __('app.map_switch_satellite') }}
+                    <button type="button" id="btnMapSatellite" onclick="switchDashboardTileLayer('satellite')" class="px-2.5 py-1 rounded-md font-semibold transition bg-slate-800 text-white shadow-xs">
+                        🛰️ {{ __('app.map_switch_satellite') }}
                     </button>
-                    <button type="button" id="btnMapStreets" class="px-2.5 py-1 rounded-md font-medium transition text-slate-600 hover:text-slate-900">
-                        {{ __('app.map_switch_streets') }}
+                    <button type="button" id="btnMapVoyager" onclick="switchDashboardTileLayer('voyager')" class="px-2.5 py-1 rounded-md font-medium transition text-slate-600 hover:text-slate-900">
+                        🌍 {{ __('app.map_switch_voyager') }}
+                    </button>
+                    <button type="button" id="btnMapStreets" onclick="switchDashboardTileLayer('streets')" class="px-2.5 py-1 rounded-md font-medium transition text-slate-600 hover:text-slate-900">
+                        🗺️ {{ __('app.map_switch_streets') }}
                     </button>
                 </div>
             </div>
@@ -582,8 +585,9 @@
         }
     });
 
-    // Real-Time Global Fleet Tracking Radar (Leaflet Map with Sea & Air Filtering)
-    let filterDashboardMap = function() {}; // global handler for buttons
+    // Real-Time Global Fleet Tracking Radar (Leaflet Map with Sea & Air Filtering & Cartographic Atlas)
+    let filterDashboardMap = function() {}; // global handler for mode buttons
+    let switchDashboardTileLayer = function() {}; // global handler for layer buttons
 
     (function() {
         const fleetShipments = @json($metrics['map_shipments'] ?? []);
@@ -591,11 +595,20 @@
 
         if (!mapContainer || typeof L === 'undefined') return;
 
+        // 1. Satelit Esri (Citra Satelit Bumi Fotorealistik)
         const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
             attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
             maxZoom: 18
         });
 
+        // 2. Atlas Kartografi Dunia Berwarna (CartoDB Voyager)
+        const voyagerLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+            subdomains: 'abcd',
+            maxZoom: 19,
+            attribution: '&copy; CartoDB &copy; OpenStreetMap'
+        });
+
+        // 3. Peta Jalan & Pelabuhan Global (OpenStreetMap)
         const streetsLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
             maxZoom: 19
@@ -609,29 +622,31 @@
             scrollWheelZoom: true
         });
 
-        // Layer Switcher Controls (Satellite vs Streets)
-        const btnSat = document.getElementById('btnMapSatellite');
-        const btnStr = document.getElementById('btnMapStreets');
+        let activeTileKey = 'satellite';
+        const tileLayers = {
+            satellite: satelliteLayer,
+            voyager: voyagerLayer,
+            streets: streetsLayer
+        };
 
-        if (btnSat && btnStr) {
-            btnSat.addEventListener('click', function() {
-                if (!map.hasLayer(satelliteLayer)) {
-                    map.removeLayer(streetsLayer);
-                    map.addLayer(satelliteLayer);
-                    btnSat.className = 'px-2.5 py-1 rounded-md font-semibold transition bg-slate-800 text-white shadow-xs';
-                    btnStr.className = 'px-2.5 py-1 rounded-md font-medium transition text-slate-600 hover:text-slate-900';
-                }
-            });
+        // Switch Tile Layers (Satelit / Atlas Kartografi / Peta Jalan)
+        switchDashboardTileLayer = function(layerKey) {
+            if (!tileLayers[layerKey] || activeTileKey === layerKey) return;
+            map.removeLayer(tileLayers[activeTileKey]);
+            map.addLayer(tileLayers[layerKey]);
+            activeTileKey = layerKey;
 
-            btnStr.addEventListener('click', function() {
-                if (!map.hasLayer(streetsLayer)) {
-                    map.removeLayer(satelliteLayer);
-                    map.addLayer(streetsLayer);
-                    btnStr.className = 'px-2.5 py-1 rounded-md font-semibold transition bg-slate-800 text-white shadow-xs';
-                    btnSat.className = 'px-2.5 py-1 rounded-md font-medium transition text-slate-600 hover:text-slate-900';
-                }
-            });
-        }
+            const btnSat = document.getElementById('btnMapSatellite');
+            const btnVoy = document.getElementById('btnMapVoyager');
+            const btnStr = document.getElementById('btnMapStreets');
+
+            const activeBtnClass = 'px-2.5 py-1 rounded-md font-semibold transition bg-slate-800 text-white shadow-xs';
+            const inactiveBtnClass = 'px-2.5 py-1 rounded-md font-medium transition text-slate-600 hover:text-slate-900';
+
+            if (btnSat) btnSat.className = (layerKey === 'satellite') ? activeBtnClass : inactiveBtnClass;
+            if (btnVoy) btnVoy.className = (layerKey === 'voyager') ? activeBtnClass : inactiveBtnClass;
+            if (btnStr) btnStr.className = (layerKey === 'streets') ? activeBtnClass : inactiveBtnClass;
+        };
 
         // Layer groups for filtering
         const seaGroup = L.featureGroup().addTo(map);

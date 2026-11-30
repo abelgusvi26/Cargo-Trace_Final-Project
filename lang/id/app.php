@@ -54,6 +54,7 @@ return [
     'map_legend_delayed' => 'Mengalami Keterlambatan',
     'map_legend_weather_hold' => 'Ditunda Cuaca (Weather Hold)',
     'map_switch_satellite' => 'Satelit Esri',
+    'map_switch_voyager' => 'Atlas Kartografi',
     'map_switch_streets' => 'Peta Jalan',
     'map_filter_all' => 'Semua Rute',
     'map_filter_sea' => 'Jalur Laut',

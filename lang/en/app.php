@@ -54,6 +54,7 @@ return [
     'map_legend_delayed' => 'Delayed',
     'map_legend_weather_hold' => 'Weather Hold',
     'map_switch_satellite' => 'Esri Satellite',
+    'map_switch_voyager' => 'Cartographic Atlas',
     'map_switch_streets' => 'Streets Map',
     'map_filter_all' => 'All Corridors',
     'map_filter_sea' => 'Sea Lanes',
