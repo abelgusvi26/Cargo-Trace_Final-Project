@@ -34,6 +34,70 @@ class ShipmentService
     }
 
     /**
+     * Calculate distance between two locations using the Haversine formula (km).
+     */
+    public function calculateDistance(Location $origin, Location $destination): float
+    {
+        $earthRadius = 6371; // km
+        $latFrom = deg2rad((float) $origin->latitude);
+        $lonFrom = deg2rad((float) $origin->longitude);
+        $latTo = deg2rad((float) $destination->latitude);
+        $lonTo = deg2rad((float) $destination->longitude);
+
+        $latDelta = $latTo - $latFrom;
+        $lonDelta = $lonTo - $lonFrom;
+
+        $angle = 2 * asin(sqrt(pow(sin($latDelta / 2), 2) +
+            cos($latFrom) * cos($latTo) * pow(sin($lonDelta / 2), 2)));
+
+        return max(10.0, round($angle * $earthRadius, 1));
+    }
+
+    /**
+     * Calculate automatic departure schedule and estimated arrival based on distance and transport mode.
+     */
+    public function calculateAutomaticSchedule(Location|int $origin, Location|int $destination, string $transportMode = 'SEA', ?Carbon $baseDeparture = null): array
+    {
+        $originLoc = $origin instanceof Location ? $origin : Location::findOrFail($origin);
+        $destLoc = $destination instanceof Location ? $destination : Location::findOrFail($destination);
+
+        $distanceKm = $this->calculateDistance($originLoc, $destLoc);
+
+        // Standard operational departure: Nearest scheduled cutoff (tomorrow at 08:00 AM)
+        $departure = $baseDeparture ? $baseDeparture->copy() : now()->addDay()->setTime(8, 0, 0);
+
+        if (strtoupper($transportMode) === 'AIR') {
+            // Air Freight: Ground sorting (3h) + Flight (distance / 550 km/h) + Airport clearance (3h)
+            $flightHours = $distanceKm / 550;
+            $transitHours = (int) max(6, round(3 + $flightHours + 3));
+            $arrival = $departure->copy()->addHours($transitHours);
+
+            $days = round($transitHours / 24, 1);
+            $summary = $transitHours <= 24
+                ? "Ekspres Udara (~{$transitHours} Jam • Next-Day Delivery)"
+                : "Ekspres Udara (~{$days} Hari • {$transitHours} Jam)";
+        } else {
+            // Sea Freight: Port stuffing (16h) + Vessel sailing (distance * 1.35 / 28 km/h) + Berth & discharge (16h)
+            $seaRouteKm = $distanceKm * 1.35;
+            $sailingHours = $seaRouteKm / 28;
+            $transitHours = (int) max(36, round(16 + $sailingHours + 16));
+            $arrival = $departure->copy()->addHours($transitHours);
+
+            $days = round($transitHours / 24, 1);
+            $summary = "Kargo Laut Samudera (~{$days} Hari • {$transitHours} Jam Pelayaran)";
+        }
+
+        return [
+            'distance_km' => $distanceKm,
+            'transit_hours' => $transitHours,
+            'transit_days' => round($transitHours / 24, 1),
+            'expected_departure' => $departure,
+            'expected_arrival' => $arrival,
+            'summary' => $summary,
+        ];
+    }
+
+    /**
      * Create a new shipment with initial items and tracking checkpoint.
      *
      * @param array $data
@@ -47,8 +111,24 @@ class ShipmentService
             $shipmentNumber = $data['shipment_number'] ?? $this->generateShipmentNumber();
 
             $origin = Location::findOrFail($data['origin_id']);
-            $expectedDeparture = Carbon::parse($data['expected_departure']);
-            $expectedArrival = Carbon::parse($data['expected_arrival']);
+            $destination = Location::findOrFail($data['destination_id']);
+
+            // Determine transport mode: explicit selection, or inferred from carrier or origin
+            $carrier = !empty($data['carrier_id']) ? Carrier::find($data['carrier_id']) : null;
+            $transportMode = !empty($data['transport_mode'])
+                ? $data['transport_mode']
+                : ($carrier?->transport_mode ?? ($origin->type === 'airport' ? 'AIR' : 'SEA'));
+
+            // If expected departure or arrival is omitted, calculate automatically based on route & distance
+            if (empty($data['expected_departure']) || empty($data['expected_arrival'])) {
+                $autoSchedule = $this->calculateAutomaticSchedule($origin, $destination, $transportMode);
+                $expectedDeparture = !empty($data['expected_departure']) ? Carbon::parse($data['expected_departure']) : $autoSchedule['expected_departure'];
+                $expectedArrival = !empty($data['expected_arrival']) ? Carbon::parse($data['expected_arrival']) : $autoSchedule['expected_arrival'];
+            } else {
+                $expectedDeparture = Carbon::parse($data['expected_departure']);
+                $expectedArrival = Carbon::parse($data['expected_arrival']);
+            }
+
             $estimatedArrival = !empty($data['estimated_arrival'])
                 ? Carbon::parse($data['estimated_arrival'])
                 : $expectedArrival->copy();

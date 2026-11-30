@@ -18,6 +18,26 @@ class StoreShipmentRequest extends FormRequest
                 'customer_id' => $this->user()->id,
             ]);
         }
+
+        // Auto-calculate schedule if customer or if departure/arrival omitted
+        if ((empty($this->expected_departure) || empty($this->expected_arrival)) && !empty($this->origin_id) && !empty($this->destination_id)) {
+            try {
+                $origin = \App\Models\Location::find($this->origin_id);
+                $destination = \App\Models\Location::find($this->destination_id);
+                if ($origin && $destination) {
+                    $carrier = !empty($this->carrier_id) ? \App\Models\Carrier::find($this->carrier_id) : null;
+                    $mode = $this->transport_mode ?: ($carrier?->transport_mode ?: ($origin->type === 'airport' ? 'AIR' : 'SEA'));
+                    $schedule = app(\App\Services\ShipmentService::class)->calculateAutomaticSchedule($origin, $destination, $mode);
+
+                    $this->merge([
+                        'expected_departure' => $this->expected_departure ?: $schedule['expected_departure']->format('Y-m-d\TH:i'),
+                        'expected_arrival' => $this->expected_arrival ?: $schedule['expected_arrival']->format('Y-m-d\TH:i'),
+                    ]);
+                }
+            } catch (\Throwable $e) {
+                // Ignore fallback
+            }
+        }
     }
 
     public function rules(): array
@@ -34,8 +54,8 @@ class StoreShipmentRequest extends FormRequest
             'volume' => ['nullable', 'numeric', 'min:0'],
             'total_cost' => ['nullable', 'numeric', 'min:0'],
             'payment_method' => ['nullable', 'string', 'max:50'],
-            'expected_departure' => ['required', 'date'],
-            'expected_arrival' => ['required', 'date', 'after:expected_departure'],
+            'expected_departure' => ['nullable', 'date'],
+            'expected_arrival' => ['nullable', 'date', 'after:expected_departure'],
             'estimated_arrival' => ['nullable', 'date'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'items' => ['nullable', 'array'],

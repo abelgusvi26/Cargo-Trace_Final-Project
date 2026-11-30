@@ -121,6 +121,28 @@ class ShipmentLifecycleTest extends TestCase
         $this->assertFalse($shipment->isSea());
     }
 
+    public function test_customer_order_automatically_calculates_departure_and_arrival_schedule_based_on_distance(): void
+    {
+        $payload = [
+            'carrier_id' => $this->carrier->id,
+            'origin_id' => $this->origin->id,
+            'destination_id' => $this->destination->id,
+            'transport_mode' => 'SEA',
+            'cargo_type' => 'Automated Scheduled Cargo',
+            'weight' => 200,
+            // Customer does NOT submit expected_departure or expected_arrival
+        ];
+
+        $response = $this->actingAs($this->customer1)->post('/shipments', $payload);
+        $response->assertRedirect();
+
+        $shipment = Shipment::where('cargo_type', 'Automated Scheduled Cargo')->first();
+        $this->assertNotNull($shipment);
+        $this->assertNotNull($shipment->expected_departure);
+        $this->assertNotNull($shipment->expected_arrival);
+        $this->assertTrue($shipment->expected_arrival->gt($shipment->expected_departure));
+    }
+
     public function test_customer_cannot_view_another_customers_shipment(): void
     {
         $shipment = Shipment::create([
