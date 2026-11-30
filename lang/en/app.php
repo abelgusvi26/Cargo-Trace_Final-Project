@@ -44,6 +44,17 @@ return [
     'dashboard_title' => 'Global Visibility Control Tower',
     'dashboard_subtitle' => 'Real-time maritime & air telemetry, interactive 3D globe routing, ETA delay variance analysis, and exception mitigation.',
     'btn_order_shipment_new' => '+ Order New Shipment',
+    'dashboard_map_title_admin' => 'Real-Time Global Fleet Tracking Radar',
+    'dashboard_map_title_customer' => 'Your Active Consignments Radar Map',
+    'dashboard_map_desc_admin' => 'Tactical satellite tracking of maritime cargo vessels and express freight aircraft across global corridors.',
+    'dashboard_map_desc_customer' => 'Track the real-time position of your shipments and containers en route.',
+    'map_active_vessels' => 'Active Ocean Vessels',
+    'map_active_planes' => 'Active Freight Aircraft',
+    'map_legend_normal' => 'On Schedule',
+    'map_legend_delayed' => 'Delayed',
+    'map_legend_weather_hold' => 'Weather Hold',
+    'map_switch_satellite' => 'Esri Satellite',
+    'map_switch_streets' => 'Streets Map',
 
     // Dashboard Period Filter
     'period_label' => 'Date Range:',

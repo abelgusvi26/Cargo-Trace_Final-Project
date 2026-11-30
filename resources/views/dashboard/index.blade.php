@@ -246,6 +246,108 @@
         </div>
     </div>
 
+    <!-- Real-Time Interactive Fleet & Consignment Tracking Map -->
+    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <!-- Map Header Toolbar -->
+        <div class="px-5 py-4 border-b border-slate-100 bg-gradient-to-r from-slate-50 via-white to-rose-50/30 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-red-600 text-white flex items-center justify-center font-bold text-lg shadow-md shadow-rose-500/20 flex-shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-sm font-bold text-slate-900 tracking-tight">
+                            @if(auth()->user()->isCustomer())
+                                {{ __('app.dashboard_map_title_customer') }}
+                            @else
+                                {{ __('app.dashboard_map_title_admin') }}
+                            @endif
+                        </h2>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1 animate-pulse"></span>
+                            LIVE RADAR
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        @if(auth()->user()->isCustomer())
+                            {{ __('app.dashboard_map_desc_customer') }}
+                        @else
+                            {{ __('app.dashboard_map_desc_admin') }}
+                        @endif
+                    </p>
+                </div>
+            </div>
+
+            <!-- Fleet Stats & Map Layer Controls -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                @php
+                    $vesselCount = collect($metrics['map_shipments'] ?? [])->where('transport_mode', 'SEA')->count();
+                    $planeCount = collect($metrics['map_shipments'] ?? [])->where('transport_mode', 'AIR')->count();
+                @endphp
+                <div class="flex items-center gap-2 bg-slate-100/90 px-3 py-1.5 rounded-lg border border-slate-200/80 text-xs font-semibold text-slate-700">
+                    <span class="flex items-center gap-1">
+                        <span>🚢</span>
+                        <span class="text-slate-900 font-bold">{{ $vesselCount }}</span>
+                        <span class="text-[11px] text-slate-500 hidden sm:inline">{{ __('app.map_active_vessels') }}</span>
+                    </span>
+                    <span class="text-slate-300">|</span>
+                    <span class="flex items-center gap-1">
+                        <span>✈️</span>
+                        <span class="text-slate-900 font-bold">{{ $planeCount }}</span>
+                        <span class="text-[11px] text-slate-500 hidden sm:inline">{{ __('app.map_active_planes') }}</span>
+                    </span>
+                </div>
+
+                <!-- Layer Switcher -->
+                <div class="inline-flex rounded-lg shadow-xs border border-slate-200 p-0.5 bg-slate-100 text-xs">
+                    <button type="button" id="btnMapSatellite" class="px-2.5 py-1 rounded-md font-medium transition bg-rose-600 text-white shadow-xs">
+                        {{ __('app.map_switch_satellite') }}
+                    </button>
+                    <button type="button" id="btnMapStreets" class="px-2.5 py-1 rounded-md font-medium transition text-slate-600 hover:text-slate-900">
+                        {{ __('app.map_switch_streets') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Legend Sub-bar -->
+        <div class="px-5 py-2 bg-slate-50 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-600">
+            <div class="flex flex-wrap items-center gap-4">
+                <span class="font-semibold text-slate-700 uppercase tracking-wider text-[10px]">Status:</span>
+                <span class="inline-flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-emerald-200"></span>
+                    <span>{{ __('app.map_legend_normal') }}</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-rose-200"></span>
+                    <span>{{ __('app.map_legend_delayed') }}</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-amber-200"></span>
+                    <span>{{ __('app.map_legend_weather_hold') }}</span>
+                </span>
+            </div>
+            <div class="text-[11px] text-slate-500 italic hidden md:block">
+                Klik ikon armada kargo untuk detail &amp; tautan rute pengiriman langsung
+            </div>
+        </div>
+
+        <!-- Leaflet Map Container -->
+        <div class="relative w-full h-[450px] bg-slate-900">
+            <div id="dashboardFleetMap" class="w-full h-full z-0"></div>
+
+            @if(empty($metrics['map_shipments']) || count($metrics['map_shipments']) === 0)
+            <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-10 pointer-events-none">
+                <div class="bg-white/95 rounded-xl px-5 py-4 text-center max-w-sm shadow-xl border border-slate-200">
+                    <div class="text-3xl mb-1">🧭</div>
+                    <div class="font-bold text-slate-800 text-sm">Belum Ada Kargo Dalam Perjalanan</div>
+                    <p class="text-xs text-slate-500 mt-1">Saat ini belum ada armada yang memiliki telemetri GPS aktif pada rentang waktu ini.</p>
+                </div>
+            </div>
+            @endif
+        </div>
+    </div>
+
     <!-- Charts Section -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <!-- Status Breakdown Chart -->
@@ -449,5 +551,153 @@
             }
         }
     });
+
+    // Real-Time Global Fleet Tracking Radar (Leaflet Map)
+    (function() {
+        const fleetShipments = @json($metrics['map_shipments'] ?? []);
+        const mapContainer = document.getElementById('dashboardFleetMap');
+
+        if (!mapContainer || typeof L === 'undefined') return;
+
+        const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
+            maxZoom: 18
+        });
+
+        const streetsLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            maxZoom: 19
+        });
+
+        const map = L.map('dashboardFleetMap', {
+            center: [3.1390, 101.6869],
+            zoom: 5,
+            layers: [satelliteLayer],
+            zoomControl: true,
+            scrollWheelZoom: true
+        });
+
+        // Layer Switcher Controls
+        const btnSat = document.getElementById('btnMapSatellite');
+        const btnStr = document.getElementById('btnMapStreets');
+
+        if (btnSat && btnStr) {
+            btnSat.addEventListener('click', function() {
+                if (!map.hasLayer(satelliteLayer)) {
+                    map.removeLayer(streetsLayer);
+                    map.addLayer(satelliteLayer);
+                    btnSat.className = 'px-2.5 py-1 rounded-md font-medium transition bg-rose-600 text-white shadow-xs';
+                    btnStr.className = 'px-2.5 py-1 rounded-md font-medium transition text-slate-600 hover:text-slate-900';
+                }
+            });
+
+            btnStr.addEventListener('click', function() {
+                if (!map.hasLayer(streetsLayer)) {
+                    map.removeLayer(satelliteLayer);
+                    map.addLayer(streetsLayer);
+                    btnStr.className = 'px-2.5 py-1 rounded-md font-medium transition bg-rose-600 text-white shadow-xs';
+                    btnSat.className = 'px-2.5 py-1 rounded-md font-medium transition text-slate-600 hover:text-slate-900';
+                }
+            });
+        }
+
+        const bounds = [];
+
+        fleetShipments.forEach(function(item) {
+            if (!item.lat || !item.lng) return;
+
+            const isDelayed = item.delay_status === 'DELAYED';
+            const isWeatherHold = item.weather_safety_status === 'DELAY_WEATHER';
+            const isAir = (item.transport_mode || '').toUpperCase() === 'AIR';
+
+            let statusColor = '#10b981'; // Emerald
+            let badgeStyle = 'background-color:#ecfdf5; color:#047857; border-color:#a7f3d0;';
+            let statusLabel = 'Lancar / Sesuai Jadwal';
+
+            if (isDelayed) {
+                statusColor = '#f43f5e'; // Rose
+                badgeStyle = 'background-color:#fff1f2; color:#be123c; border-color:#fecdd3;';
+                statusLabel = 'Terlambat (' + (item.delay_duration_minutes || 0) + ' mnt)';
+            } else if (isWeatherHold) {
+                statusColor = '#f59e0b'; // Amber
+                badgeStyle = 'background-color:#fffbeb; color:#b45309; border-color:#fde68a;';
+                statusLabel = 'Ditunda Cuaca';
+            }
+
+            const emoji = isAir ? '✈️' : '🚢';
+
+            const customIcon = L.divIcon({
+                className: 'fleet-marker-icon',
+                html: `
+                    <div style="position:relative; width:36px; height:36px; display:flex; align-items:center; justify-content:center; cursor:pointer;">
+                        <span style="position:absolute; width:100%; height:100%; border-radius:50%; background-color:${statusColor}; opacity:0.4; animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;"></span>
+                        <span style="position:relative; width:32px; height:32px; border-radius:50%; background:rgba(15, 23, 42, 0.9); border:2.5px solid ${statusColor}; box-shadow:0 4px 10px rgba(0,0,0,0.4); display:flex; align-items:center; justify-content:center; font-size:16px;">
+                            ${emoji}
+                        </span>
+                    </div>
+                `,
+                iconSize: [36, 36],
+                iconAnchor: [18, 18],
+                popupAnchor: [0, -18]
+            });
+
+            const marker = L.marker([item.lat, item.lng], { icon: customIcon }).addTo(map);
+            bounds.push([item.lat, item.lng]);
+
+            // Corridor route lines (origin -> current position -> destination)
+            if (item.origin_lat && item.origin_lng && item.dest_lat && item.dest_lng) {
+                const routePoints = [
+                    [item.origin_lat, item.origin_lng],
+                    [item.lat, item.lng],
+                    [item.dest_lat, item.dest_lng]
+                ];
+
+                L.polyline(routePoints, {
+                    color: isAir ? '#38bdf8' : '#fb7185',
+                    weight: 2,
+                    opacity: 0.65,
+                    dashArray: '5, 8'
+                }).addTo(map);
+
+                bounds.push([item.origin_lat, item.origin_lng]);
+                bounds.push([item.dest_lat, item.dest_lng]);
+            }
+
+            // Rich interactive Popup
+            const popupHtml = `
+                <div style="font-family: inherit; font-size: 12px; min-width: 230px; padding: 4px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px;">
+                        <span style="font-weight: 700; color: #0f172a; font-size: 13px;">${item.shipment_number}</span>
+                        <span style="font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 9999px; border: 1px solid; ${badgeStyle}">
+                            ${statusLabel}
+                        </span>
+                    </div>
+                    <div style="margin-bottom: 4px; color: #475569;">
+                        <strong>Moda:</strong> ${emoji} ${item.transport_mode || 'SEA'} &bull; ${item.carrier_name}
+                    </div>
+                    <div style="margin-bottom: 4px; color: #475569;">
+                        <strong>Rute:</strong> ${item.origin_name} &rarr; ${item.destination_name}
+                    </div>
+                    <div style="margin-bottom: 8px; color: #475569;">
+                        <strong>Posisi Terkini:</strong> <span style="color:#0284c7; font-weight:600;">${item.current_location_name}</span>
+                    </div>
+                    <a href="${item.url}" style="display:block; text-align:center; padding: 6px 12px; border-radius: 6px; background-color: #e11d48; color: #ffffff; text-decoration: none; font-weight: 600; font-size: 11px; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
+                        Lacak Rute & Telemetri Lengkap &rarr;
+                    </a>
+                </div>
+            `;
+            marker.bindPopup(popupHtml);
+        });
+
+        if (bounds.length > 0) {
+            map.fitBounds(bounds, { padding: [40, 40], maxZoom: 7 });
+        } else {
+            map.setView([3.1390, 101.6869], 4);
+        }
+
+        setTimeout(function() {
+            map.invalidateSize();
+        }, 300);
+    })();
 </script>
 @endpush

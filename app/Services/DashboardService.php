@@ -163,6 +163,38 @@ class DashboardService
             ->take(5)
             ->get();
 
+        // Active fleet shipments for live dashboard tracking map
+        $mapShipments = (clone $shipmentsQuery)
+            ->with(['carrier', 'origin', 'destination', 'currentLocation'])
+            ->whereNotNull('current_latitude')
+            ->whereNotNull('current_longitude')
+            ->take(30)
+            ->get()
+            ->map(function ($s) {
+                return [
+                    'id' => $s->id,
+                    'shipment_number' => $s->shipment_number,
+                    'cargo_type' => $s->cargo_type,
+                    'transport_mode' => $s->transport_mode ?? 'SEA',
+                    'current_status' => $s->current_status,
+                    'delay_status' => $s->delay_status,
+                    'delay_severity' => $s->delay_severity,
+                    'delay_duration_minutes' => $s->delay_duration_minutes,
+                    'weather_safety_status' => $s->weather_safety_status,
+                    'carrier_name' => $s->carrier?->name ?? 'Armada Kargo',
+                    'origin_name' => $s->origin?->name ?? 'Hub Asal',
+                    'destination_name' => $s->destination?->name ?? 'Hub Tujuan',
+                    'current_location_name' => $s->currentLocation?->name ?? ($s->origin?->name ?? 'Posisi Checkpoint'),
+                    'lat' => (float) $s->current_latitude,
+                    'lng' => (float) $s->current_longitude,
+                    'origin_lat' => (float) ($s->origin?->latitude ?? $s->current_latitude),
+                    'origin_lng' => (float) ($s->origin?->longitude ?? $s->current_longitude),
+                    'dest_lat' => (float) ($s->destination?->latitude ?? $s->current_latitude),
+                    'dest_lng' => (float) ($s->destination?->longitude ?? $s->current_longitude),
+                    'url' => route('shipments.show', $s->id),
+                ];
+            });
+
         return [
             'period' => $period,
             'start_date' => $startDate,
@@ -185,6 +217,7 @@ class DashboardService
             'shipments_by_carrier' => $carrierCounts,
             'recent_shipments' => $recentShipments,
             'active_exceptions' => $activeExceptions,
+            'map_shipments' => $mapShipments,
         ];
     }
 }

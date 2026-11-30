@@ -44,6 +44,17 @@ return [
     'dashboard_title' => 'Menara Kontrol Visibilitas Global',
     'dashboard_subtitle' => 'Telemetri maritim & udara real-time, visualisasi rute bola dunia 3D interaktif, varians estimasi waktu tiba (ETA), dan mitigasi gangguan.',
     'btn_order_shipment_new' => '+ Pesan Pengiriman Baru',
+    'dashboard_map_title_admin' => 'Peta Monitoring Armada Global Real-Time',
+    'dashboard_map_title_customer' => 'Peta Pemantauan Kargo Aktif Anda',
+    'dashboard_map_desc_admin' => 'Radar satelit visualisasi pergerakan kapal kontainer samudera dan kargo udara di koridor internasional.',
+    'dashboard_map_desc_customer' => 'Pantau posisi terkini kontainer dan paket Anda yang sedang bergerak di rute pengiriman.',
+    'map_active_vessels' => 'Armada Laut Aktif',
+    'map_active_planes' => 'Kargo Udara Aktif',
+    'map_legend_normal' => 'Lancar / Sesuai Jadwal',
+    'map_legend_delayed' => 'Mengalami Keterlambatan',
+    'map_legend_weather_hold' => 'Ditunda Cuaca (Weather Hold)',
+    'map_switch_satellite' => 'Satelit Esri',
+    'map_switch_streets' => 'Peta Jalan',
 
     // Dashboard Period Filter
     'period_label' => 'Rentang Waktu:',
