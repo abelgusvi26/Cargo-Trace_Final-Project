@@ -700,7 +700,7 @@ class DatabaseSeeder extends Seeder
         $shipment6 = Shipment::updateOrCreate(
             ['shipment_number' => 'CT-202611-BIMKUL'],
             [
-                'customer_id' => $customer2->id,
+                'customer_id' => $customer1->id,
                 'carrier_id' => $garudaCargo->id,
                 'origin_id' => $minangkabauAirport->id,
                 'destination_id' => $kliaAirport->id,
@@ -714,15 +714,16 @@ class DatabaseSeeder extends Seeder
                 'payment_method' => 'QRIS',
                 'payment_reference' => 'PAY-20261127-BIM02',
                 'paid_at' => Carbon::now()->subHours(6),
-                'expected_departure' => Carbon::now()->addHours(2),
-                'expected_arrival' => Carbon::now()->addHours(4),
-                'estimated_arrival' => Carbon::now()->addHours(4),
-                'current_status' => 'BOOKED',
+                'expected_departure' => Carbon::now()->subHours(1),
+                'expected_arrival' => Carbon::now()->addHours(2),
+                'actual_departure' => Carbon::now()->subHours(1),
+                'estimated_arrival' => Carbon::now()->addHours(2),
+                'current_status' => 'IN_TRANSIT',
                 'delay_status' => 'ON_TIME',
                 'weather_safety_status' => 'CLEAR_TO_PROCEED',
-                'weather_note' => 'Koridor udara rute Padang (BIM) ke Kuala Lumpur (KLIA) cerah berawan, kecepatan angin 16 km/jam, visibilitas 10 km. Pesawat kargo siap lepas landas.',
-                'current_latitude' => $minangkabauAirport->latitude,
-                'current_longitude' => $minangkabauAirport->longitude,
+                'weather_note' => 'Koridor udara rute Padang (BIM) ke Kuala Lumpur (KLIA) cerah berawan, kecepatan angin 16 km/jam, visibilitas 10 km. Pesawat kargo melaju aktif di ketinggian jelajah FL280.',
+                'current_latitude' => 1.0500,
+                'current_longitude' => 101.1000,
                 'notes' => 'Penerbangan kargo internasional langsung: BIM Padang menuju KLIA Sepang Malaysia.',
             ]
         );
@@ -750,6 +751,18 @@ class DatabaseSeeder extends Seeder
                 'latitude' => $minangkabauAirport->latitude,
                 'longitude' => $minangkabauAirport->longitude,
                 'description' => 'Palet kargo telah lolos x-ray pabean bandara dan siap dimuat ke pesawat kargo.',
+                'created_by' => $operator->id,
+            ]
+        );
+        TrackingEvent::firstOrCreate(
+            ['shipment_id' => $shipment6->id, 'event_type' => 'IN_TRANSIT'],
+            [
+                'status' => 'IN_TRANSIT',
+                'event_time' => Carbon::now()->subHours(1),
+                'location_name' => 'Koridor Udara Selat Malaka (Cruising FL280)',
+                'latitude' => 1.0500,
+                'longitude' => 101.1000,
+                'description' => 'Pesawat kargo Boeing 737-800F Garuda Cargo terbang di jalur udara internasional menuju KLIA Sepang.',
                 'created_by' => $operator->id,
             ]
         );

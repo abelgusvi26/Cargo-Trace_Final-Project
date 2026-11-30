@@ -55,6 +55,11 @@ return [
     'map_legend_weather_hold' => 'Weather Hold',
     'map_switch_satellite' => 'Esri Satellite',
     'map_switch_streets' => 'Streets Map',
+    'map_filter_all' => 'All Corridors',
+    'map_filter_sea' => 'Sea Lanes',
+    'map_filter_air' => 'Air Corridors',
+    'map_legend_sea_corridor' => 'Maritime Ocean Lanes',
+    'map_legend_air_corridor' => 'Air Flight Corridors',
 
     // Dashboard Period Filter
     'period_label' => 'Date Range:',

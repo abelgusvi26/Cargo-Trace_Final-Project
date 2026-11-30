@@ -278,29 +278,47 @@
                 </div>
             </div>
 
-            <!-- Fleet Stats & Map Layer Controls -->
+            <!-- Fleet Stats, Mode Filters & Layer Controls -->
             <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                 @php
-                    $vesselCount = collect($metrics['map_shipments'] ?? [])->where('transport_mode', 'SEA')->count();
-                    $planeCount = collect($metrics['map_shipments'] ?? [])->where('transport_mode', 'AIR')->count();
+                    $vesselCount = collect($metrics['map_shipments'] ?? [])->filter(fn($s) => strtoupper($s['transport_mode'] ?? '') === 'SEA')->count();
+                    $planeCount = collect($metrics['map_shipments'] ?? [])->filter(fn($s) => strtoupper($s['transport_mode'] ?? '') === 'AIR')->count();
                 @endphp
+
+                <!-- Fleet Counters Badge -->
                 <div class="flex items-center gap-2 bg-slate-100/90 px-3 py-1.5 rounded-lg border border-slate-200/80 text-xs font-semibold text-slate-700">
-                    <span class="flex items-center gap-1">
+                    <span class="flex items-center gap-1 cursor-pointer hover:text-rose-600 transition" onclick="filterDashboardMap('SEA')" title="Klik untuk fokus ke armada kapal laut">
                         <span>🚢</span>
                         <span class="text-slate-900 font-bold">{{ $vesselCount }}</span>
                         <span class="text-[11px] text-slate-500 hidden sm:inline">{{ __('app.map_active_vessels') }}</span>
                     </span>
                     <span class="text-slate-300">|</span>
-                    <span class="flex items-center gap-1">
+                    <span class="flex items-center gap-1 cursor-pointer hover:text-sky-600 transition" onclick="filterDashboardMap('AIR')" title="Klik untuk fokus ke pesawat kargo udara">
                         <span>✈️</span>
                         <span class="text-slate-900 font-bold">{{ $planeCount }}</span>
                         <span class="text-[11px] text-slate-500 hidden sm:inline">{{ __('app.map_active_planes') }}</span>
                     </span>
                 </div>
 
-                <!-- Layer Switcher -->
+                <!-- Mode Filter Buttons (Semua Rute / Jalur Laut / Jalur Udara) -->
+                <div class="inline-flex rounded-lg shadow-xs border border-slate-200 p-0.5 bg-slate-100 text-xs font-medium">
+                    <button type="button" id="btnFilterAll" onclick="filterDashboardMap('ALL')"
+                        class="px-2.5 py-1 rounded-md transition font-semibold bg-rose-600 text-white shadow-xs">
+                        {{ __('app.map_filter_all') }}
+                    </button>
+                    <button type="button" id="btnFilterSea" onclick="filterDashboardMap('SEA')"
+                        class="px-2.5 py-1 rounded-md transition text-slate-600 hover:text-slate-900">
+                        🚢 {{ __('app.map_filter_sea') }}
+                    </button>
+                    <button type="button" id="btnFilterAir" onclick="filterDashboardMap('AIR')"
+                        class="px-2.5 py-1 rounded-md transition text-slate-600 hover:text-slate-900">
+                        ✈️ {{ __('app.map_filter_air') }}
+                    </button>
+                </div>
+
+                <!-- Layer Switcher (Satellite vs Streets) -->
                 <div class="inline-flex rounded-lg shadow-xs border border-slate-200 p-0.5 bg-slate-100 text-xs">
-                    <button type="button" id="btnMapSatellite" class="px-2.5 py-1 rounded-md font-medium transition bg-rose-600 text-white shadow-xs">
+                    <button type="button" id="btnMapSatellite" class="px-2.5 py-1 rounded-md font-medium transition bg-slate-800 text-white shadow-xs">
                         {{ __('app.map_switch_satellite') }}
                     </button>
                     <button type="button" id="btnMapStreets" class="px-2.5 py-1 rounded-md font-medium transition text-slate-600 hover:text-slate-900">
@@ -311,8 +329,8 @@
         </div>
 
         <!-- Legend Sub-bar -->
-        <div class="px-5 py-2 bg-slate-50 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-600">
-            <div class="flex flex-wrap items-center gap-4">
+        <div class="px-5 py-2.5 bg-slate-50 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-600">
+            <div class="flex flex-wrap items-center gap-3.5">
                 <span class="font-semibold text-slate-700 uppercase tracking-wider text-[10px]">Status:</span>
                 <span class="inline-flex items-center gap-1.5">
                     <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-emerald-200"></span>
@@ -326,8 +344,20 @@
                     <span class="w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-amber-200"></span>
                     <span>{{ __('app.map_legend_weather_hold') }}</span>
                 </span>
+
+                <span class="text-slate-300 hidden md:inline">|</span>
+
+                <span class="font-semibold text-slate-700 uppercase tracking-wider text-[10px] hidden sm:inline">Rute:</span>
+                <span class="inline-flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition" onclick="filterDashboardMap('AIR')">
+                    <span class="w-3.5 h-1.5 rounded-full bg-sky-500 ring-1 ring-sky-300"></span>
+                    <span class="font-semibold text-sky-800">✈️ {{ __('app.map_legend_air_corridor') }}</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition" onclick="filterDashboardMap('SEA')">
+                    <span class="w-3.5 h-1.5 rounded-full bg-rose-500 ring-1 ring-rose-300"></span>
+                    <span class="font-semibold text-rose-800">🚢 {{ __('app.map_legend_sea_corridor') }}</span>
+                </span>
             </div>
-            <div class="text-[11px] text-slate-500 italic hidden md:block">
+            <div class="text-[11px] text-slate-500 italic hidden lg:block">
                 Klik ikon armada kargo untuk detail &amp; tautan rute pengiriman langsung
             </div>
         </div>
@@ -552,7 +582,9 @@
         }
     });
 
-    // Real-Time Global Fleet Tracking Radar (Leaflet Map)
+    // Real-Time Global Fleet Tracking Radar (Leaflet Map with Sea & Air Filtering)
+    let filterDashboardMap = function() {}; // global handler for buttons
+
     (function() {
         const fleetShipments = @json($metrics['map_shipments'] ?? []);
         const mapContainer = document.getElementById('dashboardFleetMap');
@@ -577,7 +609,7 @@
             scrollWheelZoom: true
         });
 
-        // Layer Switcher Controls
+        // Layer Switcher Controls (Satellite vs Streets)
         const btnSat = document.getElementById('btnMapSatellite');
         const btnStr = document.getElementById('btnMapStreets');
 
@@ -586,7 +618,7 @@
                 if (!map.hasLayer(satelliteLayer)) {
                     map.removeLayer(streetsLayer);
                     map.addLayer(satelliteLayer);
-                    btnSat.className = 'px-2.5 py-1 rounded-md font-medium transition bg-rose-600 text-white shadow-xs';
+                    btnSat.className = 'px-2.5 py-1 rounded-md font-semibold transition bg-slate-800 text-white shadow-xs';
                     btnStr.className = 'px-2.5 py-1 rounded-md font-medium transition text-slate-600 hover:text-slate-900';
                 }
             });
@@ -595,13 +627,19 @@
                 if (!map.hasLayer(streetsLayer)) {
                     map.removeLayer(satelliteLayer);
                     map.addLayer(streetsLayer);
-                    btnStr.className = 'px-2.5 py-1 rounded-md font-medium transition bg-rose-600 text-white shadow-xs';
+                    btnStr.className = 'px-2.5 py-1 rounded-md font-semibold transition bg-slate-800 text-white shadow-xs';
                     btnSat.className = 'px-2.5 py-1 rounded-md font-medium transition text-slate-600 hover:text-slate-900';
                 }
             });
         }
 
-        const bounds = [];
+        // Layer groups for filtering
+        const seaGroup = L.featureGroup().addTo(map);
+        const airGroup = L.featureGroup().addTo(map);
+
+        const allBounds = [];
+        const seaBounds = [];
+        const airBounds = [];
 
         fleetShipments.forEach(function(item) {
             if (!item.lat || !item.lng) return;
@@ -625,26 +663,32 @@
             }
 
             const emoji = isAir ? '✈️' : '🚢';
+            const targetGroup = isAir ? airGroup : seaGroup;
+            const targetBounds = isAir ? airBounds : seaBounds;
+
+            const borderRingColor = isAir ? (isDelayed ? '#f43f5e' : (isWeatherHold ? '#f59e0b' : '#38bdf8')) : statusColor;
+            const pingHaloColor = isAir ? '#38bdf8' : statusColor;
 
             const customIcon = L.divIcon({
                 className: 'fleet-marker-icon',
                 html: `
-                    <div style="position:relative; width:36px; height:36px; display:flex; align-items:center; justify-content:center; cursor:pointer;">
-                        <span style="position:absolute; width:100%; height:100%; border-radius:50%; background-color:${statusColor}; opacity:0.4; animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;"></span>
-                        <span style="position:relative; width:32px; height:32px; border-radius:50%; background:rgba(15, 23, 42, 0.9); border:2.5px solid ${statusColor}; box-shadow:0 4px 10px rgba(0,0,0,0.4); display:flex; align-items:center; justify-content:center; font-size:16px;">
+                    <div style="position:relative; width:38px; height:38px; display:flex; align-items:center; justify-content:center; cursor:pointer;" title="${isAir ? 'Pesawat Kargo Udara' : 'Kapal Kargo Laut'}: ${item.shipment_number}">
+                        <span style="position:absolute; width:100%; height:100%; border-radius:50%; background-color:${pingHaloColor}; opacity:0.45; animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;"></span>
+                        <span style="position:relative; width:34px; height:34px; border-radius:50%; background:${isAir ? 'rgba(8, 47, 73, 0.92)' : 'rgba(15, 23, 42, 0.92)'}; border:2.5px solid ${borderRingColor}; box-shadow:0 4px 12px rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; font-size:17px;">
                             ${emoji}
                         </span>
                     </div>
                 `,
-                iconSize: [36, 36],
-                iconAnchor: [18, 18],
-                popupAnchor: [0, -18]
+                iconSize: [38, 38],
+                iconAnchor: [19, 19],
+                popupAnchor: [0, -19]
             });
 
-            const marker = L.marker([item.lat, item.lng], { icon: customIcon }).addTo(map);
-            bounds.push([item.lat, item.lng]);
+            const marker = L.marker([item.lat, item.lng], { icon: customIcon }).addTo(targetGroup);
+            allBounds.push([item.lat, item.lng]);
+            targetBounds.push([item.lat, item.lng]);
 
-            // Corridor route lines (origin -> current position -> destination)
+            // Draw flight or sea corridor lines
             if (item.origin_lat && item.origin_lng && item.dest_lat && item.dest_lng) {
                 const routePoints = [
                     [item.origin_lat, item.origin_lng],
@@ -652,34 +696,92 @@
                     [item.dest_lat, item.dest_lng]
                 ];
 
-                L.polyline(routePoints, {
-                    color: isAir ? '#38bdf8' : '#fb7185',
-                    weight: 2,
-                    opacity: 0.65,
-                    dashArray: '5, 8'
-                }).addTo(map);
+                if (isAir) {
+                    // Air Corridor Glowing Underlay
+                    L.polyline(routePoints, {
+                        color: '#0284c7',
+                        weight: 5,
+                        opacity: 0.35
+                    }).addTo(targetGroup);
 
-                bounds.push([item.origin_lat, item.origin_lng]);
-                bounds.push([item.dest_lat, item.dest_lng]);
+                    // Air Flight Path Dash Line
+                    L.polyline(routePoints, {
+                        color: '#38bdf8',
+                        weight: 2.5,
+                        opacity: 0.95,
+                        dashArray: '8, 8'
+                    }).addTo(targetGroup);
+
+                    // Origin Airport Pin
+                    L.circleMarker([item.origin_lat, item.origin_lng], {
+                        radius: 5,
+                        color: '#38bdf8',
+                        fillColor: '#0284c7',
+                        fillOpacity: 0.9,
+                        weight: 2
+                    }).bindTooltip('🛫 ' + item.origin_name, { permanent: false, direction: 'top' }).addTo(targetGroup);
+
+                    // Destination Airport Pin
+                    L.circleMarker([item.dest_lat, item.dest_lng], {
+                        radius: 5,
+                        color: '#c084fc',
+                        fillColor: '#9333ea',
+                        fillOpacity: 0.9,
+                        weight: 2
+                    }).bindTooltip('🛬 ' + item.destination_name, { permanent: false, direction: 'top' }).addTo(targetGroup);
+                } else {
+                    // Sea Lane Route Line
+                    L.polyline(routePoints, {
+                        color: '#fb7185',
+                        weight: 2,
+                        opacity: 0.75,
+                        dashArray: '5, 8'
+                    }).addTo(targetGroup);
+
+                    // Origin Port Pin
+                    L.circleMarker([item.origin_lat, item.origin_lng], {
+                        radius: 5,
+                        color: '#10b981',
+                        fillColor: '#059669',
+                        fillOpacity: 0.9,
+                        weight: 2
+                    }).bindTooltip('⚓ ' + item.origin_name, { permanent: false, direction: 'top' }).addTo(targetGroup);
+
+                    // Destination Port Pin
+                    L.circleMarker([item.dest_lat, item.dest_lng], {
+                        radius: 5,
+                        color: '#f43f5e',
+                        fillColor: '#be123c',
+                        fillOpacity: 0.9,
+                        weight: 2
+                    }).bindTooltip('🏁 ' + item.destination_name, { permanent: false, direction: 'top' }).addTo(targetGroup);
+                }
+
+                allBounds.push([item.origin_lat, item.origin_lng], [item.dest_lat, item.dest_lng]);
+                targetBounds.push([item.origin_lat, item.origin_lng], [item.dest_lat, item.dest_lng]);
             }
 
             // Rich interactive Popup
+            const modeTag = isAir ? '<span style="color:#0284c7; font-weight:700;">✈️ JALUR UDARA (Air Express)</span>' : '<span style="color:#e11d48; font-weight:700;">🚢 JALUR LAUT (Ocean Freight)</span>';
             const popupHtml = `
-                <div style="font-family: inherit; font-size: 12px; min-width: 230px; padding: 4px;">
+                <div style="font-family: inherit; font-size: 12px; min-width: 240px; padding: 4px;">
                     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px;">
                         <span style="font-weight: 700; color: #0f172a; font-size: 13px;">${item.shipment_number}</span>
                         <span style="font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 9999px; border: 1px solid; ${badgeStyle}">
                             ${statusLabel}
                         </span>
                     </div>
+                    <div style="margin-bottom: 4px;">
+                        ${modeTag}
+                    </div>
                     <div style="margin-bottom: 4px; color: #475569;">
-                        <strong>Moda:</strong> ${emoji} ${item.transport_mode || 'SEA'} &bull; ${item.carrier_name}
+                        <strong>Armada:</strong> ${item.carrier_name}
                     </div>
                     <div style="margin-bottom: 4px; color: #475569;">
                         <strong>Rute:</strong> ${item.origin_name} &rarr; ${item.destination_name}
                     </div>
                     <div style="margin-bottom: 8px; color: #475569;">
-                        <strong>Posisi Terkini:</strong> <span style="color:#0284c7; font-weight:600;">${item.current_location_name}</span>
+                        <strong>Posisi Telemetri:</strong> <span style="color:${isAir ? '#0284c7' : '#e11d48'}; font-weight:600;">${item.current_location_name}</span>
                     </div>
                     <a href="${item.url}" style="display:block; text-align:center; padding: 6px 12px; border-radius: 6px; background-color: #e11d48; color: #ffffff; text-decoration: none; font-weight: 600; font-size: 11px; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
                         Lacak Rute & Telemetri Lengkap &rarr;
@@ -689,8 +791,42 @@
             marker.bindPopup(popupHtml);
         });
 
-        if (bounds.length > 0) {
-            map.fitBounds(bounds, { padding: [40, 40], maxZoom: 7 });
+        // Filter Function for Mode (ALL / SEA / AIR)
+        filterDashboardMap = function(mode) {
+            const btnAll = document.getElementById('btnFilterAll');
+            const btnSea = document.getElementById('btnFilterSea');
+            const btnAir = document.getElementById('btnFilterAir');
+
+            const activeClass = 'px-2.5 py-1 rounded-md transition font-semibold bg-rose-600 text-white shadow-xs';
+            const airActiveClass = 'px-2.5 py-1 rounded-md transition font-semibold bg-sky-600 text-white shadow-xs';
+            const inactiveClass = 'px-2.5 py-1 rounded-md transition text-slate-600 hover:text-slate-900';
+
+            if (mode === 'ALL') {
+                if (!map.hasLayer(seaGroup)) map.addLayer(seaGroup);
+                if (!map.hasLayer(airGroup)) map.addLayer(airGroup);
+                if (btnAll) btnAll.className = activeClass;
+                if (btnSea) btnSea.className = inactiveClass;
+                if (btnAir) btnAir.className = inactiveClass;
+                if (allBounds.length > 0) map.fitBounds(allBounds, { padding: [40, 40], maxZoom: 7 });
+            } else if (mode === 'SEA') {
+                if (!map.hasLayer(seaGroup)) map.addLayer(seaGroup);
+                if (map.hasLayer(airGroup)) map.removeLayer(airGroup);
+                if (btnAll) btnAll.className = inactiveClass;
+                if (btnSea) btnSea.className = activeClass;
+                if (btnAir) btnAir.className = inactiveClass;
+                if (seaBounds.length > 0) map.fitBounds(seaBounds, { padding: [40, 40], maxZoom: 7 });
+            } else if (mode === 'AIR') {
+                if (map.hasLayer(seaGroup)) map.removeLayer(seaGroup);
+                if (!map.hasLayer(airGroup)) map.addLayer(airGroup);
+                if (btnAll) btnAll.className = inactiveClass;
+                if (btnSea) btnSea.className = inactiveClass;
+                if (btnAir) btnAir.className = airActiveClass;
+                if (airBounds.length > 0) map.fitBounds(airBounds, { padding: [40, 40], maxZoom: 7 });
+            }
+        };
+
+        if (allBounds.length > 0) {
+            map.fitBounds(allBounds, { padding: [40, 40], maxZoom: 7 });
         } else {
             map.setView([3.1390, 101.6869], 4);
         }

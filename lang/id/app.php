@@ -55,6 +55,11 @@ return [
     'map_legend_weather_hold' => 'Ditunda Cuaca (Weather Hold)',
     'map_switch_satellite' => 'Satelit Esri',
     'map_switch_streets' => 'Peta Jalan',
+    'map_filter_all' => 'Semua Rute',
+    'map_filter_sea' => 'Jalur Laut',
+    'map_filter_air' => 'Jalur Udara',
+    'map_legend_sea_corridor' => 'Jalur Pelayaran Laut',
+    'map_legend_air_corridor' => 'Jalur Penerbangan Udara',
 
     // Dashboard Period Filter
     'period_label' => 'Rentang Waktu:',
