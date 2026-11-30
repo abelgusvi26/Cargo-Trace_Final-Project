@@ -6,7 +6,7 @@
 [![Leaflet](https://img.shields.io/badge/Leaflet-1.9.4-199900?style=for-the-badge&logo=leaflet)](https://leafletjs.com)
 [![Globe.gl](https://img.shields.io/badge/Globe.gl-WebGL%203D-0284c7?style=for-the-badge)](https://globe.gl)
 [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.x-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com)
-[![Tests](https://img.shields.io/badge/Tests-46%20Passed-brightgreen?style=for-the-badge)](tests)
+[![Tests](https://img.shields.io/badge/Tests-47%20Passed-brightgreen?style=for-the-badge)](tests)
 
 > **Web Programming 2 • Final Project (UAS)**  
 > *A software portfolio project demonstrating professional full-stack engineering, business rules enforcement, REST API architecture, real-time telemetry simulation, multi-layer GIS satellite mapping, and weather travel safety decision automation—not just a basic CRUD website.*
@@ -194,9 +194,17 @@ php artisan test
   ✓ can switch locale to indonesian
   ✓ can switch locale to english
 
+   PASS  Tests\Feature\RegionalOperatorTest
+  ✓ malaysia operator only sees malaysia connected shipments in directory
+  ✓ malaysia operator dashboard only aggregates malaysia shipments
+  ✓ malaysia operator cannot access non malaysia shipment detail page
+  ✓ malaysia operator can access and add checkpoint to malaysia shipment
+  ✓ indonesia operator and admin retain full access
+
    PASS  Tests\Feature\ShipmentLifecycleTest
   ✓ operator can create shipment via api
   ✓ shipment persists transport mode air correctly
+  ✓ customer order automatically calculates departure and arrival schedule based on distance
   ✓ customer cannot view another customers shipment
   ✓ customer can view own shipment
   ✓ valid shipment status transition sequence (CREATED -> BOOKED -> PICKED_UP -> IN_TRANSIT -> DELIVERED)
@@ -225,8 +233,8 @@ php artisan test
   ✓ customer and operator can view printable waybill
   ✓ operator and customer can export shipments csv
 
-  Tests:    37 passed (147 assertions)
-  Duration: 5.57s
+  Tests:    47 passed (211 assertions)
+  Duration: 8.70s
 ```
 
 ---
