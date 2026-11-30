@@ -448,7 +448,20 @@ erDiagram
 
 ---
 
-## 10. Attribution & Third-Party Assets
+## 10. AI Tools & Technologies Used in Development
+
+In alignment with modern software engineering methodologies, several state-of-the-art Artificial Intelligence (AI) tools and models were utilized to accelerate development, architectural planning, and rigorous testing for the **Talamau Logistic Cargo** platform:
+
+| AI Tool / Model | Creator / Platform | Role & Contribution in This Project |
+|---|---|---|
+| **Google Antigravity (Gemini 2.0)** | **Google DeepMind** | **Primary Autonomous Coding Agent & Architect**: Spearheaded the end-to-end full-stack Laravel 11 implementation, database migration and seeder scripting, automated PHPUnit test suite engineering (47 tests / 211 assertions), 3D WebGL Globe (Three.js) coordinate math, multi-layer GIS satellite mapping integration, Open-Meteo weather safety decision engine, automated distance-based transit scheduling (Haversine formula), and production deployment on Vercel & TiDB Cloud. |
+| **v0 by Vercel** | **Vercel** | **UI/UX Design & Component Prototyping**: Generated modern design inspirations for clean corporate dashboards, responsive Tailwind CSS layouts, high-end crimson & pearl-white aesthetics, and role-based portal interface cards. |
+| **GitHub Copilot** | **GitHub / OpenAI** | **Inline Code Assistance**: Context-aware autocompletion for repetitive boilerplate code, model relations, Blade template syntax, and real-time refactoring. |
+| **OpenAI ChatGPT (GPT-4o)** | **OpenAI** | **Domain Modeling & Logistics Research**: Brainstormed international maritime and air cargo standards (ISPS Code, IATA DGR, Bill of Lading / Air Waybill legal clauses, HS code cataloging), and bilingual localization dictionaries. |
+
+---
+
+## 11. Attribution & Third-Party Assets
 
 - **Framework**: Laravel 11 ([https://laravel.com](https://laravel.com))
 - **CSS Framework**: Tailwind CSS ([https://tailwindcss.com](https://tailwindcss.com))
