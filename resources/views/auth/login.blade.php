@@ -61,22 +61,30 @@
         </div>
 
         <!-- Form Login -->
-        <form method="POST" action="{{ route('login.portal.post', $activePortal ?? 'customer') }}" class="space-y-4" id="loginForm">
+        @php $portalSlug = $activePortal ?? 'customer'; @endphp
+        <form method="POST" action="{{ route('login.portal.post', $portalSlug) }}" class="space-y-4" id="loginForm_{{ $portalSlug }}" autocomplete="off">
             @csrf
-            <input type="hidden" name="portal" value="{{ $activePortal ?? 'customer' }}">
+            <input type="hidden" name="portal" value="{{ $portalSlug }}">
 
             <div>
-                <label for="email" class="block text-xs font-bold text-slate-700 mb-1">
-                    @if(($activePortal ?? 'customer') === 'admin'){{ __('app.lbl_email_admin') }}@elseif(($activePortal ?? 'customer') === 'operator'){{ __('app.lbl_email_operator') }}@else{{ __('app.lbl_email_customer') }}@endif
+                <label for="email_{{ $portalSlug }}" class="block text-xs font-bold text-slate-700 mb-1">
+                    @if($portalSlug === 'admin'){{ __('app.lbl_email_admin') }}@elseif($portalSlug === 'operator'){{ __('app.lbl_email_operator') }}@else{{ __('app.lbl_email_customer') }}@endif
                 </label>
-                <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus
+                <input type="email" id="email_{{ $portalSlug }}" name="email_{{ $portalSlug }}"
+                    value="{{ old('email_' . $portalSlug) }}"
+                    autocomplete="off" readonly
+                    onfocus="this.removeAttribute('readonly')" onmousedown="this.removeAttribute('readonly')" ontouchstart="this.removeAttribute('readonly')"
+                    required
                     class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs text-slate-900 placeholder-slate-400 focus:border-red-600 focus:ring-2 focus:ring-red-100 transition"
                     placeholder="nama@email.com">
             </div>
 
             <div>
-                <label for="password" class="block text-xs font-bold text-slate-700 mb-1">{{ __('app.lbl_password') }}</label>
-                <input type="password" id="password" name="password" required
+                <label for="password_{{ $portalSlug }}" class="block text-xs font-bold text-slate-700 mb-1">{{ __('app.lbl_password') }}</label>
+                <input type="password" id="password_{{ $portalSlug }}" name="password_{{ $portalSlug }}"
+                    autocomplete="new-password" readonly
+                    onfocus="this.removeAttribute('readonly')" onmousedown="this.removeAttribute('readonly')" ontouchstart="this.removeAttribute('readonly')"
+                    required
                     class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs text-slate-900 placeholder-slate-400 focus:border-red-600 focus:ring-2 focus:ring-red-100 transition"
                     placeholder="{{ __('app.placeholder_password') }}">
             </div>
@@ -169,9 +177,31 @@
 </div>
 
 <script>
+    const activePortalSlug = @json($portalSlug);
+    const hasOldPortalEmail = @json((bool) old('email_' . $portalSlug));
+
     function fillPortalCredentials(email, pass) {
-        document.getElementById('email').value = email;
-        document.getElementById('password').value = pass;
+        const emailEl = document.getElementById('email_' + activePortalSlug);
+        const passEl = document.getElementById('password_' + activePortalSlug);
+        if (emailEl) {
+            emailEl.removeAttribute('readonly');
+            emailEl.value = email;
+        }
+        if (passEl) {
+            passEl.removeAttribute('readonly');
+            passEl.value = pass;
+        }
     }
+
+    function clearBrowserInjectedValues() {
+        if (hasOldPortalEmail) return;
+        const emailEl = document.getElementById('email_' + activePortalSlug);
+        const passEl = document.getElementById('password_' + activePortalSlug);
+        if (emailEl && emailEl.value !== '') emailEl.value = '';
+        if (passEl && passEl.value !== '') passEl.value = '';
+    }
+
+    document.addEventListener('DOMContentLoaded', clearBrowserInjectedValues);
+    window.addEventListener('pageshow', clearBrowserInjectedValues);
 </script>
 @endsection

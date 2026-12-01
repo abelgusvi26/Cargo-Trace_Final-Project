@@ -24,12 +24,20 @@ class AuthController extends Controller
 
     public function login(Request $request, ?string $portal = null): RedirectResponse
     {
+        $activePortal = $portal ?? $request->input('portal');
+        $portalKey = in_array($activePortal, ['admin', 'operator', 'customer'], true) ? $activePortal : 'customer';
+
+        if (!$request->filled('email') && $request->filled("email_{$portalKey}")) {
+            $request->merge(['email' => $request->input("email_{$portalKey}")]);
+        }
+        if (!$request->filled('password') && $request->filled("password_{$portalKey}")) {
+            $request->merge(['password' => $request->input("password_{$portalKey}")]);
+        }
+
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
-
-        $activePortal = $portal ?? $request->input('portal');
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $user = Auth::user();
@@ -40,21 +48,21 @@ class AuthController extends Controller
                     Auth::logout();
                     return back()->withErrors([
                         'email' => 'Akses ditolak: Akun ini terdaftar sebagai role ' . ucfirst($user->role) . '. Silakan masuk melalui Portal ' . ucfirst($user->role) . '.',
-                    ])->onlyInput('email');
+                    ])->onlyInput('email', "email_{$portalKey}");
                 }
 
                 if ($activePortal === 'operator' && !$user->isOperator()) {
                     Auth::logout();
                     return back()->withErrors([
                         'email' => 'Akses ditolak: Akun ini terdaftar sebagai role ' . ucfirst($user->role) . '. Silakan masuk melalui Portal ' . ucfirst($user->role) . '.',
-                    ])->onlyInput('email');
+                    ])->onlyInput('email', "email_{$portalKey}");
                 }
 
                 if ($activePortal === 'customer' && !$user->isCustomer()) {
                     Auth::logout();
                     return back()->withErrors([
                         'email' => 'Akses ditolak: Akun staf (' . ucfirst($user->role) . ') silakan masuk melalui Portal ' . ucfirst($user->role) . '.',
-                    ])->onlyInput('email');
+                    ])->onlyInput('email', "email_{$portalKey}");
                 }
             }
 
@@ -72,7 +80,7 @@ class AuthController extends Controller
 
         return back()->withErrors([
             'email' => 'Email atau kata sandi yang Anda masukkan tidak sesuai dengan catatan kami.',
-        ])->onlyInput('email');
+        ])->onlyInput('email', "email_{$portalKey}");
     }
 
     public function showRegister(): View

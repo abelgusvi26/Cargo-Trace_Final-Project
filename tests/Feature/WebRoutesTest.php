@@ -228,18 +228,26 @@ class WebRoutesTest extends TestCase
         $adminPortal = $this->get('/login/admin');
         $adminPortal->assertStatus(200);
         $adminPortal->assertSee('Portal Otorisasi Administrator Sistem');
+        $adminPortal->assertSee('name="email_admin"', false);
+        $adminPortal->assertSee('name="password_admin"', false);
+        $adminPortal->assertDontSee('customer@cargotrace.test');
 
         $operatorPortal = $this->get('/login/operator');
         $operatorPortal->assertStatus(200);
         $operatorPortal->assertSee('Portal Operasional & Dispatch Kargo');
+        $operatorPortal->assertSee('name="email_operator"', false);
+        $operatorPortal->assertSee('name="password_operator"', false);
         $operatorPortal->assertSee('operator@cargotrace.test');
         $operatorPortal->assertSee('operator.my@cargotrace.test');
         $operatorPortal->assertSee('Hub Padang / Indonesia');
         $operatorPortal->assertSee('Agen Port Klang / Malaysia');
+        $operatorPortal->assertDontSee('customer@cargotrace.test');
 
         $customerPortal = $this->get('/login/customer');
         $customerPortal->assertStatus(200);
         $customerPortal->assertSee('Portal Pelanggan & Pemesanan Mandiri');
+        $customerPortal->assertSee('name="email_customer"', false);
+        $customerPortal->assertSee('name="password_customer"', false);
     }
 
     public function test_login_portal_enforces_matching_role(): void
@@ -258,16 +266,16 @@ class WebRoutesTest extends TestCase
 
         // Customer trying to login through admin portal should be rejected
         $rejectRes = $this->post('/login/admin', [
-            'email' => 'regular@cargotrace.test',
-            'password' => 'password123',
+            'email_admin' => 'regular@cargotrace.test',
+            'password_admin' => 'password123',
         ]);
         $rejectRes->assertSessionHasErrors('email');
         $this->assertFalse(auth()->check());
 
-        // Admin logging in through admin portal should succeed
+        // Admin logging in through admin portal using portal-scoped fields should succeed
         $acceptRes = $this->post('/login/admin', [
-            'email' => 'superadmin@cargotrace.test',
-            'password' => 'password123',
+            'email_admin' => 'superadmin@cargotrace.test',
+            'password_admin' => 'password123',
         ]);
         $acceptRes->assertRedirect(route('dashboard'));
         $this->assertTrue(auth()->check());
